@@ -1,0 +1,12 @@
+.lake/
+build/
+*.exe
+*.dll
+*.pdb
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

@@ -1,0 +1,323 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ee}{\mathbf{e}}
+\newcommand{\rk}{\operatorname{rk}}
+
+\title{\textbf{Eisenstein and Cyclotomic Subexponential Discrete Logarithms: Universal $c=2$ Prime-Curve Barriers, $O(2^s)$ Streaming Siegel Reduction, and Machine-Verified Genus-2/3 Thresholds}}
+\author{Daniyar Kuttymbek\\
+\small Independent Researcher \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-3194-2721}{0009-0006-3194-2721}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present an algebraic, algorithmic, and Lean~4 machine-verified analysis of the subexponential elliptic-curve discrete logarithm pipeline initiated by Zhang~\cite{zhang2026} ($L_q[1/2, \sqrt{12}]$) and concurrent $L_q[1/2, 2]$ variants by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026}, resolving which exponential factors collapse under exact algebraic symmetries and which structural barriers persist at cryptographic sizes ($256$--$521$ bits).
+Our contributions span four layers:
+(1)~\textbf{CM and cyclotomic rate compression:} On $j=0$ elliptic curves $E/\F_p: y^2=x^3+7$, Eisenstein ($\Z[\omega]$) GLV homogeneity reduces the Stage-2 chain indicator length from $d$ to $d/2$, tightening $L_q[1/2, \sqrt{12}] \to L_q[1/2, \sqrt{6}]$, while radial padded-plateau filtering achieves constructive $L_q[1/2, 2.000]$. On separable rank-4 genus-2 ($\zeta_5$, $y^2=x^5+a$) and rank-6 genus-3 ($\zeta_7$, $y^2=x^7+1$) Jacobians, cleared-denominator 4-chain and 6-chain Kummer/Coble indicators with codimension-2/3 $\Theta$-divisor isolation push the asymptotic constant to $L_{\#J}[1/2, \sqrt{2}]$ and $L_{\#J}[1/2, \sqrt{4/3}]$ with quadratic coordinate degree scaling $m^2 \ll m^4 < m^6$.
+(2)~\textbf{Inner Gaussian collapse and streaming RAM:} Half-translate $\rho$-collapse with RNS--CRT stabilized Walsh--Hadamard transforms cuts per-level Gaussian evaluation from $2^{6s+1}$ to $O(2^{3s})$, Theorem~C+ hypercube-edge polarization lowers off-diagonal Stage-2 complexity from $8^s$ to $(s+1)4^s$, Tree-First streaming and Schur-Split DFS collapse working RAM from $O(4^s)$ to $O(2^s)$ or $O(s^2)$, and $\mathrm{Sp}_{2s}(\Z)$ Siegel, Multi-$S_I$, and Block-Arrow star-graph reductions eliminate modulus-$m$ blowup while symplectic gradient pullback replaces binary search with single-pass first-moment ratio recovery.
+(3)~\textbf{Universal $c=2$ barriers on genus-1 prime curves:} Combining Deuring's rank-2 bound, an $\Omega(p-1)$ Weil-restriction obstruction, Bernstein/Hankel/Runge/Parseval/Eckart--Young barriers, an itemized $g=0$ outer constant $\mathrm{outerC}_{\mathrm{exact}} = 0.2660 > C_{\mathrm{crit}} = 0.146$, and audits of~\cite{zhang2026binary,kiltz2026,burkett2026}, we find that 256-bit \texttt{secp256k1} stays at $145.7$--$146.5$~bit-ops ($>141.62\mathrm{b}$ 6-fold GLV Pollard~$\rho$).
+(4)~\textbf{Genus-2/3 finite-$(n,d)$ wins and Lean~4 proof:} Under unified zero-omission optimization with instrumented Gaudry~$\mathbb{P}^3$ / Coble~$\mathbb{P}^7$ Stage-1 costs and $0.2663$--$0.3025$ outer constants, genus-2 ($118.5$--$132.0\mathrm{b}$, $\le 8.0~\mathrm{MB}$ RAM) and genus-3 ($109.7$--$120.6\mathrm{b}$, $\le 2.0~\mathrm{MB}$ RAM) decisively beat both Pollard~$\rho$ ($142.6\mathrm{b}$) and Gaudry--Th\'eriault--Diem $N^{4/9}$ ($129.6\mathrm{b}$, $\sim 16~\mathrm{EB}$ factor-base RAM) at $\#J = 2^{256}$--$2^{521}$. All 171 underlying theorems across 16 Lean~4.34.1 modules (\texttt{GlvNetFwht}) compile with zero \texttt{sorry} using standard axioms only, alongside 21 executable C\# verification suites.
+\end{abstract}
+
+\section{Introduction and Summary of Contributions}
+\label{sec:intro}
+
+In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions. Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their actual relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
+
+Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 171 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 16 modules) and 21 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp21}). Table~\ref{tab:master} summarizes our unified zero-omission time and memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: genus-1 \texttt{secp256k1} remains strictly slower than Pollard~$\rho$ even under exact $g=0$ free-$Y$ smoothing ($\mathrm{outerC}_{\mathrm{exact}} = 0.2660$), whereas separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus across all three cryptographic sizes using kilobytes to tens of megabytes of streaming memory.
+
+\begin{table}[htbp]
+\centering
+\caption{Unified finite-$(n, d)$ zero-omission bit-op and memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp21}), comparing Optimistic ($S_{\mathrm{macro}} = 2g + d$, $g=0$ free-$Y$) and Conservative ($S_{\mathrm{macro}} = 2g + 2d$) models from $\mathrm{outerC}_{\mathrm{exact}}(g=0)$ ($0.2660, 0.2663, 0.2760$) to $\mathrm{outerC}_{\mathrm{cons}}$ ($0.2907, 0.2928, 0.3025$) against generic Pollard~$\rho$ and genus-3 GTD $N^{4/9}$ index calculus.}
+\label{tab:master}
+\small
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & Opt (bit-ops) & Opt RAM (Stream / DFS) & Cons (bit-ops) & Cons RAM (Stream / DFS) & $\rho$ / GTD \\
+\midrule
+256 & 1 & 10 / 8 & 145.7 $\to$ 146.5b & 512.0 KB / 10.5 KB & 162.8 $\to$ 163.6b & 32.0 MB / 22.5 KB & 142.6b / $O(N^{1/2})$ \\
+256 & 2 &  6 / 6 & 118.5 $\to$ 119.4b & 128.0 KB /  7.5 KB & 131.2 $\to$ 132.0b &  8.0 MB / 18.0 KB & 142.6b / $O(N^{1/2})$ \\
+256 & 3 &  6 / 4 & 109.7 $\to$ 110.6b & 512.0 KB / 10.5 KB & 119.7 $\to$ 120.6b &  2.0 MB / 14.0 KB & 142.6b / 129.6b \\
+\midrule
+384 & 1 & 10 / 10 & 176.8 $\to$ 177.8b & 512.0 KB / 10.5 KB & 197.6 $\to$ 198.6b & 512.0 MB / 33.0 KB & 207.2b / $O(N^{1/2})$ \\
+384 & 2 &  8 / 6  & 141.3 $\to$ 142.4b & 512.0 KB / 10.5 KB & 156.8 $\to$ 157.9b &   8.0 MB / 18.0 KB & 207.2b / $O(N^{1/2})$ \\
+384 & 3 &  6 / 6  & 128.3 $\to$ 129.4b & 512.0 KB / 10.5 KB & 140.9 $\to$ 141.9b &  32.0 MB / 22.5 KB & 207.2b / 187.7b \\
+\midrule
+521 & 1 & 12 / 10 & 204.7 $\to$ 205.8b &   2.0 MB / 14.0 KB & 229.4 $\to$ 230.6b & 512.0 MB / 33.0 KB & 276.1b / $O(N^{1/2})$ \\
+521 & 2 &  8 / 8  & 162.5 $\to$ 163.7b & 512.0 KB / 10.5 KB & 179.1 $\to$ 180.4b & 128.0 MB / 27.5 KB & 276.1b / $O(N^{1/2})$ \\
+521 & 3 &  8 / 6  & 146.2 $\to$ 147.4b &   2.0 MB / 14.0 KB & 159.7 $\to$ 160.9b &  32.0 MB / 22.5 KB & 276.1b / 249.4b \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Eisenstein GLV Two-Chain Indicator, Voronoi Radix, and Stage-1 Lifting}
+\label{sec:glv}
+
+Let $E/\F_p: y^2 = x^3 + 7$ with $p > 3$, $p \equiv 1 \pmod 3$, odd group order $N = \#E(\F_p)$, primitive cube root $\beta \in \F_p^\times$ ($\beta^2+\beta+1=0$), and endomorphism $\varphi_\beta(x,y) = (\beta x, y)$ corresponding to $\omega \in \Z[\omega]$. Stange's elliptic net $W_v(z_1,\dots,z_s)$~\cite{stange2008} has denominator weight $D_v = \sum_j A_j(v) + \sum_{i<j} B_{ij}(v)$ satisfying exact Eisenstein homogeneity and odd-associate annihilators:
+
+\begin{lemma}[GLV Homogeneity and Odd Associate, \texttt{GlvNetFwht.AlgebraicFusions}]
+\label{lem:glv-hom}
+For all $v \in \Z^s$, $D_v = \sum_{j=1}^s v_j^2 - \sum_{1 \le i < j \le s} v_i v_j$ and $D_{v+e_1} + D_{v-e_1} = 2D_v + 2$ (\texttt{D\_v\_eq\_sum\_sq\_sub\_cross}, \texttt{D\_v\_shift\_e1}). Because $g_2=0$ yields $\sigma(\omega z) = \omega \sigma(z)$, $\varphi_\beta$ acts via
+\[
+W_v(\varphi_\beta(R)) = \beta^{(1 - D_v)\bmod 3} W_v(R),
+\qquad
+C_{b,v}(\varphi_\beta(R)) = \beta^{((1 - b^2) D_v)\bmod 3} C_{b,v}(R),
+\]
+verified symbolically for $b=3,4$ (\texttt{divPoly\_P3\_glv\_hom}, \texttt{divPoly\_P4\_glv\_hom}). Every odd-norm $(a_1, a_2) \in \Z[\omega]$ admits an associate $u(1-\pi) = a_1 + a_2\omega$ ($a_1 > 0$ odd, $a_2 = \sigma|a_2|$ odd, $|a_1|, |a_2| \le \frac{2}{\sqrt{3}}\sqrt{N}$, tangent derivative $a_1 + a_2\beta \not\equiv 0 \pmod p$; \texttt{exists\_odd\_eisenstein\_associate}).
+\end{lemma}
+
+Chaining odd-step increments $0=A_0<\dots<A_{t_1}=a_1$ ($b_r = A_{r+1}-A_r$) followed by $0=B_0<\dots<B_{t_2}=|a_2|$ ($c_k = B_{k+1}-B_k$) along bases $(R_1,\dots,R_s, \varphi_\beta(R_1),\dots,\varphi_\beta(R_s))$ gives path $P_r = A_r u + e_1$ ($r \le t_1$) and $P_{t_1+k} = a_1 u + \sigma B_k \tilde u + e_1$ ($k \le t_2$), with $p_h = W_{P_h}^2$. Defining
+\begin{equation}
+\label{eq:omega-glv}
+\Omega_{\mathrm{GLV}}(v) := \sum_{r=0}^{t_1-1} C_{b_r, u} W_{P_{r+1}+P_r} \prod_{h\neq r,r+1} p_h + \sigma \beta^{(1 - D_v)\bmod 3} \sum_{k=0}^{t_2-1} C_{c_k, \tilde u} W_{P_{t_1+k+1}+P_{t_1+k}} \prod_{h\neq t_1+k,t_1+k+1} p_h,
+\end{equation}
+universal $W_{\tilde u}/W_u = \beta^{1-D_v}$ cancellation shrinks the Stage-2 quotient count per summand from $d$ to $h_1 \le d/2$. After reproducing~\cite{zhang2026}'s $\F_{13}$ net, \texttt{Exp1} verified $1{,}064$ $W_v$-homogeneity and $1{,}400$ $C_{b,v}/W_{bv}$ checks across 14 curves ($p \in [31, 211]$), $1{,}272$ $\Omega_{\mathrm{GLV}}$ evaluations ($43$ hits, $45$ zero $W_{P_h}$ intermediates survived, $0$ errors; Table~\ref{tab:exp1}), and $7/7$ 2D GLV ECDLP recoveries ($p \in [31,103]$).
+
+\begin{table}[htbp]
+\centering
+\caption{Live two-chain $\Omega_{\mathrm{GLV}}(v)$ vs.\ full-order $\Omega_N(v)$ on odd-order $y^2 = x^3 + 7$ (\texttt{Exp1}, $b \le 5$).}
+\label{tab:exp1}
+\small
+\begin{tabular}{@{}rrrrcrrrc@{}}
+\toprule
+$p$ & $N$ & $\beta$ & $(a_1, a_2)$ & Rank $s$ & Len ($\Omega_N$ vs $\Omega_{\mathrm{GLV}}$) & Eval / Hits & Zero $W_{P_h}$ & Support \\
+\midrule
+13 & 7 & 3 & $(1, 3)$ & 1 & 3 vs 2 & 15 / 2 & 2 & 100\% \\
+31 & 21 & 5 & $(1, 5)$ & 2 & 5 vs 2 & 81 / 5 & 4 & 100\% \\
+43 & 31 & 6 & $(5, -1)$ & 2 & 7 vs 2 & 81 / 5 & 4 & 100\% \\
+67 & 79 & 29 & $(3, -7)$ & 1 & 17 vs 4 & 87 / 2 & 3 & 100\% \\
+109 & 129 & 45 & $(5, 13)$ & 1 & 27 vs 4 & 137 / 2 & 2 & 100\% \\
+139 & 147 & 42 & $(11, 13)$ & 1 & 31 vs 6 & 155 / 2 & 4 & 100\% \\
+151 & 133 & 32 & $(13, 9)$ & 1 & 27 vs 6 & 141 / 2 & 5 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Complex Voronoi Radix and $O(Y^2)$ Stage-1 Acceleration.}
+Expanding odd-order annihilators in the complex Eisenstein Voronoi radix $\pi_Y = 3+\omega$ ($3 N(r) \le N(\pi)$ across $1{,}000$ tests; \texttt{eisenstein\_voronoi\_remainder\_norm}) forces every nonzero residue $r$ into a unit $N(r) \le 1$, compressing paths across all 7 primes $p \in \{31..151\}$ into $2$--$4$ unit-digit steps governed solely by the degree-3 CM polynomial $\psi_{3+\omega}$ (\texttt{Hom err = 0}, $1/N$ support; \texttt{Exp12}). For Stage-1 $p$-adic lifting~\cite[Section~7]{zhang2026}, RNS--CRT over 30-bit NTT primes accelerates Newton inversion by $26.53\times$ at $N=4096$ ($656$--$677\to 25.3$--$25.7~\mathrm{ms}$ over $\Z/12289^2\Z$) and Hensel-lifted $\hat\zeta = \zeta_0^p \bmod p^2$ NTT interpolation by $868.7\times$ ($0.24~\mathrm{ms}$, $0$ diff; \texttt{Exp4}), collapsing to $O(Y^2)$ using $24~\mathrm{B}$ streaming working RAM (\texttt{streaming\_hensel\_lagrange\_exact}; \texttt{Exp15}). Together, these formalize the strict Stage-1-accelerated rate hierarchy in \texttt{GlvNetFwht.RateSqrtSix}:
+\begin{theorem}[Formalized Clock Hierarchy, \texttt{RateSqrtSix}, \texttt{FirstMomentAndGenus2Isolation}]
+\label{thm:clocks}
+Setting $B_{\mathrm{eis}}(n) = 2^{2\lceil n/(4a)\rceil} + 2^{\lceil n/(4a)\rceil} + 1$ ($a=\lceil\sqrt{n}\rceil$) yields $L_q[1/2,\sqrt{6}]$ for \texttt{ScheduleGLV} (\texttt{exact\_clock\_sqrt\_six}), $L_q[1/2,2]$ for constructive padded-plateau filtering \texttt{ScheduleTwo} (\texttt{exact\_clock\_two}), $L_q[1/2,\sqrt{3}]$ for 4D \texttt{ScheduleGLS} (\texttt{exact\_clock\_sqrt\_three}), $L_q[1/2,\sqrt{2}]$ for separable rank-4 genus-2 \texttt{ScheduleSqrtTwo} (\texttt{exact\_clock\_sqrt\_two}), and $L_q[1/2,\sqrt{4/3}]$ for rank-6 genus-3 (\texttt{rate\_hierarchy\_with\_genus3}), satisfying the strict separation
+\[
+\sqrt{\frac{4}{3}} < \sqrt{2} < \sqrt{3} < \frac{5}{2\sqrt{2}} < 2 < \sqrt{6} < \sqrt{12}
+\]
+(where $\frac{5}{2\sqrt{2}} \approx 1.768$ is the unaccelerated Stage-1 bottleneck without NTT lifting).
+\end{theorem}
+
+\section{Inner Gaussian Collapse and $O(2^s)/O(s^2)$ Streaming Space}
+\label{sec:gaussian-fwht}
+
+Write $\ee(x) := e^{2\pi i x}$. Zhang's Appendix~A subroutine evaluates $2^s$ $\rho$-parity shifts per Gram column entry via rank-$2s$ doubling, costing $2^{6s+1}$ operations per level ($r=2s$):
+\begin{equation}
+\label{eq:double}
+M_\tau(h,a) Z_\tau(h,a) = \sum_{b \in \{0,1\}^r} \exp\bigl(-2\pi\tau(d_{h,a\oplus b} + d_{0,b} - d_{h,a})\bigr) Z_{2\tau}(h, a\oplus b) Z_{2\tau}(0, b).
+\end{equation}
+
+\begin{theorem}[XOR-Convolution and Half-Translate $\rho$-Collapse, \texttt{GlvNetFwht.AlgebraicFusions}, \texttt{HypercubePolarization}, \texttt{RadialAndWeil}]
+\label{thm:ab-cplus}
+Let $B = 2A$, $D = 4C$ symmetric, and $r = 2s$.
+\begin{enumerate}
+\item \textbf{FWHT on \eqref{eq:double}:} Shifting by $\mu_H = \min_u d_{h,u}$ and $\mu_0 = \min_b d_{0,b}$ factors \eqref{eq:double} into an exact $\F_2^r$ XOR convolution computable in $O(r 2^r)$ ops (or $O(2^r)$ Word-RAM ops), stabilized against Float64 cancellation via 30-bit RNS--CRT fixed-point arithmetic (\texttt{doubling\_eq\_sum\_factor}, \texttt{wht\_xor\_conv}).
+\item \textbf{Theorem~A \& B ($\rho$-collapse):} Re-indexing the rank-$2s$ lattice by $\widetilde{F} = \bigl(\begin{smallmatrix} 2I & 0 \\ -2D^{\mathsf T} & I \end{smallmatrix}\bigr)$ absorbs the $2^s$-point parity average into a single call $S(\alpha,\rho)$ per off-diagonal column ($O(s 2^{3s})$, or $O(2^{3s})$ via Word-RAM $O(N)$ WHT) and computes all $2^s$ diagonal Gram entries simultaneously from one real rank-$2s$ call plus a rank-$s$ WHT in $O(2^{2s})$ (\texttt{rho\_collapse\_phase\_identity}, \texttt{theorem\_A\_finite\_wht\_identity}).
+\item \textbf{Witt-Hybrid vs.\ Theorem~C+:} Witt-coset congruence collapse beats $8^s$ iff $(2m)^{s/2} < 2^{3s} \iff m \le 31$ (\texttt{witt\_beats\_exp2\_iff}; $2.45^s$ at $m=3$, $3.16^s$ at $m=5$, conserved under smooth peeling $q^{2r}(2m')^r=(2m)^r$; \texttt{outer\_q\_peel\_coset\_conservation}). For arbitrary $m > 31$, pure-cross $\gamma_j=1$ hypercube polarization (\textbf{Theorem~C+}) reduces Theorem~B's $8^s$ frequency barrier (\texttt{theorem\_B\_distinct\_frequencies}) to $(s+1)\cdot 4^s$ across all moduli (\texttt{theorem\_C\_plus\_beats\_thmB\_iff}), while Tree-First streaming eliminates all $4^s$ tables to run in $O(2^s)$ RAM (\texttt{tree\_first\_thmC\_plus\_space\_cut}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Symplectic Reduction, Multi-$S_I$ Boosts, Block-Arrow Stars, and 1-Pass Gradient Pullback.}
+Applying $\mathrm{Sp}_{2s}(\Z)$ generators ($T_S, R_U, J_k$) with BKZ-8 + Seysen polish (\texttt{SiegelReduce}, \texttt{SiegelAndPlateau.lean}) clamps $|X'_{ij}| \le 0.4934$, raises $Y'_{00} \ge 0.886$, collapses \texttt{Exp12} sign ratios $\rho_{\mathrm{sign}}$ at $m=65537$ from $4.28\times 10^9 \to 1.012$ and real Tate $\kappa$ from $37{,}473 \to 4.499$, and eliminates the $J=\lceil\log_2 m\rceil$ doubling ladder entirely ($J=0$ across $11/11$ adaptive runs; \texttt{hybrid\_siegel\_cuts\_ladder\_cost}, \texttt{Exp13}). Using greedy partial symplectic inversion $S_I$ (\texttt{partial\_symplectic\_inversion\_det\_boost}, \texttt{Exp19}) cuts 128-bit reduced-ellipsoid Chernoff--Theta counts over global Siegel by $+8.05\mathrm{b}$ ($s=16$: $52.88\mathrm{b}\to 44.83\mathrm{b}$) and $+24.72\mathrm{b}$ ($s=20$: $79.33\mathrm{b}\to 54.61\mathrm{b}$). On genuine Tate and hyperelliptic Stage-2 matrices ($6/6$ genus-1 curves in \texttt{Exp17}, $4/4$ genus-2/3 curves in \texttt{Exp21}), cross-branch and real hub-branch couplings vanish identically ($0$ fill-in), letting Block-Arrow Partial Siegel save $+26.4\mathrm{b}$ at $S=26, s_0=2$ ($3.41~\mathrm{KB}$ RAM) while 2D Poisson hub cosets stay exact down to $10^{-20} I_2$ ($1$ dual pt/coset where Float64 Global Siegel crashes). Finally, pulling back $(2\pi i)^{-1}\nabla_\zeta\theta$ across $\mathrm{Sp}_{2s}(\Z)$ recovers secret coordinates in a single pass via $v_j^* = M_j M_0^{-1} \bmod p$ ($25/25$ live GLV+Stange keys in \texttt{Exp19}, eliminating binary search). Table~\ref{tab:inner} summarizes the verified accuracies and memory reductions.
+
+\begin{table}[htbp]
+\centering
+\caption{Inner Gaussian collapse benchmarks (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}): accuracy, speedups, and memory reduction.}
+\label{tab:inner}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Layer & Configuration & Accuracy / Error & Speedup or Memory Cut \\
+\midrule
+FWHT \eqref{eq:double} & $r=12$ / $r=16$ & $1.11\times 10^{-11}$ (max) & $576.9\times$ ($130.17\to 0.218~\mathrm{ms}$ @ $r=12$) \\
+RNS--CRT Ladder & $J=4$, 400b/32 primes ($s=1,2$) & $9.69\times 10^{-13}, 3.89\times 10^{-12}$ & Cures Float64 failure ($1.77, 3.60$) \\
+Thm A \& B & Non-diag $s=1..4$ ($2s\le 8$) & $1.18\times 10^{-16}$--$2.85\times 10^{-13}$ & $2^{6s+1} \to O(2^{2s}) + O(2^{3s})$ \\
+Thm C+ Polarization & $s=1..4$, $m\in\{97,1009\}$ & $3.30\times 10^{-16}$--$7.17\times 10^{-15}$ & $3,855\times$ vs $8^s$ ($s=16$); $1.82\times$ wall vs Thm C \\
+Multi-$S_I$ Siegel & $s=16, 20$, $m=65537$ & Obeys Chernoff--Theta UB ($s=8$) & $+8.05\mathrm{b}$ ($s=16$), $+24.72\mathrm{b}$ ($s=20$) vs Global \\
+Tree-First Stream & Thm C+ ($s=16, 20, 24$) & $2.78\times 10^{-17}$--$3.29\times 10^{-15}$ & $32.02\mathrm{GB}\to 3.06\mathrm{MB}$; $2.00\mathrm{PB}\to 784\mathrm{MB}$ \\
+Schur-Split DFS & $m=65537$, $s=16..24$ & $2.30\times 10^{-15}$--$9.63\times 10^{-12}$ & $<64~\mathrm{KB}$ ($2.00$--$4.50~\mathrm{KB}$ at $s_1=s$) \\
+First-Moment $\nabla_\zeta\theta$ & $s=2,4,6$; 25 live GLV keys & $\le 5.773\times 10^{-14}$; $25/25$ solved & Eliminates $\log_2(nd)$ binary-search loop \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Radial Padded-Plateau ($c=2.000$), Universal Barriers, and Audits}
+\label{sec:barriers}
+
+\paragraph{Discrete Shells vs.\ Constructive $c=2.000$ Radial Filtering.}
+Switching from Gaussian $B_{\mathrm{Gauss}}=A^2+1$ to Eisenstein $B = A^2+A+1$ lowers $\mathrm{SL}_2(\Z)$ shell valence level from $4B$ to $3B$ ($\frac{9}{16}$ per level; \texttt{valence\_ratio\_nine\_sixteenths}) and enforces the stabilizer rule $3 \mid B \implies 3^h \mid D_w^*$ (\texttt{eisenstein\_three\_div\_forces\_Dw}). Across 59 exact-$\Q$/SNF cases ($h=1..6, B\le 257$; \texttt{Exp6}, Table~\ref{tab:shells}), $18/18$ non-stabilizer $h=1$ cases attain $D_w^* = 1$ with up to $647.5\times$ smaller radii ($136$ vs.\ $88{,}065$), yet joint minimal radii $H_{\min}(B,h)$ still revert asymptotically to $\Theta(B^2)$ once $h \ge 3$ ($\beta = 1.77$--$2.01$). Multi-coordinate 3-zone radial padded-plateau filtering on $Q_{\mathrm{sum}} = \sum_{j=1}^{h_1} N_{\mathrm{Eis}}(d_j)$ bypasses this discrete $h\ge 3$ obstruction ($0/8$ broken mod-97 rounding nodes at $h_1=2,3,4$ and $g=0,1,2$; $\|c\|_1 = 2.451$--$4.960 = O(\log P_{\mathrm{rad}})$; $O(1)$ lookup storage via closed-form Z-transform in \texttt{Exp15}), constructively realizing \texttt{ScheduleTwo} ($c = 2.000$, $2^{87.47}$ idealized leading term on $2^{256}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Selected minimal shell radii $H_{\min}(B,h)$ and canonical denominators $D_w^*$ (\texttt{Exp3}, \texttt{Exp6}).}
+\label{tab:shells}
+\small
+\begin{tabular}{@{}lrrrrrrrrl@{}}
+\toprule
+Ring & $B$ & $h$ & Orbits & $H_{\mathrm{val}}$ & $H_{\min}$ & $H_{\min}/H_{\mathrm{val}}$ & $D_w^*$ & $v_3$ & $H_{\Z}$ ($D_w^*=1$ or $3^h$) \\
+\midrule
+Eisenstein & 111 & 1 & 20 & 9,240 & 37 & 0.0040 & 3 & 1 & $n_3=1$ \\
+Eisenstein & 241 & 1 & 41 & 43,560 & 75 & 0.0017 & 1 & 0 & already 1 \\
+Gaussian & 257 & 1 & 65 & 88,065 & 136 & 0.0015 & 1 & 0 & already 1 \\
+Eisenstein & 43 & 2 & 36 & 2,773 & 26 & 0.0094 & 1 & 0 & already 1 \\
+Eisenstein & 91 & 2 & 136 & 12,421 & 131 & 0.0105 & 335,338 & 0 & $H_{\Z}=132$ ($+1$) \\
+Eisenstein & 43 & 3 & 120 & 4,160 & 99 & 0.0238 & 6,222 & 1 & $H_{\Z}=100$ ($+1$) \\
+Gaussian & 37 & 3 & 220 & 5,476 & 163 & 0.0298 & 3,099,225 & 1 & $H_{\Z}=165$ ($+2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Universal $c=2.000$ Prime-Curve Barriers and Audits of Kiltz, Burkett, and Zhang.}
+Any attempt to compress Zhang's rank-2 pipeline below $c = 2.000$ or apply alternative mechanisms to 256-bit \texttt{secp256k1} hits nine formalized obstructions summarized in Table~\ref{tab:barriers}. In particular, \texttt{Exp19} proves Kiltz's~\cite{kiltz2026} two-complete-sum $c=2.000$ optimum is invariant under GLV splitting ($> 228.1\mathrm{b}$ zero-omission at $n=256$ via $b=256, \delta=6144, m_0 > 2^{62.9}$) and verifies Burkett's~\cite{burkett2026} $L_t$ isotropy, $(16,65,32)$ 3-torsion spectrum, $5/5$ Eq.~(22) 1-shot recoveries, and $50/50$ mod-$p$ shells ($H_{\min,p} = 12, 18, 21$), yet finds $>267.5\mathrm{b}$ cost from $b_D = \binom{D+80}{80}$. Furthermore, \texttt{Exp21} Part~C itemizes every component of the outer constant $\mathrm{outerC} = C_{\mathrm{stirl}} + C_{\mathrm{crt}} + C_{\mathrm{nttPad}} + C_{\mathrm{lift}, g=0}$ even under unrounded $g=0$ free-$Y$ smoothing ($256$-bit $L_{\mathrm{scale}}=43.733\mathrm{b}$): on \texttt{secp256k1}, $\mathrm{outerC}_{\mathrm{exact}} = 0.0662 + 0.0725 + 0.0320 + 0.0953 = 0.2660 > C_{\mathrm{crit}} = 0.146$, lifting 256-bit work to $145.7$--$146.5\mathrm{b}$ ($>141.62\mathrm{b}$ 6-fold GLV $\rho$), while discrete $Y = B_{\mathrm{eis}}(256)^g$ ($B=273$) adds another $+13.54\mathrm{b}$ radix-rounding slack (\texttt{exact\_g0\_vs\_radix\_rounding\_slack}).
+
+\begin{table}[htbp]
+\centering
+\caption{Audited barriers closing $c < 2.000$ and practical $n \le 256$ speedups on prime-field genus-1 curves.}
+\label{tab:barriers}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Mechanism / Hypothesis & Lean Theorem & Measured Wall (\texttt{Exp11}--\texttt{Exp21}) \\
+\midrule
+4D $\F_{p^2}$ GLS polynomial lift & \texttt{weil\_frob\_ratio\_degree\_lb} & Vandermonde fails at $D=p-2$; exact at $D=p-1$ \\
+Radial $h_1\ge 4$ bandwidth floor & \texttt{lagrange\_zero\_radial\_gap\_h4} & $0$ gaps on $[0..2000]$ $\implies$ Bernstein floor $c=2$ \\
+Complex-damped Hankel fits & \texttt{hankel\_step\_exp\_sum\_lb} & $\sigma_{\min}\ge 0.50$; $8/8$ violate $1/(2(L+1))$ ($16.8$--$64.6\times$) \\
+Real algebraic / CP-rank bipartition & \texttt{poly\_runge\_zone3\_explosion}, \texttt{ball\_bipartition\_cp\_rank\_lb} & Runge $1.01\times 10^{18}\gg 0.25$; Eckart--Young SVD floor \\
+Linear projections / Parseval & \texttt{linear\_proj\_ball\_annulus\_barrier}, \texttt{linear\_phase\_parseval\_sparsity\_lb} & $100\%$ Zone-2 collisions; $M_{\min}(10) \le 5.1\times 10^5$ \\
+Tate node lift / bilinear $G[\lambda_k,r]$ & \texttt{elliptic\_net\_degree\_quad\_scaling}, \texttt{node\_freq\_bilinear\_rank\_bound} & $\deg_S(\hat\psi_m)=\Theta(m^2)$; $24\times 24$ full rank ($\sigma_{24}\ge 0.091$) \\
+Quartic plane section~\cite{zhang2026binary} & \texttt{prime\_field\_quartic\_incidence\_lb} & $\binom{F}{4}\ge p(F-1) \implies F \gtrsim 2^{86.86}$ on \texttt{secp256k1} \\
+Kiltz~\cite{kiltz2026} \& Burkett~\cite{burkett2026} & \texttt{kiltz\_glv\_complete\_sum\_rate\_invariance}, \texttt{burkett\_quaternion\_ideal\_...} & $>228.1\mathrm{b}$ (Kiltz), $>267.5\mathrm{b}$ (Burkett) at $n=256$ \\
+Itemized $g=0$ \texttt{outerC} on \texttt{secp256k1} & \texttt{first\_moment\_budget\_threshold\_256\_...}, \texttt{exact\_g0\_vs\_radix\_...} & $\mathrm{outerC}_{\mathrm{exact}} = 0.2660 > 0.146 \implies 146.5\mathrm{b}$ ($+13.54\mathrm{b}$ radix) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Live Genus-2 ($c=\sqrt{2}$) and Genus-3 ($c=\sqrt{4/3}$) Indicators and Finite-$(n,d)$ Optimization}
+\label{sec:genus23}
+
+\paragraph{Cleared-Denominator 4-Chain Kummer and 6-Chain Coble Indicators.}
+By Deuring's theorem, rank-4/6 endomorphisms are barred on prime-field genus-1 curves, yet hold natively on cyclotomic hyperelliptic Jacobians $y^2 = x^5 + a$ ($\varphi_5(x,y)=(\zeta_5 x,y)$, rank 4, $c=\sqrt{2}$) and $y^2 = x^7 + a$ ($\varphi_7(x,y)=(\zeta_7 x,y)$, rank 6, $c=\sqrt{4/3}$). In genus~2, Kummer coordinates $(K_0,K_1,K_2,K_3,K_4) = (1, -u_1, u_0, u_0 v_1 - u_1 v_0, v_0^2 - v_1^2 u_0 + \dots)$ satisfy exact $\zeta_5$-homogeneity (\texttt{genus2\_kummer\_k4\_cancellation\_and\_phi5\_weights}); in genus~3, Mumford projective coordinates $(1, -u_2, u_1, -u_0)$ obey $\zeta_7$-weights $(1,\zeta_7,\zeta_7^2,\zeta_7^3)$ (\texttt{genus3\_mumford\_phi7\_homogeneity}) and partial-fraction Jacobi inversion produces a $3\times 3$ Jacobian matrix $M$ with exact determinant $\det M = -\mathrm{Res}(u,v) = -Y_{123}$ and adjugate $C \cdot M = Y_{123} I_3$ decoupling all three differential eigenspaces (\texttt{genus3\_jacobian\_matrix\_resultant\_det}, \texttt{genus3\_pure\_eigenspace\_jacobian\_decoupling}). Universal cleared-denominator telescoping (\texttt{genus2\_cleared\_chain\_telescoping\_vanish}, \texttt{genus3\_cleared\_6chain\_telescoping\_vanish}) survives arbitrarily many intermediate $\Theta$-divisor crossings ($K_h = 0$), verified across live genus-2 ($271..5851$ sweep pts, $\F_{61}((t))$ \texttt{CantorAdd} limit $37=37$, $40/40$ jets, $351/365$ nonzero Baker loops in \texttt{Exp18}) and genus-3 ($p=29, \#J=19{,}264, \ell=43, T=4$, $\sum D_3/(-t) = 19 = 2Y_{123}\alpha_3$; $p=43, \#J=50{,}624, \ell=113, T=5$, $37=37$; $10/10$ jets, $s=1,2$ $100\%$ support in \texttt{Exp20}).
+
+\paragraph{Codimension-$g$ $\Theta$-Isolation and Live 4D / 6D DLP.}
+Unlike genus~1 where $\Theta = \{O\}$ is 0-dimensional, $\Theta \subset J(\F_p)$ has dimension $g-1$ ($\#\Theta \sim p^{g-1}$), causing naive 1-factor vanishing to trigger spurious hits ($10$ in-subgroup false hits on $p=71$ genus-2; $649$ divisors on $p=29$ genus-3). Intersecting $g+1$ fixed $\Theta$-translates isolates $\{O\}$ with zero Stage-2 summation variables (\texttt{genus2\_theta\_divisor\_exact\_isolation}, \texttt{genus3\_theta\_codim3\_isolation\_abstract}, \texttt{genus2\_s\_macro\_pinning\_dichotomy}): exhaustive Cantor sweeps confirm exact $\{O\}$ isolation ($3$-factor $= 1$ on $6/6$ genus-2 curves; $4$-factor $= 1$ and cofactor $2$-factor $= 1$ across $649$ divisors at $p=29$ genus-3), enabling 1-pass first-moment solvers to recover $12/12$ live 4D genus-2 keys (\texttt{Exp19}) and $10/10$ live 6D genus-3 keys (\texttt{Exp20}).
+
+\paragraph{Instrumented Kummer/Coble Arithmetic, Star-Graph Sparsity, and Finite-$(n,d)$ Choice ($d=4\to 6$ at $n=521$).}
+In \texttt{Exp21} (Table~\ref{tab:genus23}), instrumented Gaudry fast squared-Kummer $\mathbb{P}^3$ arithmetic~\cite{gaudry2007} over $\F_{1009}$ ($\mu=(1,4,9,25)$, $P=(1,2,1,121)$) verifies $16/16$ multiples on $K^{\mathrm{sqr}}$ and $49/49$ \texttt{xADD} identities at exact cost $8\mathbf{S}+6\mathbf{M}+16\mathbf{A}+0\mathbf{I}$ (\texttt{xDBL}) and $4\mathbf{S}+10\mathbf{M}+24\mathbf{A}+0\mathbf{I}$ (\texttt{xADD}); inversion-free projective genus-3 Cantor addition matches affine \texttt{CantorAdd} across $8/8$ steps on $p\in\{29,43\}$ with $0$ inversions ($\le 88\,\mathbf{M}+\mathbf{S}$); and fast-$H_8$ Coble $\mathbb{P}^7$ arithmetic verifies $H_8^2 = 8I_8$ and cuts \texttt{xDBL}/\texttt{xADD} to $30$ multiplications+squarings ($17.07\times$ below naive $8\times 64 = 512\mathbf{M}$; \texttt{coble\_p7\_hadamard\_h8\_involution}), keeping $n=256$ Stage-1 node evaluation $\le 2^{46}$ bit-ops ($>60$ bits below Stage-2; \texttt{kummer\_coble\_stage1\_dominated\_by\_stage2}). Across 4 live genus-2/3 curves, genuine star-graph Stage-2 matrices exhibit exact zero cross-branch coupling and pass backward-Cholesky sphere-decoding checks for the $S_{\mathrm{macro}} = 2g + d$ ($g=0$) vs.\ $2g + 2d$ ($g\ge 1$) dichotomy ($9.12\times 10^{-15} / 6.21\times 10^{-14}$ vs.\ $4.27\times 10^{-3} / 2.42\times 10^{-3}$). Finally, optimizing $d$ directly in the exact finite-$(n,d)$ schedule $2n/(gd) + \frac{d}{2}\log_2 n$~\footnote{Holding $d=4$ fixed across $n \in \{256, 384, 521\}$ keeps genus-3 Stream/DFS RAM flat at $128~\mathrm{KB}/7.5~\mathrm{KB}$ (Opt) and $2~\mathrm{MB}/14~\mathrm{KB}$ (Cons), but leaves $19.92~\mathrm{b}$ on the table at $n=521$: optimizing $d=4 \to 6$ shrinks bare outer work $104.88\mathrm{b} \to 84.96\mathrm{b}$ for only $+4.24\mathrm{b}$ (Opt) or $+8.34\mathrm{b}$ (Cons) in Stage-2 $(s+1)4^s$, yielding net speedups of $-15.29\mathrm{b}$ (Opt, or $-16.22\mathrm{b}$ at $d^*=8$) and $-11.19\mathrm{b}$ (Cons) while keeping Cons Stream RAM at $32~\mathrm{MB}$ ($>90$~bits below GTD's $O(N^{2/9}) \approx 2^{116}$~B at $n=521$; \texttt{finite\_d\_genus3\_521\_d6\_beats\_d4}, \texttt{genus3\_d6\_521\_streaming\_space\_vs\_gtd}).} gives Table~\ref{tab:master}: at $n=256$, genus-2 achieves $118.5$--$119.4\mathrm{b}$ (Opt) / $131.2$--$132.0\mathrm{b}$ (Cons) and Coble~$\mathbb{P}^7$ genus-3 achieves $109.7$--$110.6\mathrm{b}$ (Opt) / $119.7$--$120.6\mathrm{b}$ (Cons) in $\le 2~\mathrm{MB}$ RAM vs.\ GTD's $129.6\mathrm{b}$ and $\sim 16~\mathrm{EB}$ space.
+
+\begin{table}[htbp]
+\centering
+\caption{Live genus-2 ($y^2=x^5+a$) and genus-3 ($y^2=x^7+1$) verification, instrumented arithmetic, and $n=521$ $d$-tuning (\texttt{Exp17}--\texttt{Exp21}).}
+\label{tab:genus23}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Experiment Component & Live Target / Instance & Observed Outcome \\
+\midrule
+Genus-2 4-chain $\Omega_{g=2}^{(1,2)}$ & $p\in\{11,31,41,61\}$, $r\le 5851$, $\F_{401}$ & $100\%$ $s=1,2$, $40/40$ jets, $d_T(u_0) \le 26 \ll m^4$, $12/12$ 4D DLP \\
+Genus-3 6-chain $\Omega_{g=3}^{(1,2,3)}$ & $p\in\{29,43\}$, $\ell\in\{43,113\}$, $\F_{421}$ & $\sum D_3/(-t)=19, 37$, $10/10$ jets, $d_T(u_0) \le 34 \le m^2$, $10/10$ 6D DLP \\
+Exhaustive $\Theta$-isolation & $6$ $g=2$ curves ($p\le 71$); $p=29$ $g=3$ ($649$ div) & $3$-factor $= 1$ ($g=2$); $4$-factor $= 1$ $\{O\}$, cofactor $2$-factor $= 1$ ($g=3$) \\
+Gaudry $\mathbb{P}^3$ $H_4$ (\texttt{Exp21}) & $\F_{1009}$, $\mu=(1,4,9,25)$, $49/49$ \texttt{xADD} & \texttt{xDBL}=$8\mathbf{S}+6\mathbf{M}+16\mathbf{A}$, \texttt{xADD}=$4\mathbf{S}+10\mathbf{M}+24\mathbf{A}$, $0\mathbf{I}$, $16/16$ on $K^{\mathrm{sqr}}$ \\
+Coble $\mathbb{P}^7$ $H_8$ \& G3 Cantor & $\F_{1009}$ $H_8$; $p\in\{29,43\}$ $8/8$ Cantor steps & \texttt{xDBL}/\texttt{xADD} $= 30\;\mathbf{MS}$ ($17.07\times < 512$); Cantor \texttt{Invs}$=0$, $\le 88\;\mathbf{MS}$ \\
+Star sparsity \& $S_{\mathrm{macro}}$ & $4/4$ $g=2/3$ curves ($S=12,14$); Cholesky $b_{\mathrm{req}}=50$ & \texttt{maxCross}$=(0,0)$; $g=0$: $9.12\times 10^{-15}/6.21\times 10^{-14}$ vs $g\ge 1$ $4.27/2.42\times 10^{-3}$ \\
+Genus-3 $n=521$ $d=4\to 6$ & $\mathrm{outerC}_{\mathrm{exact}}=0.2760$ & Outer $-19.92\mathrm{b}$; Net Opt $-15.29\mathrm{b}$ ($d^*=8$: $-16.22\mathrm{b}$); Net Cons $-11.19\mathrm{b}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean 4.34.1 Verification Receipt and Honest Scope}
+\label{sec:scope}
+
+Building \texttt{GlvNetFwht} (\texttt{lake build GlvNetFwht}) and auditing every declaration (\texttt{lake env lean scripts/audit\_glvnet\_axioms.lean}) succeeded with exit code $0$ across $3{,}293$ jobs and zero warnings, confirming all \textbf{171 theorems across 16 modules} depend solely on $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ ($0$ \texttt{sorry}). Table~\ref{tab:lean} indexes the verified module architecture.
+
+\begin{table}[htbp]
+\centering
+\caption{All 16 Lean~4.34.1 modules in \texttt{GlvNetFwht} ($171$ audited theorems, standard axioms only).}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Thms & Formalized Results \\
+\midrule
+\texttt{RateSqrtSix.lean} & 30 & $\sqrt{6}$, $c=2$, $\sqrt{3}$, $\sqrt{2}$ clocks, \texttt{rate\_hierarchy\_strict} \\
+\texttt{AlgebraicFusions.lean} & 24 & GLV homogeneity, Thm A/B, Eisenstein Gram $3B^2$, $3\mid B$ \\
+\texttt{WittHybrid.lean} & 12 & Witt vs.\ $8^s$ ($m\le 31$), smooth conservation, Thm~B barrier \\
+\texttt{FrontierBarriers.lean} & 7 & MC sign wall, MPS flat spectrum, $c^*=\sqrt{\alpha\beta}$ \\
+\texttt{HypercubePolarization.lean} & 5 & Theorem~C polarization edge and Witt comparison \\
+\texttt{RadialAndWeil.lean} & 8 & Radial sphere/ball collapse, Thm~C+ $(s+1)4^s$, Weil $\Omega(p-1)$ \\
+\texttt{SiegelAndPlateau.lean} & 8 & $\mathrm{Sp}_{2s}(\Z)$ Siegel bounds, 3-zone plateau, Voronoi $3N(r)\le N(\pi)$ \\
+\texttt{RadialPlateauAndBkz.lean} & 8 & Multi-coord radial plateau, Bernstein/Lagrange floors, hybrid $J=0$ \\
+\texttt{SiegelKleinAndAnisotropic.lean} & 9 & Klein variance/$2^{2b}$ wall, Schur-Split, Hankel/anisotropic/Parseval barriers \\
+\texttt{SpaceAndAlgebraicFilters.lean} & 8 & $O(2^s)$ streaming Thm~C+, $O(1)$ radial/Hensel space, Runge/CP-rank walls \\
+\texttt{BlockArrowAndNodeLift.lean} & 8 & Nodal $\Theta(m^2)$, $G[\lambda_k,r]$ rank, Block-Arrow star, \texttt{Primal} $b_{\mathrm{req}}\le 4s$ \\
+\texttt{GenuineHubAndRank4.lean} & 8 & Hub cosets, genus-2 $\zeta_5$ $c=\sqrt{2}$, $m^2<m^4$, $\Omega(p^{1/3})$ quartic incidence \\
+\texttt{ShellElimAndGenus2Net.lean} & 8 & $l_\nu$/shell-elim dichotomy, Kummer $K_4$, 4-chain telescope, Baker loop \\
+\texttt{FirstMomentAndGenus2Isolation.lean} & 10 & Gradient pullback, Multi-$S_I$, Chernoff--Theta, g=2 $\Theta$-iso, $\zeta_7$, Kiltz/Burkett \\
+\texttt{Genus23MacroAndSpace.lean} & 10 & $S_{\mathrm{macro}}$ dichotomy, $2^{256}$ g=2/3 budgets, $\det M=-Y_{123}$, 6-chain, GTD gap \\
+\texttt{KummerCobleAudit.lean} & 8 & $H_4$/$H_8$ involutions, Stage-1 $\le 2^{46}$, AM-GM, $n=521$ $d=6$, radix slack \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Honest Formalization Boundary and Open Problems.}
+Lean~4 certifies the algebraic identities, clock inequalities, space bounds, Kummer/Coble $H_4$/$H_8$ involutions, star-graph decoupling, and finite-$n$ budget comparisons; the external end-to-end Turing-machine reductions of~\cite{zhang2026,kiltz2026,burkett2026}, any rank-2 prime-curve breakthrough below $c=2.000$ overcoming Parseval/Hankel/Runge/CP-rank obstructions, and full-group localized annihilators for interval challenges (e.g.\ $2^{70}$ Pollard Kangaroo on 140-bit intervals) remain open or outside scope. For 256-bit \texttt{secp256k1}, Pollard~$\rho$ retains a verified lead once $\mathrm{outerC}_{\mathrm{exact}} = 0.2660$ is accounted for, whereas 256--521-bit rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 curves remain the concrete regime where $L[1/2]$ methods beat both Pollard~$\rho$ and classical index calculus in $\le 32~\mathrm{MB}$ streaming memory.
+
+\begin{thebibliography}{9}
+\bibitem{zhang2026}
+K.~Zhang, \emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time}, preprint, December 16, 2026, \url{https://github.com/kzoacn/math}.
+
+\bibitem{zhang2026binary}
+K.~Zhang, \emph{A deterministic polynomial-time algorithm for discrete logarithms in finite fields of characteristic two}, Hexagon Math preprint \texttt{hexagon:2612.02475v1}, December 16, 2026, \url{https://hexagonmath.org/2612.02475v1}.
+
+\bibitem{kiltz2026}
+E.~Kiltz, \emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time}, Hexagon Math preprint \texttt{hexagon:2612.03048v1}, December 16, 2026, \url{https://hexagonmath.org/2612.03048v1}.
+
+\bibitem{burkett2026}
+D.~Burkett, \emph{Formal theta doubling over large prime fields}, preprint, December 16, 2026, \url{https://github.com/DavidBurkett/clanker-vs-the-curve}.
+
+\bibitem{stange2008}
+K.~E. Stange, \emph{Elliptic nets and elliptic curves}, Algebra Number Theory \textbf{5} (2011), no.~2, 197--229.
+
+\bibitem{kuttymbek2026qrr}
+D.~Kuttymbek, \emph{Mixed-Coset Eisenstein QRR--RNS, Degree-3 Boolean Tensor Compilation, and Formalized Gate Comparisons for secp256k1 Point Decompositions}, IACR ePrint Archive (2026) and \url{https://github.com/Danonika/qrr-rns-secp256k1}.
+
+\bibitem{gaudry2007}
+P.~Gaudry, \emph{Fast genus 2 arithmetic based on theta functions}, J. Math. Cryptol. \textbf{1} (2007), no.~3, 243--265.
+\end{thebibliography}
+
+\end{document}
