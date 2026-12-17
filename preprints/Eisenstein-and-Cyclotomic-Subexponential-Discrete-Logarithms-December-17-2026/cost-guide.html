@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeyondECDLP Interactive Cost & Memory Explorer (Exp21 Model)</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #182028;
+    --panel-alt: #1f2933;
+    --border: #2d3a47;
+    --text: #e6edf3;
+    --muted: #93a1b0;
+    --accent: #4ea1ff;
+    --good: #3fb950;
+    --warn: #d29922;
+    --bad: #f85149;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent); color: #08121c; border-color: var(--accent); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .mono { font-family: var(--mono); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .val { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; margin-top: 3px; }
+  .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .b-good { background: rgba(63,185,80,0.16); color: var(--good); border: 1px solid rgba(63,185,80,0.35); }
+  .b-bad { background: rgba(248,81,73,0.16); color: var(--bad); border: 1px solid rgba(248,81,73,0.35); }
+  .bar-track { height: 14px; background: #0c1014; border-radius: 7px; overflow: hidden; display: flex; margin: 10px 0 8px; border: 1px solid var(--border); }
+  .seg-out { background: #58a6ff; }
+  .seg-in { background: #a371f7; }
+  .seg-mom { background: #f0883e; }
+  .seg-c { background: #d29922; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.opt-row { background: rgba(78,161,255,0.12); }
+  .note { font-size: 0.84rem; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BeyondECDLP Interactive Cost &amp; Memory Explorer</h1>
+  <div class="subtitle">
+    Exact zero-omission finite-(n, d) model from <code>Exp21_KummerCobleGatesAndDOpt.cs</code>: comparing <code>g=1</code> prime curves, <code>g=2</code> (&zeta;<sub>5</sub> Kummer &P;&sup3;), and <code>g=3</code> (&zeta;<sub>7</sub> Coble &P;&#8311;) against Pollard &rho; and GTD N<sup>4/9</sup>.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Curve &amp; Group Size (#J &approx; 2&#8319;)</h2>
+      <div class="row">
+        <span>Group Bits <strong>n</strong></span>
+        <div class="btn-group" id="nBtns">
+          <button data-n="256" class="active">256</button>
+          <button data-n="384">384</button>
+          <button data-n="521">521</button>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="range" id="nSlider" min="140" max="768" step="1" value="256">
+      </div>
+      <div class="row">
+        <span>Genus / Curve Family</span>
+        <div class="btn-group" id="gBtns">
+          <button data-g="1" class="active">g=1 (secp256k1)</button>
+          <button data-g="2">g=2 (y&sup2;=x&#8309;+a)</button>
+          <button data-g="3">g=3 (y&sup2;=x&#8311;+1)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Model, Block Count d, and Outer Constant C</h2>
+      <div class="row">
+        <span>Macro Dimension Model</span>
+        <div class="btn-group" id="mBtns">
+          <button data-cons="0" class="active">Optimistic (2g + d)</button>
+          <button data-cons="1">Conservative (2g + 2d)</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>Outer Constant Mode</span>
+        <div class="btn-group" id="cBtns">
+          <button data-c="exact" class="active">Exact g=0 C</button>
+          <button data-c="cons">Cons C</button>
+          <button data-c="zero">Idealized C=0</button>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:4px;">
+        <span>Digit Blocks <strong>d</strong>: <span class="mono" id="dVal">auto</span></span>
+        <button id="autoDBtn" class="active">Auto Optimal d*</button>
+      </div>
+      <input type="range" id="dSlider" min="4" max="16" step="2" value="10">
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px;">
+    <h2>3. Budget Breakdown &amp; Cryptanalytic Verdict</h2>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="bar-track" id="barTrack"></div>
+    <div class="legend" id="barLegend"></div>
+    <div class="note" id="verdictNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Sweep Across Block Counts d &isin; {4, 6, 8, 10, 12, 14, 16}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>d</th>
+          <th>Rank s</th>
+          <th>Outer (b)</th>
+          <th>Inner Thm C+ (b)</th>
+          <th>2C&radic;n (b)</th>
+          <th>Total Bit-Ops</th>
+          <th>Stream RAM</th>
+          <th>DFS RAM</th>
+          <th>Status vs Baselines</th>
+        </tr>
+      </thead>
+      <tbody id="sweepBody"></tbody>
+    </table>
+    <div class="note">
+      Formulas match <code>TotalExactFiniteBudget</code> in <code>experiments/beyond-ecdlp/Exp21_KummerCobleGatesAndDOpt.cs</code>:
+      <code>outer = 2n/(gd) + (d/2)log2(n) + log2(2d)</code>, <code>inner = log2(s+1) + 2s</code>, <code>s = 2g + d</code> (Opt) or <code>2g + 2d</code> (Cons), Stream RAM = <code>4 &middot; 2^s &middot; 32 B</code>, DFS RAM = <code>(8s&sup2; + 16s) &middot; 8 B</code>.
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const C_EXACT_G0 = { 1: 0.2660, 2: 0.2663, 3: 0.2760 };
+  const C_CONS = { 1: 0.2907, 2: 0.2928, 3: 0.3025 };
+  let state = { n: 256, g: 1, isCons: false, cMode: 'exact', d: 10, autoD: true };
+
+  function log2(x) { return Math.log(x) / Math.LN2; }
+
+  function formatBytes(b) {
+    if (b < 1024) return b.toFixed(0) + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
+    if (b < 1099511627776) return (b / 1073741824).toFixed(1) + ' GB';
+    return '2^' + log2(b).toFixed(1) + ' B';
+  }
+
+  function evalBudget(g, n, d, isCons, outerC) {
+    const logY = n / (2.0 * g * d);
+    const h1 = 0.5 * d;
+    const outerBase = 4.0 * logY + h1 * log2(n) + log2(4.0 * h1);
+    const pBits = Math.ceil(n / g);
+    const bReq = pBits + 4.0 * logY + 10.0;
+    const bitMul = log2(bReq * log2(bReq));
+    const s = 2 * g + (isCons ? 2 * d : d);
+    const inner = log2(s + 1) + 2.0 * s;
+    const momAndIso = log2(2.0 * g + 1.0) + (g === 1 ? 1.0 : (g === 2 ? log2(12.0) : log2(24.0)));
+    const cPen = 2.0 * outerC * Math.sqrt(n);
+    const total = outerBase + inner + momAndIso + bitMul + cPen;
+    const streamBytes = 4.0 * Math.pow(2.0, s) * 32.0;
+    const dfsBytes = (8.0 * s * s + 16.0 * s) * 8.0;
+    return { d, s, outerBase, inner, momAndIso, bitMul, cPen, total, streamBytes, dfsBytes };
+  }
+
+  function baselines(g, n) {
+    const rho = 0.5 * n + log2(n) + 6.58;
+    const glvRho = (g === 1) ? (rho - 0.96) : rho;
+    const pG3 = Math.ceil(n / 3.0);
+    const gtd = (4.0 / 9.0) * n + log2(8.0 * pG3 * pG3);
+    return { rho, glvRho, gtd };
+  }
+
+  function getOuterC() {
+    if (state.cMode === 'exact') return C_EXACT_G0[state.g];
+    if (state.cMode === 'cons') return C_CONS[state.g];
+    return 0.0;
+  }
+
+  function render() {
+    const n = state.n, g = state.g, isCons = state.isCons, outerC = getOuterC();
+    const ds = [4, 6, 8, 10, 12, 14, 16];
+    const rows = ds.map(d => evalBudget(g, n, d, isCons, outerC));
+    let best = rows[0];
+    for (const r of rows) if (r.total < best.total) best = r;
+
+    if (state.autoD) {
+      state.d = best.d;
+      document.getElementById('dSlider').value = state.d;
+    }
+    const cur = rows.find(r => r.d === state.d) || best;
+    const base = baselines(g, n);
+
+    document.getElementById('dVal').textContent = state.d + (state.autoD ? ' (optimal)' : '');
+    document.getElementById('nSlider').value = n;
+
+    const cmpBase = (g === 1) ? base.glvRho : (g === 3 ? Math.min(base.rho, base.gtd) : base.rho);
+    const diff = cur.total - cmpBase;
+    const beats = diff < 0;
+    const badge = beats
+      ? `<span class="badge b-good">Beats baseline by ${(-diff).toFixed(2)}b</span>`
+      : `<span class="badge b-bad">Slower than baseline by +${diff.toFixed(2)}b</span>`;
+
+    const baseLineText = (g === 1)
+      ? `GLV &rho; ${base.glvRho.toFixed(1)}b (Gen &rho; ${base.rho.toFixed(1)}b)`
+      : (g === 3 ? `GTD ${base.gtd.toFixed(1)}b (~2^${(2*n/9).toFixed(0)}B RAM)` : `Pollard &rho; ${base.rho.toFixed(1)}b`);
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi"><div class="lbl">Total Cost (C=${outerC.toFixed(4)})</div><div class="val">${cur.total.toFixed(2)}b</div><div class="sub">${badge}</div></div>
+      <div class="kpi"><div class="lbl">Rank / Optimal d*</div><div class="val">s=${cur.s}, d*=${best.d}</div><div class="sub">${isCons ? 'Conservative (2g+2d)' : 'Optimistic (2g+d)'}</div></div>
+      <div class="kpi"><div class="lbl">Tree-First / DFS RAM</div><div class="val">${formatBytes(cur.streamBytes)}</div><div class="sub">DFS O(s&sup2;): ${formatBytes(cur.dfsBytes)}</div></div>
+      <div class="kpi"><div class="lbl">Competing Baseline</div><div class="val">${cmpBase.toFixed(2)}b</div><div class="sub">${baseLineText}</div></div>
+    `;
+
+    const tot = cur.total;
+    const pOut = (cur.outerBase / tot) * 100;
+    const pIn = (cur.inner / tot) * 100;
+    const pMom = ((cur.momAndIso + cur.bitMul) / tot) * 100;
+    const pC = (cur.cPen / tot) * 100;
+    document.getElementById('barTrack').innerHTML = `
+      <div class="seg-out" style="width:${pOut}%"></div>
+      <div class="seg-in" style="width:${pIn}%"></div>
+      <div class="seg-mom" style="width:${pMom}%"></div>
+      <div class="seg-c" style="width:${pC}%"></div>
+    `;
+    document.getElementById('barLegend').innerHTML = `
+      <span><span class="dot" style="background:#58a6ff"></span>Outer Search: ${cur.outerBase.toFixed(2)}b</span>
+      <span><span class="dot" style="background:#a371f7"></span>Inner Thm C+: ${cur.inner.toFixed(2)}b</span>
+      <span><span class="dot" style="background:#f0883e"></span>1st-Moment + &Theta;-Iso + BitMul: ${(cur.momAndIso + cur.bitMul).toFixed(2)}b</span>
+      <span><span class="dot" style="background:#d29922"></span>Outer Constant (2C&radic;n): ${cur.cPen.toFixed(2)}b</span>
+    `;
+
+    let note = '';
+    if (g === 1 && n === 256 && state.cMode !== 'zero') {
+      note = 'Prime-field secp256k1 (g=1, n=256): itemized outerC_exact = 0.2660 exceeds the break-even C_crit = 0.146, leaving Pollard rho (and 6-fold GLV rho) strictly faster even under free-Y smoothing.';
+    } else if (g >= 2 && beats) {
+      note = `Genus-${g} cyclotomic Jacobian at n=${n}: clears all competing baselines while running in ${formatBytes(cur.streamBytes)} Tree-First RAM (or ${formatBytes(cur.dfsBytes)} DFS).`;
+    } else {
+      note = `Adjust n, g, d, or C above to inspect the trade-off between Stage-2 exponential work 4^s and outer cost 2n/(gd).`;
+    }
+    document.getElementById('verdictNote').textContent = note;
+
+    document.getElementById('sweepBody').innerHTML = rows.map(r => {
+      const isOpt = r.d === best.d;
+      const dDiff = r.total - cmpBase;
+      const status = dDiff < 0 ? `-${(-dDiff).toFixed(2)}b faster` : `+${dDiff.toFixed(2)}b slower`;
+      return `<tr class="${isOpt ? 'opt-row' : ''}">
+        <td class="mono">${r.d}${isOpt ? ' *' : ''}</td>
+        <td class="mono">${r.s}</td>
+        <td class="mono">${r.outerBase.toFixed(2)}</td>
+        <td class="mono">${r.inner.toFixed(2)}</td>
+        <td class="mono">${r.cPen.toFixed(2)}</td>
+        <td class="mono"><strong>${r.total.toFixed(2)}b</strong></td>
+        <td class="mono">${formatBytes(r.streamBytes)}</td>
+        <td class="mono">${formatBytes(r.dfsBytes)}</td>
+        <td>${status}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function wireGroup(id, attr, onSelect) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      el.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      onSelect(btn.getAttribute(attr));
+      render();
+    });
+  }
+
+  wireGroup('nBtns', 'data-n', v => { state.n = parseInt(v, 10); });
+  wireGroup('gBtns', 'data-g', v => { state.g = parseInt(v, 10); });
+  wireGroup('mBtns', 'data-cons', v => { state.isCons = (v === '1'); });
+  wireGroup('cBtns', 'data-c', v => { state.cMode = v; });
+
+  document.getElementById('nSlider').addEventListener('input', e => {
+    state.n = parseInt(e.target.value, 10);
+    document.querySelectorAll('#nBtns button').forEach(b => {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-n'), 10) === state.n);
+    });
+    render();
+  });
+
+  document.getElementById('dSlider').addEventListener('input', e => {
+    state.autoD = false;
+    state.d = parseInt(e.target.value, 10);
+    document.getElementById('autoDBtn').classList.remove('active');
+    render();
+  });
+
+  document.getElementById('autoDBtn').addEventListener('click', () => {
+    state.autoD = true;
+    document.getElementById('autoDBtn').classList.add('active');
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

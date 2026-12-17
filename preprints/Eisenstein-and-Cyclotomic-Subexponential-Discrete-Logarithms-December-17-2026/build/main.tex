@@ -1,0 +1,52 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ee}{\mathbf{e}}
+\newcommand{\rk}{\operatorname{rk}}
+
+\title{\textbf{Eisenstein and Cyclotomic Subexponential Discrete Logarithms: Universal $c=2$ Prime-Curve Barriers, $O(2^s)$ Streaming Siegel Reduction, and Machine-Verified Genus-2/3 Thresholds}}
+\author{Daniyar Kuttymbek\\
+\small Independent Researcher \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-3194-2721}{0009-0006-3194-2721}}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\input{abstract}
+\input{introduction}
+\input{glv}
+\input{gaussian}
+\input{barriers}
+\input{genus23}
+\input{scope}
+\input{references}
+
+\end{document}

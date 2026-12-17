@@ -1,0 +1,42 @@
+\section{Inner Gaussian Collapse and $O(2^s)/O(s^2)$ Streaming Space}
+\label{sec:gaussian-fwht}
+
+Write $\ee(x) := e^{2\pi i x}$. Zhang's Appendix~A subroutine evaluates $2^s$ $\rho$-parity shifts per Gram column entry via rank-$2s$ doubling, costing $2^{6s+1}$ operations per level ($r=2s$):
+\begin{equation}
+\label{eq:double}
+M_\tau(h,a) Z_\tau(h,a) = \sum_{b \in \{0,1\}^r} \exp\bigl(-2\pi\tau(d_{h,a\oplus b} + d_{0,b} - d_{h,a})\bigr) Z_{2\tau}(h, a\oplus b) Z_{2\tau}(0, b).
+\end{equation}
+
+\begin{theorem}[XOR-Convolution and Half-Translate $\rho$-Collapse, \texttt{GlvNetFwht.AlgebraicFusions}, \texttt{HypercubePolarization}, \texttt{RadialAndWeil}]
+\label{thm:ab-cplus}
+Let $B = 2A$, $D = 4C$ symmetric, and $r = 2s$.
+\begin{enumerate}
+\item \textbf{FWHT on \eqref{eq:double}:} Shifting by $\mu_H = \min_u d_{h,u}$ and $\mu_0 = \min_b d_{0,b}$ factors \eqref{eq:double} into an exact $\F_2^r$ XOR convolution computable in $O(r 2^r)$ ops (or $O(2^r)$ Word-RAM ops), stabilized against Float64 cancellation via 30-bit RNS--CRT fixed-point arithmetic (\texttt{doubling\_eq\_sum\_factor}, \texttt{wht\_xor\_conv}).
+\item \textbf{Theorem~A \& B ($\rho$-collapse):} Re-indexing the rank-$2s$ lattice by $\widetilde{F} = \bigl(\begin{smallmatrix} 2I & 0 \\ -2D^{\mathsf T} & I \end{smallmatrix}\bigr)$ absorbs the $2^s$-point parity average into a single call $S(\alpha,\rho)$ per off-diagonal column ($O(s 2^{3s})$, or $O(2^{3s})$ via Word-RAM $O(N)$ WHT) and computes all $2^s$ diagonal Gram entries simultaneously from one real rank-$2s$ call plus a rank-$s$ WHT in $O(2^{2s})$ (\texttt{rho\_collapse\_phase\_identity}, \texttt{theorem\_A\_finite\_wht\_identity}).
+\item \textbf{Witt-Hybrid vs.\ Theorem~C+:} Witt-coset congruence collapse beats $8^s$ iff $(2m)^{s/2} < 2^{3s} \iff m \le 31$ (\texttt{witt\_beats\_exp2\_iff}; $2.45^s$ at $m=3$, $3.16^s$ at $m=5$, conserved under smooth peeling $q^{2r}(2m')^r=(2m)^r$; \texttt{outer\_q\_peel\_coset\_conservation}). For arbitrary $m > 31$, pure-cross $\gamma_j=1$ hypercube polarization (\textbf{Theorem~C+}) reduces Theorem~B's $8^s$ frequency barrier (\texttt{theorem\_B\_distinct\_frequencies}) to $(s+1)\cdot 4^s$ across all moduli (\texttt{theorem\_C\_plus\_beats\_thmB\_iff}), while Tree-First streaming eliminates all $4^s$ tables to run in $O(2^s)$ RAM (\texttt{tree\_first\_thmC\_plus\_space\_cut}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Symplectic Reduction, Multi-$S_I$ Boosts, Block-Arrow Stars, and 1-Pass Gradient Pullback.}
+Applying $\mathrm{Sp}_{2s}(\Z)$ generators ($T_S, R_U, J_k$) with BKZ-8 + Seysen polish (\texttt{SiegelReduce}, \texttt{SiegelAndPlateau.lean}) clamps $|X'_{ij}| \le 0.4934$, raises $Y'_{00} \ge 0.886$, collapses \texttt{Exp12} sign ratios $\rho_{\mathrm{sign}}$ at $m=65537$ from $4.28\times 10^9 \to 1.012$ and real Tate $\kappa$ from $37{,}473 \to 4.499$, and eliminates the $J=\lceil\log_2 m\rceil$ doubling ladder entirely ($J=0$ across $11/11$ adaptive runs; \texttt{hybrid\_siegel\_cuts\_ladder\_cost}, \texttt{Exp13}). Using greedy partial symplectic inversion $S_I$ (\texttt{partial\_symplectic\_inversion\_det\_boost}, \texttt{Exp19}) cuts 128-bit reduced-ellipsoid Chernoff--Theta counts over global Siegel by $+8.05\mathrm{b}$ ($s=16$: $52.88\mathrm{b}\to 44.83\mathrm{b}$) and $+24.72\mathrm{b}$ ($s=20$: $79.33\mathrm{b}\to 54.61\mathrm{b}$). On genuine Tate and hyperelliptic Stage-2 matrices ($6/6$ genus-1 curves in \texttt{Exp17}, $4/4$ genus-2/3 curves in \texttt{Exp21}), cross-branch and real hub-branch couplings vanish identically ($0$ fill-in), letting Block-Arrow Partial Siegel save $+26.4\mathrm{b}$ at $S=26, s_0=2$ ($3.41~\mathrm{KB}$ RAM) while 2D Poisson hub cosets stay exact down to $10^{-20} I_2$ ($1$ dual pt/coset where Float64 Global Siegel crashes). Finally, pulling back $(2\pi i)^{-1}\nabla_\zeta\theta$ across $\mathrm{Sp}_{2s}(\Z)$ recovers secret coordinates in a single pass via $v_j^* = M_j M_0^{-1} \bmod p$ ($25/25$ live GLV+Stange keys in \texttt{Exp19}, eliminating binary search). Table~\ref{tab:inner} summarizes the verified accuracies and memory reductions.
+
+\begin{table}[htbp]
+\centering
+\caption{Inner Gaussian collapse benchmarks (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}): accuracy, speedups, and memory reduction.}
+\label{tab:inner}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Layer & Configuration & Accuracy / Error & Speedup or Memory Cut \\
+\midrule
+FWHT \eqref{eq:double} & $r=12$ / $r=16$ & $1.11\times 10^{-11}$ (max) & $576.9\times$ ($130.17\to 0.218~\mathrm{ms}$ @ $r=12$) \\
+RNS--CRT Ladder & $J=4$, 400b/32 primes ($s=1,2$) & $9.69\times 10^{-13}, 3.89\times 10^{-12}$ & Cures Float64 failure ($1.77, 3.60$) \\
+Thm A \& B & Non-diag $s=1..4$ ($2s\le 8$) & $1.18\times 10^{-16}$--$2.85\times 10^{-13}$ & $2^{6s+1} \to O(2^{2s}) + O(2^{3s})$ \\
+Thm C+ Polarization & $s=1..4$, $m\in\{97,1009\}$ & $3.30\times 10^{-16}$--$7.17\times 10^{-15}$ & $3,855\times$ vs $8^s$ ($s=16$); $1.82\times$ wall vs Thm C \\
+Multi-$S_I$ Siegel & $s=16, 20$, $m=65537$ & Obeys Chernoff--Theta UB ($s=8$) & $+8.05\mathrm{b}$ ($s=16$), $+24.72\mathrm{b}$ ($s=20$) vs Global \\
+Tree-First Stream & Thm C+ ($s=16, 20, 24$) & $2.78\times 10^{-17}$--$3.29\times 10^{-15}$ & $32.02\mathrm{GB}\to 3.06\mathrm{MB}$; $2.00\mathrm{PB}\to 784\mathrm{MB}$ \\
+Schur-Split DFS & $m=65537$, $s=16..24$ & $2.30\times 10^{-15}$--$9.63\times 10^{-12}$ & $<64~\mathrm{KB}$ ($2.00$--$4.50~\mathrm{KB}$ at $s_1=s$) \\
+First-Moment $\nabla_\zeta\theta$ & $s=2,4,6$; 25 live GLV keys & $\le 5.773\times 10^{-14}$; $25/25$ solved & Eliminates $\log_2(nd)$ binary-search loop \\
+\bottomrule
+\end{tabular}
+\end{table}

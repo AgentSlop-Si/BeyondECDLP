@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this preprint, Lean 4 formalization, or verification suite, please cite it using this metadata."
+title: "BeyondECDLP: Lean 4 formalizations and verification suites for Eisenstein and Cyclotomic Subexponential Discrete Logarithms"
+type: software
+version: "1.1"
+date-released: 2026-12-17
+authors:
+  - given-names: Daniyar
+    family-names: Kuttymbek
+    orcid: "https://orcid.org/0009-0006-3194-2721"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/AgentSlop-Si/BeyondECDLP"
+url: "https://github.com/AgentSlop-Si/BeyondECDLP"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Eisenstein and Cyclotomic Subexponential Discrete Logarithms: Universal c=2 Prime-Curve Barriers, O(2^s) Streaming Siegel Reduction, and Machine-Verified Genus-2/3 Thresholds"
+  authors:
+    - given-names: Daniyar
+      family-names: Kuttymbek
+      orcid: "https://orcid.org/0009-0006-3194-2721"
+      affiliation: "Independent Researcher"
+  year: 2026
+  version: "1.1"
+  notes: "Research preprint, 17 December 2026. AI-assisted mathematical derivations, Lean 4 proofs, and C# verification suites."
+  url: "https://github.com/AgentSlop-Si/BeyondECDLP/tree/main/preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026"
+  license: CC-BY-4.0

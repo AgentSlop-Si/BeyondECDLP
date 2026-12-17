@@ -1,0 +1,30 @@
+\section{Introduction and Summary of Contributions}
+\label{sec:intro}
+
+In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions. Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their actual relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
+
+Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 171 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 16 modules) and 21 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp21}). Table~\ref{tab:master} summarizes our unified zero-omission time and memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: genus-1 \texttt{secp256k1} remains strictly slower than Pollard~$\rho$ even under exact $g=0$ free-$Y$ smoothing ($\mathrm{outerC}_{\mathrm{exact}} = 0.2660$), whereas separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus across all three cryptographic sizes using kilobytes to tens of megabytes of streaming memory.
+
+\begin{table}[htbp]
+\centering
+\caption{Unified finite-$(n, d)$ zero-omission bit-op and memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp21}), comparing Optimistic ($S_{\mathrm{macro}} = 2g + d$, $g=0$ free-$Y$) and Conservative ($S_{\mathrm{macro}} = 2g + 2d$) models from $\mathrm{outerC}_{\mathrm{exact}}(g=0)$ ($0.2660, 0.2663, 0.2760$) to $\mathrm{outerC}_{\mathrm{cons}}$ ($0.2907, 0.2928, 0.3025$) against generic Pollard~$\rho$ and genus-3 GTD $N^{4/9}$ index calculus.}
+\label{tab:master}
+\small
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & Opt (bit-ops) & Opt RAM (Stream / DFS) & Cons (bit-ops) & Cons RAM (Stream / DFS) & $\rho$ / GTD \\
+\midrule
+256 & 1 & 10 / 8 & 145.7 $\to$ 146.5b & 512.0 KB / 10.5 KB & 162.8 $\to$ 163.6b & 32.0 MB / 22.5 KB & 142.6b / $O(N^{1/2})$ \\
+256 & 2 &  6 / 6 & 118.5 $\to$ 119.4b & 128.0 KB /  7.5 KB & 131.2 $\to$ 132.0b &  8.0 MB / 18.0 KB & 142.6b / $O(N^{1/2})$ \\
+256 & 3 &  6 / 4 & 109.7 $\to$ 110.6b & 512.0 KB / 10.5 KB & 119.7 $\to$ 120.6b &  2.0 MB / 14.0 KB & 142.6b / 129.6b \\
+\midrule
+384 & 1 & 10 / 10 & 176.8 $\to$ 177.8b & 512.0 KB / 10.5 KB & 197.6 $\to$ 198.6b & 512.0 MB / 33.0 KB & 207.2b / $O(N^{1/2})$ \\
+384 & 2 &  8 / 6  & 141.3 $\to$ 142.4b & 512.0 KB / 10.5 KB & 156.8 $\to$ 157.9b &   8.0 MB / 18.0 KB & 207.2b / $O(N^{1/2})$ \\
+384 & 3 &  6 / 6  & 128.3 $\to$ 129.4b & 512.0 KB / 10.5 KB & 140.9 $\to$ 141.9b &  32.0 MB / 22.5 KB & 207.2b / 187.7b \\
+\midrule
+521 & 1 & 12 / 10 & 204.7 $\to$ 205.8b &   2.0 MB / 14.0 KB & 229.4 $\to$ 230.6b & 512.0 MB / 33.0 KB & 276.1b / $O(N^{1/2})$ \\
+521 & 2 &  8 / 8  & 162.5 $\to$ 163.7b & 512.0 KB / 10.5 KB & 179.1 $\to$ 180.4b & 128.0 MB / 27.5 KB & 276.1b / $O(N^{1/2})$ \\
+521 & 3 &  8 / 6  & 146.2 $\to$ 147.4b &   2.0 MB / 14.0 KB & 159.7 $\to$ 160.9b &  32.0 MB / 22.5 KB & 276.1b / 249.4b \\
+\bottomrule
+\end{tabular}
+\end{table}

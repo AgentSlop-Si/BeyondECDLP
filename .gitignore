@@ -1,5 +1,9 @@
 .lake/
-build/
+build/*.aux
+build/*.log
+build/*.out
+build/*.toc
+build/*.pdf
 *.exe
 *.dll
 *.pdb
@@ -10,3 +14,4 @@ build/
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+dist/

@@ -1,0 +1,13 @@
+Licensing by material
+
+Preprints, their LaTeX sources, proof guides, cost explorer, and companion
+research transcripts are distributed under Creative Commons Attribution 4.0
+International (CC BY 4.0). See LICENSES/CC-BY-4.0.txt and
+https://creativecommons.org/licenses/by/4.0/.
+Attribution and citation details appear with the preprint in CITATION.cff.
+
+The Lean 4 formalizations, C# verification suites, build scripts, and
+accompanying code documentation use the MIT License. Each code directory
+includes the applicable notice in a LICENSE file.
+
+The licenses of third-party dependencies and cited works are unchanged.

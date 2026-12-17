@@ -1,0 +1,12 @@
+* text=auto
+*.tex text eol=lf
+*.lean text eol=lf
+*.cs text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.cff text eol=lf
+*.json text eol=lf
+*.sh text eol=lf
+*.mk text eol=lf
+Makefile text eol=lf
+*.zip binary
