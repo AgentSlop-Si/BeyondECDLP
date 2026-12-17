@@ -122,7 +122,7 @@ Here is the honest breakdown of **what can be improved** and **why it still cann
 If you want to push the **theory** forward (assuming `kzoacn`'s unreviewed AI-generated proof first survives human verification), there are two real mathematical optimizations we spotted directly in those `.tex` files:
 
 - **GLV 2D Short Annihilator (`[external QRR-GLV module]`):**
-  In `nets.tex`, `kzoacn` builds the indicator weight $\Omega(v)$ from the full $\log_2 q$-bit group order $M = \#E(\mathbb{F}_p)$. On `secp256k1` (and any CM curve with $\mathbb{Z}[\omega]$ endomorphism $\varphi_\beta$), there is a short annihilator $[a_1] + [a_2]\varphi_\beta = 0$ with $|a_1|, |a_2| \approx \sqrt{q}$ (~128 bits instead of 256 bits). Using a 2D endomorphism annihilator halves the scalar bit-length, which could asymptotically reduce the leading constant from $\sqrt{12} \approx 3.46$ toward $\sqrt{6} \approx 2.45$ on CM curves (moving the asymptotic crossover vs. Pollard's $\rho$ down from $\sim 388$ bits toward $\sim 220$ bits—*before* $D_*$, which still keeps 140-bit and 256-bit curves well above Pollard's Kangaroo/$\rho$).
+  In `nets.tex`, `kzoacn` builds the indicator weight $\Omega(v)$ from the full $\log_2 q$-bit group order $M = \lvert E(\mathbb{F}_p) \rvert$. On `secp256k1` (and any CM curve with $\mathbb{Z}[\omega]$ endomorphism $\varphi_\beta$), there is a short annihilator $[a_1] + [a_2]\varphi_\beta = 0$ with $|a_1|, |a_2| \approx \sqrt{q}$ (~128 bits instead of 256 bits). Using a 2D endomorphism annihilator halves the scalar bit-length, which could asymptotically reduce the leading constant from $\sqrt{12} \approx 3.46$ toward $\sqrt{6} \approx 2.45$ on CM curves (moving the asymptotic crossover vs. Pollard's $\rho$ down from $\sim 388$ bits toward $\sim 220$ bits—*before* $D_*$, which still keeps 140-bit and 256-bit curves well above Pollard's Kangaroo/$\rho$).
 - **Fast Walsh–Hadamard Transform on `gaussian.tex` Eq. `(A.2)`:**
   Notice in `eq:double`, the weight $w_b = e^{-2\pi\tau(d_{h,a\oplus b} + d_{0,b} - d_{h,a})}$ actually **factors** into $e^{+2\pi\tau d_{h,a}} \cdot e^{-2\pi\tau d_{h,a\oplus b}} \cdot e^{-2\pi\tau d_{0,b}}$, making `eq:double` an exact XOR convolution computable in $O(r \cdot 2^r)$ via FWHT instead of $O(2^{2r})$ (cutting $2^{6s} \to \tilde{O}(2^{4s})$). That improves the hidden $D_*$ constant, though it still does not overcome $Y^6 n^{d/2}$ or $s \ge a + 2d$ at 140 bits.
 - **Why QRR–RNS doesn't combine directly with Puzzle #140:**
@@ -161,7 +161,7 @@ Full measured tables are recorded in [`RESULTS.md`](../experiments/beyond-ecdlp/
    - Replacing `double` butterflies by **30-bit multi-prime RNS-CRT integer FWHT** (`[external QRR-RNS CRT module]` CRT bound) yields **exact `0` integer error** across $\Delta \in [10, 150]$ bits and drives the full `J = 4` doubling ladder residual from `1.77` / `3.60` down to **`9.69e-13`** ($s=1$) and **`3.89e-12`** ($s=2$).
 
 #### B. GLV ($\mathbb{Z}[\omega]$) Elliptic-Net Homogeneity & Half-Length Two-Chain Indicator $\Omega_{\text{GLV}}(v)$ ([`Exp1_GlvEllipticNet.cs`](../experiments/beyond-ecdlp/Exp1_GlvEllipticNet.cs))
-On $E/\mathbb{F}_p: y^2 = x^3 + 7$ ($p \equiv 1 \pmod 3$, odd group order $N = \#E(\mathbb{F}_p)$):
+On $E/\mathbb{F}_p: y^2 = x^3 + 7$ ($p \equiv 1 \pmod 3$, odd group order $N = \lvert E(\mathbb{F}_p) \rvert$):
 - **Exact Homogeneity Verified (`2,464` checks across 14 curves, $p \in [31, 211]$):**
   $$W_v(\varphi_\beta(R)) = \beta^{(1 - D_v) \bmod 3} W_v(R), \qquad C_{b, v}(\varphi_\beta(R)) = \beta^{((1 - b^2) D_v) \bmod 3} C_{b, v}(R), \qquad D_v = \sum_j v_j^2 - \sum_{i<j} v_i v_j.$$
 - **Odd Eisenstein Frobenius Annihilator & Two-Chain Telescoping $\Omega_{\text{GLV}}(v)$:**
@@ -270,12 +270,12 @@ Let’s check **both** barriers against every result in our workspace (`[externa
 ### Barrier 2: Avoiding the 128-Bit Full-Group Annihilator on Puzzle #140
 
 **What our research *does* achieve:**
-- **Exp 1 (`[external QRR-GLV module]` + $\Omega_{\text{GLV}}$):** Replaces `kzoacn`'s 256-bit annihilator $M = \#E(\mathbb{F}_p)$ with the 128-bit Eisenstein annihilator $u(1-\pi) = a_1 + a_2\omega$.
+- **Exp 1 (`[external QRR-GLV module]` + $\Omega_{\text{GLV}}$):** Replaces `kzoacn`'s 256-bit annihilator $M = \lvert E(\mathbb{F}_p) \rvert$ with the 128-bit Eisenstein annihilator $u(1-\pi) = a_1 + a_2\omega$.
 - **`[external QRR soundness module]` + `[external QRR-RNS CRT module]` + `[external QRR Eisenstein module]`:** Completely eliminates the group annihilator (degree $m+1 \in \{4,6,8\}$ Riemann–Roch witnesses + 9 coprime 64-bit RNS primes).
 
 **Where the hard wall stays:**
 1. **Within `kzoacn`'s elliptic-net indicator paradigm (`nets.tex`), 128 bits is provably minimal on `secp256k1`:**
-   Because $n_{\text{secp}} = \#E(\mathbb{F}_p) \approx 2^{256}$ is **prime**, any nonzero endomorphism $\psi \in \mathrm{End}(E) = \mathbb{Z}[\omega]$ vanishing on even *one* nonzero multiple $[t]G$ ($0 < |t| < 2^{139}$) must vanish on all of $E(\mathbb{F}_p)$, so $(1-\pi) \mid \psi$ and $\deg(\psi) \ge \deg(1-\pi) = n_{\text{secp}} \approx 2^{256}$. You cannot construct an endomorphism annihilator of norm $2^{140}$ on a prime-order 256-bit curve. (And a non-endomorphism rational function vanishing on the $2^{140}-1$ interval points has degree $\ge 2^{140}-1$ with no composition factorization $C_{bc} = C_b C_c$.)
+   Because $n_{\text{secp}} = \lvert E(\mathbb{F}_p) \rvert \approx 2^{256}$ is **prime**, any nonzero endomorphism $\psi \in \mathrm{End}(E) = \mathbb{Z}[\omega]$ vanishing on even *one* nonzero multiple $[t]G$ ($0 < |t| < 2^{139}$) must vanish on all of $E(\mathbb{F}_p)$, so $(1-\pi) \mid \psi$ and $\deg(\psi) \ge \deg(1-\pi) = n_{\text{secp}} \approx 2^{256}$. You cannot construct an endomorphism annihilator of norm $2^{140}$ on a prime-order 256-bit curve. (And a non-endomorphism rational function vanishing on the $2^{140}-1$ interval points has degree $\ge 2^{140}-1$ with no composition factorization $C_{bc} = C_b C_c$.)
 2. **Switching to `QRR–RNS` (`GateBTN` / `EisensteinGLV`) solves a different geometry:**
    QRR–RNS restricts the **affine $x$-coordinates** ($x_i < 2^r$) to collect index-calculus relations, whereas Puzzle #140 restricts the **scalar** $k \in [2^{139}, 2^{140})$ (whose affine point $x(kG)$ is uniformly random across $\mathbb{F}_p$). And contracting a QRR–RNS BTN still faces the $\Omega(b)$ treewidth / Gröbner-basis wall.
 
@@ -285,7 +285,7 @@ Let’s check **both** barriers against every result in our workspace (`[externa
 
 If you have a **specific mechanism** from our `QRR` (`HalfDim`, `EisensteinGLV`, `GateBTN`, `RNSLift`) or `[private FFT workspace]` (`[private FFT module]`, `[private FFT module]`, `[private FFT module]`, `[private RNS workspace]+`) work in mind that bypasses either:
 1. the $2^{2s}$ half-translate table for $C_{\text{macro, macro}}$ (e.g., via a special structure in $\log_\rho \Theta(U_i U_j)$ we haven't exploited), or
-2. the $0 \leftrightarrow \text{nonzero}$ polarity inversion of $W_v = 0$ without an endomorphism of norm $\#E(\mathbb{F}_p)$,
+2. the $0 \leftrightarrow \text{nonzero}$ polarity inversion of $W_v = 0$ without an endomorphism of norm $\lvert E(\mathbb{F}_p) \rvert$,
 
 point me to the exact construction or lemma and I will formalize and test it directly on synthetic curves right away. Otherwise, the sharpest **genuinely open** lever we uncovered in Experiments 1–4 is **proving or refuting the tight Eisenstein shell bound $H_{\min}(B, h) = O(\operatorname{poly}(h)\, B)$** from [`Exp3_EisensteinShells.cs`](../experiments/beyond-ecdlp/Exp3_EisensteinShells.cs) (which would push the CM-curve asymptotic constant all the way from $\sqrt{12} \to \sqrt{6} \to 2.000$).
 
@@ -2509,7 +2509,7 @@ Here is the exact, honest state of our **asymptotic rate**, **hidden work $D_*$ 
 | Our GLV 2-chain + discrete Eisenstein shells (`Exp1`, `Exp6`) | $c = \sqrt{6} \approx 2.449$ | $2^{107.13}$ | Proved (`ScheduleGLV`) |
 | **Our GLV 2-chain + radial padded plateau (`Exp13`, `Exp18`)** | **$c = 2.000$** | **$2^{87.47}$** | **Proved (`ScheduleTwo`) — current best on `secp256k1`** |
 | 4-chain GLS over $\mathbb{F}_{p^2}$ (`Exp10`, `Exp11`) | $c = \sqrt{3} \approx 1.732$ | $2^{75.75}$ | Clock proved (`ScheduleGLS`); blocked on prime curves by $\Omega(p-1)$ Weil Frobenius wall |
-| **Our separable rank-4 genus-2 $y^2 = x^5 + a$ (`Exp17`, `Exp18`)** | **$c = \sqrt{2} \approx 1.414$** | **$2^{61.85}$** (at $\#J \approx 2^{256}$) | **Clock proved (`ScheduleSqrtTwo`), $\Theta(m^2)$ degree + live 4-chain $\Omega_{g=2}^{(1)}, \Omega_{g=2}^{(2)}$ verified; full Stage-1/Stage-2 genus-2 pipeline still open** |
+| **Our separable rank-4 genus-2 $y^2 = x^5 + a$ (`Exp17`, `Exp18`)** | **$c = \sqrt{2} \approx 1.414$** | **$2^{61.85}$** (at $\lvert J \rvert \approx 2^{256}$) | **Clock proved (`ScheduleSqrtTwo`), $\Theta(m^2)$ degree + live 4-chain $\Omega_{g=2}^{(1)}, \Omega_{g=2}^{(2)}$ verified; full Stage-1/Stage-2 genus-2 pipeline still open** |
 
 - **Why $c = 2.000$ is currently a hard wall on prime-field `secp256k1`:** `Exp11`–`Exp17` closed every tested escape route below $c = 2.000$ on rank-2 prime curves — continuous radial, complex-damped Hankel, real algebraic polynomials (Runge), arbitrary CP/Tensor-Train bipartitions (Eckart–Young), CRT/block-radial, anisotropic weights, linear projections/Parseval, naive $\Theta(m^2)$ Tate nodal lifts, full-rank $G[\lambda_k,r]$ matrices, $p$-power Frobenius Weil lifting ($\Omega(p-1)$), and `hexagon:2612.02475v1` prime-field quartic incidence ($\Omega(p^{1/3}) \approx 2^{86.86}$), while Deuring's theorem caps prime-field elliptic-curve endomorphism rank at $2$.
 
@@ -2546,7 +2546,7 @@ Here is the exact, honest state of our **asymptotic rate**, **hidden work $D_*$ 
    - **Kill the `+11.32b` $\log_2(n d)$ multiplier:** All binary-search steps share the *same* curve, same Stage-1 Tate series, and same Siegel-reduced quadratic form $(A, C)$ — only the linear shift changes. Test whether shared Stage-1/Siegel precomputation + multi-bit/$k$-ary simultaneous prefix extraction shaves $\ge 4$–$8$ bits off `FullSearch2` (the exact margin needed to pull `n=256` below `142.58b` at small $C$).
 
 2. **Attack 2 (Complete the $c = \sqrt{2}$ Genus-2 Pipeline & Probe $c < \sqrt{2}$ on Genus-3 $\zeta_7$):**
-   - **End-to-end genus-2 Stage-1 + Stage-2:** `Exp18` built the live 4-chain indicator $\Omega_{g=2}^{(1)}, \Omega_{g=2}^{(2)}$ on $y^2 = x^5 + a$, and exposed two concrete hurdles: the codimension-1 singular locus `#(both sing)` (`0..120` points) and Baker's non-vanishing symplectic loop (`351/365`). Next step: build and verify genus-2 Stage-1 Kummer-coordinate nodal interpolation + Stage-2 Gaussian summation end-to-end, and compute the exact genus-2 zero-omission bit budget at $\#J \approx 2^{256}$ (where $c = \sqrt{2}$ gives a $66\mathrm{b}$ bare-term lead over Pollard rho — enough headroom to beat Pollard rho *even with full hidden work*).
+   - **End-to-end genus-2 Stage-1 + Stage-2:** `Exp18` built the live 4-chain indicator $\Omega_{g=2}^{(1)}, \Omega_{g=2}^{(2)}$ on $y^2 = x^5 + a$, and exposed two concrete hurdles: the codimension-1 singular locus `#(both sing)` (`0..120` points) and Baker's non-vanishing symplectic loop (`351/365`). Next step: build and verify genus-2 Stage-1 Kummer-coordinate nodal interpolation + Stage-2 Gaussian summation end-to-end, and compute the exact genus-2 zero-omission bit budget at $\lvert J \rvert \approx 2^{256}$ (where $c = \sqrt{2}$ gives a $66\mathrm{b}$ bare-term lead over Pollard rho — enough headroom to beat Pollard rho *even with full hidden work*).
    - **Higher-genus cyclotomic check:** Test whether fixed-genus-3 $y^2 = x^7 + a$ (degree-1 $\zeta_7$, rank-$6$ annihilator $\sim q^{1/6}$) keeps $\Theta(m^2)$ Kummer degree, which would push the rate toward $c = \sqrt{4/3} \approx 1.155$ (beating exponential fixed-genus Gaudry index calculus $\tilde{O}(q^{4/9})$ asymptotically).
 
 3. **Track 3 (Manuscript Polish & Submission Readiness):**
@@ -2712,7 +2712,7 @@ $$\sqrt{4/3}\;(\approx 1.155) \;<\; \sqrt{2}\;(\approx 1.414) \;<\; \sqrt{3}\;(\
   - Constructive radial padded-plateau (`ScheduleTwo`) & Kiltz (`hexagon:2612.03048v1`): **$c = 2.000$** (`87.5b` bare). We proved $c = 2.000$ is a universal floor across 1-parameter/CP-rank/Hankel/polynomial filters (`Exp13`–`Exp15`) and strictly invariant under rank-$k$ GLV splitting in Kiltz's two-complete-sum framework (`Exp19` C.3).
   - Going below $c = 2.000$ on `secp256k1` is currently blocked by Deuring's rank-2 endomorphism bound, `Exp11`'s $\Omega(p-1)$ Weil-restriction wall, and `Exp17`'s $\Omega(p^{1/3})$ quartic-incidence bound ($F \gtrsim 2^{86.86}$).
 - **Higher-genus separable CM Jacobians:**
-  - **Genus-2** ($y^2 = x^5 + a$, rank-4 $\zeta_5$): **$c = \sqrt{2} \approx 1.414$** (`61.8b` bare at $\#J = 2^{256}$), with live 4-chain indicator (`Exp18`), exact codimension-2/3 $\Theta$-isolation, and `12/12` live 1-pass 4D DLP recoveries (`Exp19` B.1–B.2).
+  - **Genus-2** ($y^2 = x^5 + a$, rank-4 $\zeta_5$): **$c = \sqrt{2} \approx 1.414$** (`61.8b` bare at $\lvert J \rvert = 2^{256}$), with live 4-chain indicator (`Exp18`), exact codimension-2/3 $\Theta$-isolation, and `12/12` live 1-pass 4D DLP recoveries (`Exp19` B.1–B.2).
   - **Genus-3** ($y^2 = x^7 + a$, rank-6 $\zeta_7$): **$c = \sqrt{4/3} \approx 1.155$** (`50.5b` bare), with `p=29` Weil `#J = 19,264`, `20/20` $\Phi_7 = 0$, `50/50` 6D Babai reductions, and $\mathbb{F}_{421}$ degree $\le m^2 \ll m^6$ verified (`Exp19` B.3).
 
 ---
