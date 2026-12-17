@@ -4,6 +4,6 @@ Each project directory contains self-contained verification programs and complet
 
 | Project | Subject | Records |
 | :--- | :--- | :--- |
-| [`beyond-ecdlp`](beyond-ecdlp/) | 21 C# suites (`Exp1`–`Exp21`) verifying GLV/Kummer/Coble chains, FWHT/RNS-CRT transforms, $`\mathrm{Sp}_{2s}(\mathbb{Z})`$ Siegel reduction, streaming RAM, $`c=2`$ barriers, and finite-$`(n,d)`$ cost models | [Overview](beyond-ecdlp/README.md) · [Detailed RESULTS log](beyond-ecdlp/RESULTS.md) · [Unified Exp21 audit](beyond-ecdlp/Exp21_KummerCobleGatesAndDOpt.cs) |
+| [`beyond-ecdlp`](beyond-ecdlp/) | 22 C# suites (`Exp1`–`Exp22`) verifying GLV/Kummer/Coble chains, FWHT/RNS-CRT transforms, Theorem D & cyclotomic $`\Phi_{210}`$, $`\mathrm{Sp}_{2s}(\mathbb{Z})`$ Siegel reduction, streaming RAM, $`c=2`$ barriers, and finite-$`(n,d)`$ cost models | [Overview](beyond-ecdlp/README.md) · [Detailed RESULTS log](beyond-ecdlp/RESULTS.md) · [Gated v1.2 ablation (`Exp22`)](beyond-ecdlp/Exp22_Riemann2sAndCyclotomic.cs) · [Unified Exp21 audit](beyond-ecdlp/Exp21_KummerCobleGatesAndDOpt.cs) |
 
 [All results](../CONTENTS.md)

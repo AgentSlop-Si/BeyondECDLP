@@ -212,3 +212,15 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.genus23_star_graph_zero_cross_fillin
 #print axioms GlvNetFwht.exact_g0_vs_radix_rounding_slack
 #print axioms GlvNetFwht.genus3_d6_521_streaming_space_vs_gtd
+
+-- GlvNetFwht.Riemann2sAndCyclotomic
+#print axioms GlvNetFwht.riemann_2s_duplication_xor_conv
+#print axioms GlvNetFwht.riemann_2s_gradient_duplication
+#print axioms GlvNetFwht.cyclotomic_character_annihilation
+#print axioms GlvNetFwht.cyclotomic_lift_existence_mod_ell
+#print axioms GlvNetFwht.cyclotomic_conjugate_reduction_ratios
+#print axioms GlvNetFwht.odd_radix_zero_split_parity
+#print axioms GlvNetFwht.theorem_C_plus_cayley_span_lb
+#print axioms GlvNetFwht.reused_fwht_partial_ifwht_butterfly_ratio
+#print axioms GlvNetFwht.level_adaptive_precision_geometric_sum
+#print axioms GlvNetFwht.v12_ablation_and_reconciled_256_thresholds

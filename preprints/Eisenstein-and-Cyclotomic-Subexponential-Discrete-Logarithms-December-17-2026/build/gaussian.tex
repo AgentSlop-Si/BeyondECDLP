@@ -20,9 +20,12 @@ Let $B = 2A$, $D = 4C$ symmetric, and $r = 2s$.
 \paragraph{Symplectic Reduction, Multi-$S_I$ Boosts, Block-Arrow Stars, and 1-Pass Gradient Pullback.}
 Applying $\mathrm{Sp}_{2s}(\Z)$ generators ($T_S, R_U, J_k$) with BKZ-8 + Seysen polish (\texttt{SiegelReduce}, \texttt{SiegelAndPlateau.lean}) clamps $|X'_{ij}| \le 0.4934$, raises $Y'_{00} \ge 0.886$, collapses \texttt{Exp12} sign ratios $\rho_{\mathrm{sign}}$ at $m=65537$ from $4.28\times 10^9 \to 1.012$ and real Tate $\kappa$ from $37{,}473 \to 4.499$, and eliminates the $J=\lceil\log_2 m\rceil$ doubling ladder entirely ($J=0$ across $11/11$ adaptive runs; \texttt{hybrid\_\allowbreak{}siegel\_\allowbreak{}cuts\_\allowbreak{}ladder\_\allowbreak{}cost}, \texttt{Exp13}). Using greedy partial symplectic inversion $S_I$ (\texttt{partial\_\allowbreak{}symplectic\_\allowbreak{}inversion\_\allowbreak{}det\_\allowbreak{}boost}, \texttt{Exp19}) cuts 128-bit reduced-ellipsoid Chernoff--Theta counts over global Siegel by $+8.05\mathrm{b}$ ($s=16$: $52.88\mathrm{b}\to 44.83\mathrm{b}$) and $+24.72\mathrm{b}$ ($s=20$: $79.33\mathrm{b}\to 54.61\mathrm{b}$). On genuine Tate and hyperelliptic Stage-2 matrices ($6/6$ genus-1 curves in \texttt{Exp17}, $4/4$ genus-2/3 curves in \texttt{Exp21}), cross-branch and real hub-branch couplings vanish identically ($0$ fill-in), letting Block-Arrow Partial Siegel save $+26.4\mathrm{b}$ at $S=26, s_0=2$ ($3.41~\mathrm{KB}$ RAM) while 2D Poisson hub cosets stay exact down to $10^{-20} I_2$ ($1$ dual pt/coset where Float64 Global Siegel crashes). Finally, pulling back $(2\pi i)^{-1}\nabla_\zeta\theta$ across $\mathrm{Sp}_{2s}(\Z)$ recovers secret coordinates in a single pass via $v_j^* = M_j M_0^{-1} \bmod p$ ($25/25$ live GLV+Stange keys in \texttt{Exp19}, eliminating binary search). Table~\ref{tab:inner} summarizes the verified accuracies and memory reductions.
 
+\paragraph{Theorem~D (Length-$2^s$ Riemann Doubling), Cyclotomic Character Annihilation, and Gated Ablation.}
+Because any $\F_2^k$ Cayley span with $k < s$ leaves disconnected parity cosets (\texttt{theorem\_C\_plus\_cayley\_span\_lb}), $(s+1)$ calls remain minimal for Theorem~C+, whereas operating directly over the Riemann $2^s$-coset algebra (\textbf{Theorem~D}, \texttt{Riemann2sAndCyclotomic.lean}) compresses table size from $(s+1)4^s$ to length-$2^s$ complex XOR-convolutions (\texttt{riemann\_2s\_duplication\_xor\_conv}) with level-adaptive precision and zero-ambiguity gradient duplication $G = P/(2A)$ (\texttt{riemann\_2s\_gradient\_duplication}, matching direct $s=2$ sums to $2.22\times 10^{-16}$ / $2.33\times 10^{-14}$ and Multi-$S_I$ $s=12$ max coset $d_0^2 = 1.699 < 0.85 \cdot \mathrm{UB}$). Simultaneously: (a)~choosing primes $\ell \equiv 1 \pmod{R}$ and lifting $h(x)\equiv x \pmod{\ell}$ with zero sum across $H_q$-cosets annihilates every DFT frequency divisible by $q \mid R$ (\texttt{cyclotomic\_character\_annihilation}), yielding an $8.75\times$ ($-3.13\mathrm{b}$) Stage-2 cut at $R=210$ ($\varphi(210)=48$); and (b)~Dirichlet sharp-boxcar norm bounds $\|\hat f\|_1 = O(\log P_{\mathrm{rad}})$ ($2.670$--$4.265$) paired with Chernoff $\Z^d$ aliasing optimization ($\rho^* = 1.50$, $\Delta_b = 235.2\mathrm{b}$) and fixed-point add-only butterflies save $-1.92\mathrm{b}$ to $-2.05\mathrm{b}$. As Table~\ref{tab:exp22} shows (\texttt{Exp22}), strict one-by-one gating rejects balanced odd-$Y^*$ search (apples-to-apples vs.\ $[-Y_0/2, Y_0/2]$ is only $-0.27\mathrm{b}$ at $d=10$, $+1.44\mathrm{b}$ worse for all-odd $d=11$) and post-Multi-$S_I$ HKZ ($+0.02\mathrm{b}$), while accepting $U_1, U_2, U_5, U_6$.
+
 \begin{table}[htbp]
 \centering
-\caption{Inner Gaussian collapse benchmarks (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}): accuracy, speedups, and memory reduction.}
+\caption{Inner Gaussian collapse (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}) and gated $n=256$ ablation waterfall (\texttt{Exp22}, bit-ops under $\mathrm{outerC}_{\mathrm{exact}}(g=0)$; $g=3$ Cons shown at fixed $d=4$ vs.\ $d^*=6$ giving $108.3/107.3\mathrm{b}$).}
 \label{tab:inner}
 \small
 \resizebox{\textwidth}{!}{%
@@ -38,6 +41,28 @@ Multi-$S_I$ Siegel & $s=16, 20$, $m=65537$ & Obeys Chernoff--Theta UB ($s=8$) & 
 Tree-First Stream & Thm C+ ($s=16, 20, 24$) & $2.78\times 10^{-17}$--$3.29\times 10^{-15}$ & $32.02\mathrm{GB}\to 3.06\mathrm{MB}$; $2.00\mathrm{PB}\to 784\mathrm{MB}$ \\
 Schur-Split DFS & $m=65537$, $s=16..24$ & $2.30\times 10^{-15}$--$9.63\times 10^{-12}$ & $<64~\mathrm{KB}$ ($2.00$--$4.50~\mathrm{KB}$ at $s_1=s$) \\
 First-Moment $\nabla_\zeta\theta$ & $s=2,4,6$; 25 live GLV keys & $\le 5.773\times 10^{-14}$; $25/25$ solved & Eliminates $\log_2(nd)$ binary-search loop \\
+Thm D + Cyclotomic & $R=210$ ($\Phi_{210}$), $s=2..12$ & $(M_0,M_1,M_2)=(66,-20,-89)$; $5/5$ hom & $8.75\times$ outer; $2^s$-conv ($-8.5$ to $-15.9\mathrm{b}$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{One-by-one gated \texttt{Exp22} ablation at $n=256$: $U_0$ (\texttt{Exp21}), $+U_1$ ($R=210$), $+U_2$ (Dirichlet+Chernoff $\rho^*=1.50$), $+U_3/U_{4a}$ (rejected), $+U_5$ (ThmC+ $-0.69\mathrm{b}$), and $+U_6$ (ThmD Tier-A/Tier-B).}
+\label{tab:exp22}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime ($n=256$) & $U_0$ & $+U_1$ & $+U_2$ & $U_3/U_{4a}$ & $+U_5$ (C+) & $+U_6$ Tier-A & $+U_6$ Tier-B \\
+\midrule
+$g=1$ Opt ($d=10, s=12$) & 145.68 & 143.48 & 141.47 & 0.00 (Rej) & 140.78 & 137.17 & 136.53 \\
+$g=1$ Cons ($d=8, s=18$) & 162.78 & 160.58 & 158.29 & 0.00 (Rej) & 157.60 & 148.79 & 146.90 \\
+$g=2$ Opt ($d=6, s=10$) & 118.54 & 116.07 & 114.29 & 0.00 (Rej) & 113.60 & 111.26 & 109.17 \\
+$g=2$ Cons ($d=6, s=16$) & 131.17 & 128.70 & 126.65 & 0.00 (Rej) & 125.96 & 118.36 & 117.18 \\
+$g=3$ Opt ($d=6, s=12$) & 109.71 & 107.88 & 106.16 & 0.00 (Rej) & 105.47 & 100.96 & 100.22 \\
+$g=3$ Cons ($d=4, s=14$) & 119.74 & 117.91 & 115.97 & 0.00 (Rej) & 115.28 & 109.06 & 107.29 \\
 \bottomrule
 \end{tabular}%
 }

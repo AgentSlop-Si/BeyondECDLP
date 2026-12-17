@@ -2,13 +2,13 @@
 
 [Preprint](../../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Experiments](../../experiments/beyond-ecdlp/README.md) · [Reproduction](../../scripts/beyond-ecdlp/README.md)
 
-The `GlvNetFwht` package formalizes **171 theorems across 16 modules** under `leanprover/lean4:v4.34.1` (`3,293` Lake build jobs, zero warnings), verified by [`audit_glvnet_axioms.lean`](audit_glvnet_axioms.lean) to depend exclusively on Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`, `0 admit`, `0 native_decide`).
+The `GlvNetFwht` package formalizes **181 theorems across 17 modules** under `leanprover/lean4:v4.34.1` (`3,294` Lake build jobs, zero warnings), verified by [`audit_glvnet_axioms.lean`](audit_glvnet_axioms.lean) to depend exclusively on Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`, `0 admit`, `0 native_decide`).
 
 ## Module inventory and verification boundary
 
 | Module | Thms | What Lean checks | What lies outside Lean scope |
 | :--- | :---: | :--- | :--- |
-| [`RateSqrtSix.lean`](GlvNetFwht/RateSqrtSix.lean) | 30 | Eisenstein $`B_{\mathrm{eis}}`$ covering bounds, `ScheduleGLV` ($`\sqrt{6}`$), `ScheduleTwo` ($2$), `ScheduleGLS` ($`\sqrt{3}`$), `ScheduleSqrtTwo` ($`\sqrt{2}`$), and `rate_hierarchy_strict` | External end-to-end single-tape TM reductions from Zhang/Kiltz/Burkett |
+| [`RateSqrtSix.lean`](GlvNetFwht/RateSqrtSix.lean) | 30 | Eisenstein $`B_{\mathrm{eis}}`$ covering bounds, `ScheduleGLV` ($`\sqrt{6}`$), `ScheduleTwo` ($`2`$), `ScheduleGLS` ($`\sqrt{3}`$), `ScheduleSqrtTwo` ($`\sqrt{2}`$), and `rate_hierarchy_strict` | External end-to-end single-tape TM reductions from Zhang/Kiltz/Burkett |
 | [`AlgebraicFusions.lean`](GlvNetFwht/AlgebraicFusions.lean) | 24 | $`D_v`$ quadratic identity, `divPoly_P3/P4_glv_hom`, odd associate existence, Eisenstein $`3B^2`$ Gram & $`3 \mid B`$ denominator forcing, XOR-conv FWHT, and Theorem A | Runtime floating-point rounding tolerances tested in `Exp2` |
 | [`WittHybrid.lean`](GlvNetFwht/WittHybrid.lean) | 12 | Witt isotropic elimination, $`m \le 31`$ cutoff vs. $`8^s`$, smooth $`q^{2r}(2m')^r=(2m)^r`$ conservation, Theorem B frequency bijection | Concrete modulus-$`m`$ benchmark timings |
 | [`FrontierBarriers.lean`](GlvNetFwht/FrontierBarriers.lean) | 7 | Monte Carlo sign-problem sample LB, MPS flat Gram spectrum, $`c^* = \sqrt{\alpha\beta}`$ master rate | Heuristic non-diagonalizable tensor ansätze |
@@ -24,6 +24,7 @@ The `GlvNetFwht` package formalizes **171 theorems across 16 modules** under `le
 | [`FirstMomentAndGenus2Isolation.lean`](GlvNetFwht/FirstMomentAndGenus2Isolation.lean) | 10 | Symplectic gradient pullback, Multi-$`S_I`$ det boost, Chernoff–Theta ellipsoid UB, genus-2 $`\Theta`$-isolation, $`\zeta_7`$ rank-6, Kiltz/Burkett walls | Kiltz/Burkett underlying single-tape Turing-machine reductions |
 | [`Genus23MacroAndSpace.lean`](GlvNetFwht/Genus23MacroAndSpace.lean) | 10 | $`S_{\mathrm{macro}}`$ dichotomy, $`2^{256}`$ zero-omission budgets (`outerC_g3 = 0.303`), $`\det M = -Y_{123}`$, 6-chain telescoping, Coble $`\mathbb{P}^7`$ vs. GTD | External upstream reduction for genus-3 Coble curves |
 | [`KummerCobleAudit.lean`](GlvNetFwht/KummerCobleAudit.lean) | 8 | Gaudry $`H_4`$ & Coble $`H_8`$ involutions, Stage-1 $`\le 2^{46}`$ dominance, AM-GM schedule opt, $`n=521`$ $`d=6`$ gain, radix slack | Runtime execution of live Gaudry/Coble arithmetic (`Exp21`) |
+| [`Riemann2sAndCyclotomic.lean`](GlvNetFwht/Riemann2sAndCyclotomic.lean) | 10 | Theorem D $`2^s`$ XOR-conv (`1 <= s`) & gradient $`2AG=P`$, cyclotomic $`\Phi_R`$ annihilation & zero-sum lift, odd-radix parity, Cayley $`(s+1)`$ LB, reused-FWHT ratio, & v1.2 `Exp22` thresholds | Deterministic zero-crossing homotopy certification for $`s \ge 16`$ (`Exp22` Tier-B) |
 
 ## Reproduction
 

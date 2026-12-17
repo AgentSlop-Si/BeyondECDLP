@@ -3,29 +3,29 @@
 
 In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions. Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their actual relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
 
-Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 171 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 16 modules) and 21 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp21}). Table~\ref{tab:master} summarizes our unified zero-omission time and memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: genus-1 \texttt{secp256k1} remains strictly slower than Pollard~$\rho$ even under exact $g=0$ free-$Y$ smoothing ($\mathrm{outerC}_{\mathrm{exact}} = 0.2660$), whereas separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus across all three cryptographic sizes using kilobytes to tens of megabytes of streaming memory.
+Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, Theorem~D length-$2^s$ Riemann doubling, and cyclotomic $\Phi_{210}$ character annihilation, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 181 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 17 modules) and 22 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp22}). Table~\ref{tab:master} summarizes our reconciled v1.2 zero-omission time and memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: on 256-bit \texttt{secp256k1}, Conservative $S_{\mathrm{macro}} = 2g + 2d$ ($146.9$--$148.8\mathrm{b}$) and discrete radix rounding remain slower than 6-fold GLV $\rho$ ($141.62\mathrm{b}$), whereas Optimistic $g=0$ free-$Y$ smoothing clears $\rho$ on paper ($136.5$--$137.2\mathrm{b}$) conditional on Zhang's external $L[1/2]$ reduction; meanwhile separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus by $10$--$142$~bits across all sizes.
 
 \begin{table}[htbp]
 \centering
-\caption{Unified finite-$(n, d)$ zero-omission bit-op and memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp21}), comparing Optimistic ($S_{\mathrm{macro}} = 2g + d$, $g=0$ free-$Y$) and Conservative ($S_{\mathrm{macro}} = 2g + 2d$) models from $\mathrm{outerC}_{\mathrm{exact}}(g=0)$ ($0.2660, 0.2663, 0.2760$) to $\mathrm{outerC}_{\mathrm{cons}}$ ($0.2907, 0.2928, 0.3025$) against generic Pollard~$\rho$ and genus-3 GTD $N^{4/9}$ index calculus.}
+\caption{Reconciled v1.2 finite-$(n, d)$ zero-omission bit-op and native Theorem~D memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp22}), comparing \texttt{Exp21} $U_0$ baseline vs.\ Tier-A (certified deterministic SE upper bound) and Tier-B (measured SE $s\le 14$ / hybrid homotopy $s\ge 16$) under strict \texttt{Exp21} $\mathrm{outerC}_{\mathrm{exact}}(g=0) \in \{0.2660, 0.2663, 0.2760\}$. At $n=521$ Cons, Theorem~C+ Tree-First ($U_5$) keeps RAM $\le 512~\mathrm{MB}$.}
 \label{tab:master}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}rccccccc@{}}
 \toprule
-$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & Opt (bit-ops) & Opt RAM (Stream / DFS) & Cons (bit-ops) & Cons RAM (Stream / DFS) & $\rho$ / GTD \\
+$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & $U_0$ (\texttt{Exp21}) Opt / Cons & Tier-A Cert (Opt / Cons) & Tier-B Meas/Hyb (Opt / Cons) & Thm~D RAM (Opt / Cons) & $\rho$ / GTD \\
 \midrule
-256 & 1 & 10 / 8 & 145.7 $\to$ 146.5b & 512.0 KB / 10.5 KB & 162.8 $\to$ 163.6b & 32.0 MB / 22.5 KB & 142.6b / $O(N^{1/2})$ \\
-256 & 2 &  6 / 6 & 118.5 $\to$ 119.4b & 128.0 KB /  7.5 KB & 131.2 $\to$ 132.0b &  8.0 MB / 18.0 KB & 142.6b / $O(N^{1/2})$ \\
-256 & 3 &  6 / 4 & 109.7 $\to$ 110.6b & 512.0 KB / 10.5 KB & 119.7 $\to$ 120.6b &  2.0 MB / 14.0 KB & 142.6b / 129.6b \\
+256 & 1 & 10 / 8 & 145.7 / 162.8b & 137.2 / 148.8b & 136.5 / 146.9b & 2.1 MB / 136.1 MB & 141.6b (GLV-$\rho$) \\
+256 & 2 &  6 / 6 & 118.5 / 131.2b & 111.3 / 118.4b & 109.2 / 117.2b & 485.9 KB / 30.4 MB & 142.6b ($\rho$) \\
+256 & 3 &  6 / 6 & 109.7 / 119.7b & 101.0 / 108.3b & 100.2 / 107.3b & 1.9 MB / 123.7 MB & 129.6b (GTD) \\
 \midrule
-384 & 1 & 10 / 10 & 176.8 $\to$ 177.8b & 512.0 KB / 10.5 KB & 197.6 $\to$ 198.6b & 512.0 MB / 33.0 KB & 207.2b / $O(N^{1/2})$ \\
-384 & 2 &  8 / 6  & 141.3 $\to$ 142.4b & 512.0 KB / 10.5 KB & 156.8 $\to$ 157.9b &   8.0 MB / 18.0 KB & 207.2b / $O(N^{1/2})$ \\
-384 & 3 &  6 / 6  & 128.3 $\to$ 129.4b & 512.0 KB / 10.5 KB & 140.9 $\to$ 141.9b &  32.0 MB / 22.5 KB & 207.2b / 187.7b \\
+384 & 1 & 12 / 12 & 176.8 / 197.6b & 166.7 / 181.7b & 164.5 / 178.5b & 12.4 MB / 49.8 GB & 206.2b (GLV-$\rho$) \\
+384 & 2 &  8 / 8  & 141.3 / 156.8b & 132.1 / 141.8b & 131.5 / 140.1b & 2.8 MB / 711.3 MB & 207.2b ($\rho$) \\
+384 & 3 & 6(8) / 6 & 128.3 / 140.9b & 119.6 / 126.7b & 118.4 / 125.6b & 11.3 MB / 183.5 MB & 187.7b (GTD) \\
 \midrule
-521 & 1 & 12 / 10 & 204.7 $\to$ 205.8b &   2.0 MB / 14.0 KB & 229.4 $\to$ 230.6b & 512.0 MB / 33.0 KB & 276.1b / $O(N^{1/2})$ \\
-521 & 2 &  8 / 8  & 162.5 $\to$ 163.7b & 512.0 KB / 10.5 KB & 179.1 $\to$ 180.4b & 128.0 MB / 27.5 KB & 276.1b / $O(N^{1/2})$ \\
-521 & 3 &  8 / 6  & 146.2 $\to$ 147.4b &   2.0 MB / 14.0 KB & 159.7 $\to$ 160.9b &  32.0 MB / 22.5 KB & 276.1b / 249.4b \\
+521 & 1 & 14 / 14 & 204.7 / 229.4b & 194.8 / 212.9b & 192.4 / 208.3b & 136.0 MB / 2.1 TB & 275.1b (GLV-$\rho$) \\
+521 & 2 & 10 / 8  & 162.5 / 179.1b & 152.0 / 162.7b & 149.9 / 161.1b & 14.9 MB / 963.8 MB & 276.1b ($\rho$) \\
+521 & 3 &  8 / 8  & 146.2 / 159.7b & 135.7 / 145.3b & 133.9 / 143.7b & 15.3 MB / 3.8 GB & 249.4b (GTD) \\
 \bottomrule
 \end{tabular}%
 }

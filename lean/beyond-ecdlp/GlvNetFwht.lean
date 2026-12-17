@@ -14,3 +14,4 @@ import GlvNetFwht.ShellElimAndGenus2Net
 import GlvNetFwht.FirstMomentAndGenus2Isolation
 import GlvNetFwht.Genus23MacroAndSpace
 import GlvNetFwht.KummerCobleAudit
+import GlvNetFwht.Riemann2sAndCyclotomic
