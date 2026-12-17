@@ -60,7 +60,23 @@ In late 2026, Zhang introduced a deterministic $`L_q[1/2, \sqrt{12}]`$ elliptic-
 | `521` | `g=2` ($`y^2=x^5+a`$) | `10 / 8` | `162.5 / 179.1b` | `152.0 / 162.7b` | `149.9 / 161.1b` | `33.8 MB / 5.0 GB` | `149.9b(10) / 174.5b(8DFS)` | Pollard $`\rho`$ `276.1b` |
 | `521` | `g=3` ($`y^2=x^7+1`$) | `8 / 8` | `146.2 / 159.7b` | `135.7 / 145.3b` | `133.9 / 143.7b` | `32.1 MB / 11.3 GB` | `133.9b(8) / 155.2b(6U5)` | GTD `249.4b`, $`\rho`$ `276.1b` |
 
-*Notes: Simultaneous Theorem D `SimPeak` equals `4/3 × SeqPeak` (`g=1`), `2 × SeqPeak` (`g=2`), and `8/3 × SeqPeak` (`g=3`), reaching `37.1 TB` (`37,997b` peak precision) at `521 g=1 Cons`. Under the `512 MB` cap, `DFS` uses `818.2 KB` (`384 g=1 Cons`), `1.0 MB` (`521 g=1 Cons`), and `144.3 KB` (`521 g=2 Cons`), while `U5` uses `136.1 MB` (`256 g=1 Cons`), `136.0 MB` (`521 g=1 Opt`), and `124.2 MB` (`521 g=3 Cons`). In [`Exp22` Part H](experiments/beyond-ecdlp/RESULTS.md), the complete stack (`StangeNet3D` + nonzero $`p\cdot r(v)`$ noise + 4 cyclotomic CRT primes $`\{19,31,37,61\}`$ + damped radial $`\rho^*`$ + Theorem D gradient duplication) recovered **15/15 live keys** (`5/5` each on $`E/\mathbb{F}_{43}`$, $`E/\mathbb{F}_{67}`$, $`E/\mathbb{F}_{79}`$) and passed **3/3 outside-ball negative controls** (`maxRoundErr = 5.62e-7`). Open [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html) locally in any browser to toggle the `512 MB` RAM Cap and inspect `Exp22` vs. `Exp21` interactively.*
+*Notes: Simultaneous Theorem D `SimPeak` equals `4/3 × SeqPeak` (`g=1`), `2 × SeqPeak` (`g=2`), and `8/3 × SeqPeak` (`g=3`), reaching `37.1 TB` (`37,997b` peak precision) at `521 g=1 Cons`. Under the `512 MB` cap, `DFS` uses `818.2 KB` (`384 g=1 Cons`), `1.0 MB` (`521 g=1 Cons`), and `144.3 KB` (`521 g=2 Cons`), while `U5` uses `136.1 MB` (`256 g=1 Cons`), `136.0 MB` (`521 g=1 Opt`), and `124.2 MB` (`521 g=3 Cons`). Open [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html) locally in any browser to explore `n in [140, 2048]`, view the interactive scaling graph, toggle the `512 MB` RAM Cap, and compare `Exp22` vs. `Exp21`.*
+
+### Live Key Recovery Examples (`Exp22` Part H & Higher-Genus Suites)
+
+To verify there are no cancellation bugs or missing modular constraints end-to-end, [`Exp22` Part H](experiments/beyond-ecdlp/RESULTS.md) recovers **15/15 live keys** across three prime-order curves $`E/\mathbb{F}_p: y^2 = x^3 + 7`$ and passes **3/3 outside-ball negative controls** (`M0 mod p == 0`, `maxRoundErr = 5.62e-7`) using full `StangeNet3D` + nonzero $`p\cdot r(v)`$ noise + 4 cyclotomic CRT primes $`\{19, 31, 37, 61\}`$ + damped radial $`\rho^*`$ + Theorem D gradient duplication:
+
+| Curve & Order | Parameters & Base Point | Tested Live Targets ($`Q = [k_{\mathrm{true}}]P`$, all $`[k_{\mathrm{rec}}]P == Q`$) | Negative Control & `CRT_M0` |
+| :--- | :--- | :--- | :--- |
+| $`E/\mathbb{F}_{43}: y^2=x^3+7`$ ($`N=31`$) | `M_rad=4, P_rad=18`, `P=(2,31)` | `k=19 -> Q=(37,36)`, `k=24 -> Q=(25,18)`, `k=29 -> Q=(7,7)`, `k=20 -> Q=(40,25)`, `k=4 -> Q=(21,25)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=2538`) |
+| $`E/\mathbb{F}_{67}: y^2=x^3+7`$ ($`N=79`$) | `M_rad=13, P_rad=42`, `P=(2,22)` | `k=6 -> Q=(11,20)`, `k=29 -> Q=(63,12)`, `k=52 -> Q=(17,30)`, `k=63 -> Q=(26,37)`, `k=7 -> Q=(16,63)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=10721`) |
+| $`E/\mathbb{F}_{79}: y^2=x^3+7`$ ($`N=67`$) | `M_rad=12, P_rad=40`, `P=(1,18)` | `k=5 -> Q=(42,54)`, `k=44 -> Q=(35,8)`, `k=6 -> Q=(59,12)`, `k=35 -> Q=(8,19)`, `k=64 -> Q=(15,71)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=10113`) |
+
+Additional verified live-curve solvers: **25/25** 2D GLV+Stange keys ([`Exp19`](experiments/beyond-ecdlp/Exp19_FirstMomentMultiSIAndGenus23.cs)), **12/12** 4D genus-2 keys (`Exp19`), and **10/10** 6D genus-3 keys ([`Exp20`](experiments/beyond-ecdlp/Exp20_Genus23MacroCobleAndSpace.cs)). Reproduce all `15/15` `Exp22` keys directly via:
+
+```powershell
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 22
+```
 
 ## Honest Scope & Verification Status
 

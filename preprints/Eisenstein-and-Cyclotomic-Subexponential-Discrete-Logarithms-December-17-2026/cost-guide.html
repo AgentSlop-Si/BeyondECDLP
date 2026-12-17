@@ -75,6 +75,8 @@
   th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
   tr.opt-row { background: rgba(78,161,255,0.12); }
   .note { font-size: 0.84rem; color: var(--muted); margin-top: 12px; }
+  .chart-wrap { width: 100%; overflow: hidden; }
+  #scaleChart { width: 100%; height: auto; display: block; cursor: crosshair; background: #0c1014; border: 1px solid var(--border); border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -93,10 +95,12 @@
           <button data-n="256" class="active">256</button>
           <button data-n="384">384</button>
           <button data-n="521">521</button>
+          <button data-n="1024">1024</button>
+          <button data-n="2048">2048</button>
         </div>
       </div>
       <div style="margin-bottom:10px;">
-        <input type="range" id="nSlider" min="140" max="768" step="1" value="256">
+        <input type="range" id="nSlider" min="140" max="2048" step="1" value="256">
       </div>
       <div class="row">
         <span>Genus / Curve Family</span>
@@ -140,7 +144,7 @@
           <button id="ramCapBtn">512 MB Cap: Off</button>
         </div>
       </div>
-      <input type="range" id="dSlider" min="4" max="16" step="2" value="10">
+      <input type="range" id="dSlider" min="4" max="32" step="2" value="10">
     </div>
   </div>
 
@@ -152,8 +156,17 @@
     <div class="note" id="verdictNote"></div>
   </div>
 
+  <div class="card" style="margin-bottom:18px;">
+    <h2>4. Scaling Across Group Bits n &isin; [140, 2048] (Click Graph to Jump n)</h2>
+    <div class="chart-wrap">
+      <svg id="scaleChart" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="legend" id="chartLegend" style="margin-top:10px;"></div>
+    <div class="note" id="chartMeta"></div>
+  </div>
+
   <div class="card">
-    <h2>4. Sweep Across Block Counts d &isin; {4, 6, 8, 10, 12, 14, 16}</h2>
+    <h2 id="sweepHeading">5. Sweep Across Block Counts d</h2>
     <table>
       <thead>
         <tr>
@@ -189,9 +202,12 @@
   const U1_DELTA_G = { 1: -2.1985697384428473, 2: -2.4739557575287754, 3: -1.8368534862250412 };
   const RHO_OPT = 1.50;
   const RAM_CAP_BYTES = 512.0 * 1024.0 * 1024.0;
+  const signUBCache = {};
+  let chartSeriesCache = {};
   let state = { pipe: 'exp22a', n: 256, g: 1, isCons: false, cMode: 'exact', d: 10, autoD: true, ramCap: false };
 
   function log2(x) { return Math.log(x) / Math.LN2; }
+  const GS12_LOG2 = GS12_SQ.map(log2);
 
   function formatBytes(b) {
     if (b < 1024) return b.toFixed(0) + ' B';
@@ -202,101 +218,127 @@
     return '2^' + log2(b).toFixed(1) + ' B';
   }
 
-  function theta3Real(t) {
-    if (t < 1.0) return theta3Real(1.0 / t) / Math.sqrt(t);
+  function logAdd2(a, b) {
+    if (!isFinite(a)) return b;
+    if (!isFinite(b)) return a;
+    if (a < b) { const t = a; a = b; b = t; }
+    if (a - b > 60.0) return a;
+    return a + log2(1.0 + Math.pow(2.0, b - a));
+  }
+
+  function log2Theta3(log2T) {
+    if (log2T < 0.0) return -0.5 * log2T + log2Theta3(-log2T);
+    if (log2T > 40.0) return 0.0;
+    const t = Math.pow(2.0, log2T);
     let s = 1.0;
     for (let k = 1; k <= 30; k++) {
       const term = Math.exp(-Math.PI * t * k * k);
       if (term < 1e-18) break;
       s += 2.0 * term;
     }
-    return s;
+    return log2(s);
   }
 
-  function computeChernoffDeltaB(d, M, rho, tailBitsReq) {
+  function computeChernoffDeltaB(d, log2M, rho, tailBitsReq) {
     const theta = 0.50;
     const lam = (1.0 - theta) * rho / (rho + 1.0);
-    let lo = 1e-9, hi = 200.0 / M;
-    while (d * log2(theta3Real(lam * hi / Math.PI)) - theta * hi * rho * M / Math.LN2 > -tailBitsReq) {
+    const log2LamOverPi = log2(lam / Math.PI);
+    // Keep exact compatibility with Exp22 C# (lo=1e-9, hi=200/M) when M <= 2^55,
+    // and avoid bracket inversion at huge M (e.g. n=1024..2048).
+    let lo = (log2M <= 55.0) ? (1e-9 * Math.pow(2.0, log2M)) : 1e-12;
+    let hi = Math.max(200.0, lo);
+    while (d * log2Theta3(log2(hi) + log2LamOverPi - log2M) - theta * hi * rho / Math.LN2 > -tailBitsReq) {
       hi *= 2.0;
     }
-    for (let it = 0; it < 60; it++) {
+    for (let it = 0; it < 64; it++) {
       const mid = 0.5 * (lo + hi);
-      const tailB = d * log2(theta3Real(lam * mid / Math.PI)) - theta * mid * rho * M / Math.LN2;
+      const tailB = d * log2Theta3(log2(mid) + log2LamOverPi - log2M) - theta * mid * rho / Math.LN2;
       if (tailB <= -tailBitsReq) hi = mid;
       else lo = mid;
     }
-    return hi * M / Math.LN2;
+    return hi / Math.LN2;
   }
 
-  function chernoffThetaUBScaled(sTarget, scaleY, bReq) {
+  function chernoffThetaUBScaled(sTarget, log2ScaleY, bReq) {
     let bestBits = 1e9;
     for (let ti = 1; ti <= 100; ti++) {
       const alpha = 0.01 * ti;
+      const la = log2(alpha);
       let sum12 = 0.0;
-      for (let i = 0; i < 12; i++) sum12 += log2(theta3Real(alpha * scaleY * GS12_SQ[i]));
+      for (let i = 0; i < 12; i++) sum12 += log2Theta3(la + log2ScaleY + GS12_LOG2[i]);
       const accBits = alpha * bReq + (sTarget / 12.0) * sum12;
       if (accBits < bestBits) bestBits = accBits;
     }
     for (let ti = 1; ti < 10; ti++) {
       const alpha = 0.001 * ti;
+      const la = log2(alpha);
       let sum12 = 0.0;
-      for (let i = 0; i < 12; i++) sum12 += log2(theta3Real(alpha * scaleY * GS12_SQ[i]));
+      for (let i = 0; i < 12; i++) sum12 += log2Theta3(la + log2ScaleY + GS12_LOG2[i]);
       const accBits = alpha * bReq + (sTarget / 12.0) * sum12;
       if (accBits < bestBits) bestBits = accBits;
     }
     return bestBits;
   }
 
+  function cachedSignUB(s, k, log2RScale) {
+    const key = s + ',' + k;
+    if (signUBCache[key] !== undefined) return signUBCache[key];
+    const v = chernoffThetaUBScaled(s, k + log2RScale, 14.0);
+    signUBCache[key] = v;
+    return v;
+  }
+
   function evalTheoremDCost(s, g, bAcc, mode) {
     const fwhtsPerLevel = 4 + 4 * g;
     const cpxMulsPerLevel = 2 + 2 * g;
-    const mskCnt = Math.pow(2.0, s);
     const effMaxD0 = (s <= 12) ? (MAX_D0_12 * s / 12.0) : (MAX_D0_12 + 0.12 * (s - 12));
-    const rScale = Math.pow(0.96, Math.max(0, s - 12));
+    const log2RScale = Math.log(0.96) / Math.LN2 * Math.max(0, s - 12);
+    const JMax = (s <= 38) ? 12 : 16;
     let bestCost = 1e9, bestJ = 5, bestPeakPrec = bAcc;
     const measAvgTop12 = [1e9, 1e9, 1e9, 1e9, 1e9, 4500.0, 2001.0, 175.7, 33.3, 12.7, 7.8];
-    for (let J = 5; J <= 12; J++) {
-      let fwhtOps = 0.0;
-      for (let k = 0; k < J; k++) {
+    let logFwhtOps = -Infinity;
+    let logSignPtsA = -Infinity;
+    let prevK = 0;
+    for (let J = 5; J <= JMax; J++) {
+      for (let k = prevK; k < J; k++) {
         const Bk = bAcc + 0.75 * Math.pow(2.0, k + 1) * effMaxD0 * Math.PI / Math.LN2;
-        const realAdds = fwhtsPerLevel * 2.0 * s * mskCnt * Bk;
-        const realMuls = cpxMulsPerLevel * 4.0 * mskCnt * (Bk * log2(Bk));
-        fwhtOps += realAdds + realMuls;
+        const logRealAdds = log2(fwhtsPerLevel * 2.0 * s) + s + log2(Bk);
+        const logRealMuls = log2(cpxMulsPerLevel * 4.0) + s + log2(Bk * log2(Bk));
+        logFwhtOps = logAdd2(logFwhtOps, logAdd2(logRealAdds, logRealMuls));
+        if (k >= 1) {
+          const ubLogPts = cachedSignUB(s, k, log2RScale);
+          logSignPtsA = logAdd2(logSignPtsA, s + Math.max(0.0, ubLogPts + 0.5));
+        }
       }
-      const chernTopLogPts = chernoffThetaUBScaled(s, Math.pow(2.0, J) * rScale, bAcc + 12.0);
-      const pTopPtsA = 1.5 * mskCnt * Math.pow(2.0, Math.max(1.0, chernTopLogPts + 2.0));
-      let pTopPts;
+      prevK = J;
+      const chernTopLogPts = chernoffThetaUBScaled(s, J + log2RScale, bAcc + 12.0);
+      const logPTopPtsA = log2(1.5) + s + Math.max(1.0, chernTopLogPts + 2.0);
+      let logPTopPts;
       if (mode === 0) {
-        pTopPts = pTopPtsA;
+        logPTopPts = logPTopPtsA;
       } else if (s === 12 && J <= 10) {
         const bScale = Math.pow(bAcc / 495.0, 2.0);
-        pTopPts = Math.min(pTopPtsA, 1.5 * mskCnt * Math.max(1.0, measAvgTop12[J] * bScale));
+        logPTopPts = Math.min(logPTopPtsA, log2(1.5) + s + log2(Math.max(1.0, measAvgTop12[J] * bScale)));
       } else {
-        pTopPts = Math.min(pTopPtsA, 1.5 * mskCnt * Math.pow(2.0, Math.max(1.0, chernTopLogPts - 3.5)));
+        logPTopPts = Math.min(logPTopPtsA, log2(1.5) + s + Math.max(1.0, chernTopLogPts - 3.5));
       }
       const BJ = bAcc + Math.pow(2.0, J) * effMaxD0 * Math.PI / Math.LN2;
-      const topOps = pTopPts * (10.0 * BJ + 4.0 * BJ * log2(BJ));
+      const logTopOps = logPTopPts + log2(10.0 * BJ + 4.0 * BJ * log2(BJ));
 
-      let signPtsA = 0.0;
-      for (let k = 1; k < J; k++) {
-        const ubLogPts = chernoffThetaUBScaled(s, Math.pow(2.0, k) * rScale, 14.0);
-        signPtsA += mskCnt * Math.pow(2.0, Math.max(0.0, ubLogPts + 0.5));
-      }
       const signPrec = 64.0;
-      const signOpsA = signPtsA * signPrec;
-      let signOps;
+      const logSignOpsA = logSignPtsA + log2(signPrec);
+      let logSignOps;
       if (mode === 0) {
-        signOps = signOpsA;
+        logSignOps = logSignOpsA;
       } else if (s <= 14) {
-        const measPts12 = (829.4 + 100.1) * Math.pow(2.0, 12.0);
-        const scaledPts = measPts12 * Math.pow(2.0, (s - 12) * 2.1);
-        signOps = Math.min(signOpsA, scaledPts * signPrec);
+        const measLogPts = log2(829.4 + 100.1) + 12.0 + (s - 12) * 2.1;
+        logSignOps = Math.min(logSignOpsA, measLogPts + log2(signPrec));
       } else {
         const mHom = 16.0 + 4.0 * (s - 12);
-        signOps = mHom * 2.0 * (fwhtsPerLevel * 2.0 * s * mskCnt * 96.0 + cpxMulsPerLevel * 4.0 * mskCnt * 96.0 * log2(96.0));
+        const homInner = logAdd2(log2(fwhtsPerLevel * 2.0 * s * 96.0), log2(cpxMulsPerLevel * 4.0 * 96.0 * log2(96.0)));
+        logSignOps = log2(mHom * 2.0) + s + homInner;
       }
-      const tot = log2(fwhtOps + topOps + signOps);
+      const tot = logAdd2(logAdd2(logFwhtOps, logTopOps), logSignOps);
       if (tot < bestCost) { bestCost = tot; bestJ = J; bestPeakPrec = BJ; }
     }
     return { cost: bestCost, bestJ, peakPrec: bestPeakPrec };
@@ -329,8 +371,8 @@
 
     const u1Shift = U1_DELTA_G[g];
     const bDir = pBits + 2.0 * logY + 8.0;
-    const Mbox = 0.5 * d * Math.pow(2.0, 2.0 * logY);
-    const dB = computeChernoffDeltaB(d, Mbox, RHO_OPT, Math.max(48.0, 0.26 * n));
+    const log2M = log2(0.5 * d) + 2.0 * logY;
+    const dB = computeChernoffDeltaB(d, log2M, RHO_OPT, Math.max(48.0, 0.26 * n));
     const bAcc = bDir + dB;
     const dirCrtTrim = (g === 1) ? log2(12.0 / 13.0) : ((g === 2) ? log2(8.0 / 9.0) : log2(6.0 / 7.0));
     const outerDisp = outerBase + u1Shift + dirCrtTrim + log2(RHO_OPT / 4.0);
@@ -387,18 +429,116 @@
     return 0.0;
   }
 
+  function dGridForN(n) {
+    return (n <= 521)
+      ? [4, 6, 8, 10, 12, 14, 16]
+      : [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
+  }
+
+  function bestForN(pipe, g, n, isCons, outerC) {
+    const ds = dGridForN(n);
+    let best = evalBudget(pipe, g, n, ds[0], isCons, outerC);
+    for (let i = 1; i < ds.length; i++) {
+      const r = evalBudget(pipe, g, n, ds[i], isCons, outerC);
+      if (r.total < best.total) best = r;
+    }
+    return best;
+  }
+
+  function renderChart(pipe, g, isCons, outerC, curN, curTotal, cmpBase) {
+    const ns = [140, 192, 256, 320, 384, 448, 521, 640, 768, 896, 1024, 1152, 1280, 1408, 1536, 1664, 1792, 1920, 2048];
+    const cacheKey = pipe + '|' + g + '|' + isCons + '|' + state.cMode + '|' + state.ramCap;
+    let cached = chartSeriesCache[cacheKey];
+    if (!cached) {
+      const ptsAct = [], ptsExp21 = [], ptsBase = [], ptsGtd = [];
+      for (const ni of ns) {
+        const act = bestForN(pipe, g, ni, isCons, outerC);
+        const b = baselines(g, ni);
+        const bVal = (g === 1) ? b.glvRho : b.rho;
+        ptsAct.push({ n: ni, y: act.total, d: act.d, mode: act.activeMode });
+        ptsBase.push({ n: ni, y: bVal });
+        if (pipe !== 'exp21') ptsExp21.push({ n: ni, y: bestForN('exp21', g, ni, isCons, outerC).total });
+        if (g === 3) ptsGtd.push({ n: ni, y: b.gtd });
+      }
+      cached = { ptsAct, ptsExp21, ptsBase, ptsGtd };
+      chartSeriesCache[cacheKey] = cached;
+    }
+    const ptsAct = cached.ptsAct, ptsExp21 = cached.ptsExp21, ptsBase = cached.ptsBase, ptsGtd = cached.ptsGtd;
+    const allY = ptsAct.map(p => p.y).concat(ptsBase.map(p => p.y), ptsExp21.map(p => p.y), ptsGtd.map(p => p.y));
+    const yMin = Math.floor(Math.min(...allY) / 50) * 50;
+    const yMax = Math.ceil(Math.max(...allY) / 50) * 50;
+    const W = 920, H = 300, padL = 62, padR = 24, padT = 20, padB = 40;
+    const sx = ni => padL + ((ni - 140) / (2048 - 140)) * (W - padL - padR);
+    const sy = y => padT + (1.0 - (y - yMin) / Math.max(1.0, yMax - yMin)) * (H - padT - padB);
+    const poly = pts => pts.map((p, i) => (i === 0 ? 'M' : 'L') + sx(p.n).toFixed(1) + ',' + sy(p.y).toFixed(1)).join(' ');
+
+    let svg = '';
+    for (let yTick = yMin; yTick <= yMax; yTick += 100) {
+      const yy = sy(yTick).toFixed(1);
+      svg += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#222b35" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${Number(yy) + 4}" fill="#93a1b0" font-size="11" text-anchor="end">${yTick}b</text>`;
+    }
+    for (const nTick of [140, 256, 384, 521, 768, 1024, 1536, 2048]) {
+      const xx = sx(nTick).toFixed(1);
+      svg += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H - padB}" stroke="#1b222a" stroke-width="1"/>`;
+      svg += `<text x="${xx}" y="${H - padB + 16}" fill="#93a1b0" font-size="11" text-anchor="middle">${nTick}</text>`;
+    }
+    svg += `<text x="${(padL + W - padR) / 2}" y="${H - 6}" fill="#93a1b0" font-size="11" text-anchor="middle">Group Order Bit-Length n (#J ≈ 2^n)</text>`;
+    svg += `<path d="${poly(ptsBase)}" fill="none" stroke="#f0883e" stroke-width="2" stroke-dasharray="6,4"/>`;
+    if (g === 3) svg += `<path d="${poly(ptsGtd)}" fill="none" stroke="#3fb950" stroke-width="2" stroke-dasharray="4,4"/>`;
+    if (ptsExp21.length) svg += `<path d="${poly(ptsExp21)}" fill="none" stroke="#a371f7" stroke-width="1.8" stroke-dasharray="3,3"/>`;
+    svg += `<path d="${poly(ptsAct)}" fill="none" stroke="#4ea1ff" stroke-width="2.8"/>`;
+
+    const curX = sx(curN).toFixed(1), curY = sy(curTotal).toFixed(1), baseY = sy(cmpBase).toFixed(1);
+    svg += `<line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H - padB}" stroke="#4ea1ff" stroke-opacity="0.45" stroke-width="1.2"/>`;
+    svg += `<circle cx="${curX}" cy="${baseY}" r="4" fill="#f0883e"/>`;
+    svg += `<circle cx="${curX}" cy="${curY}" r="5.5" fill="#4ea1ff" stroke="#08121c" stroke-width="1.5"/>`;
+    const lblX = curN > 1650 ? Number(curX) - 10 : Number(curX) + 10;
+    const anchor = curN > 1650 ? 'end' : 'start';
+    svg += `<text x="${lblX}" y="${Math.max(padT + 14, Number(curY) - 8)}" fill="#e6edf3" font-size="12" font-weight="600" text-anchor="${anchor}">n=${curN}: ${curTotal.toFixed(1)}b</text>`;
+
+    document.getElementById('scaleChart').innerHTML = svg;
+    document.getElementById('chartLegend').innerHTML = `
+      <span><span class="dot" style="background:#4ea1ff"></span>Active (${pipe === 'exp21' ? 'Exp21' : pipe.toUpperCase()}${state.ramCap ? ' <=512MB' : ''})</span>
+      ${ptsExp21.length ? '<span><span class="dot" style="background:#a371f7"></span>Exp21 Thm C+ Ref</span>' : ''}
+      <span><span class="dot" style="background:#f0883e"></span>${g === 1 ? '6-fold GLV Rho' : 'Pollard Rho'}</span>
+      ${g === 3 ? '<span><span class="dot" style="background:#3fb950"></span>GTD N^(4/9) Index Calculus</span>' : ''}
+    `;
+
+    let crossMsg = 'Sub-baseline across the full 140-2048 bit range.';
+    for (let i = 1; i < ns.length; i++) {
+      const yA0 = ptsAct[i - 1].y, yB0 = (g === 3 ? Math.min(ptsBase[i - 1].y, ptsGtd[i - 1].y) : ptsBase[i - 1].y);
+      const yA1 = ptsAct[i].y, yB1 = (g === 3 ? Math.min(ptsBase[i].y, ptsGtd[i].y) : ptsBase[i].y);
+      if (yA0 >= yB0 && yA1 < yB1) {
+        const frac = (yA0 - yB0) / ((yA0 - yB0) + (yB1 - yA1));
+        const nStar = Math.round(ns[i - 1] + frac * (ns[i] - ns[i - 1]));
+        crossMsg = `Linear-interpolated crossover below competing baseline occurs near n* ≈ ${nStar} bits.`;
+        break;
+      }
+      if (i === ns.length - 1 && yA1 >= yB1) {
+        crossMsg = 'Remains above competing baseline across n = 140-2048 bits.';
+      }
+    }
+    const p2048 = ptsAct[ptsAct.length - 1];
+    document.getElementById('chartMeta').textContent = `${crossMsg} At n=2048 (d*=${p2048.d}, ${p2048.mode}): ${p2048.y.toFixed(1)}b vs baseline ${ptsBase[ptsBase.length - 1].y.toFixed(1)}b.`;
+  }
+
   function render() {
     const n = state.n, g = state.g, isCons = state.isCons, outerC = getOuterC(), pipe = state.pipe;
     const isExp21 = (pipe === 'exp21');
-    const ds = [4, 6, 8, 10, 12, 14, 16];
+    const ds = dGridForN(n);
     const rows = ds.map(d => evalBudget(pipe, g, n, d, isCons, outerC));
     let best = rows[0];
     for (const r of rows) if (r.total < best.total) best = r;
 
-    if (state.autoD) {
+    document.getElementById('dSlider').max = ds[ds.length - 1];
+    document.getElementById('dSlider').min = ds[0];
+    document.getElementById('sweepHeading').textContent = `5. Sweep Across Block Counts d ∈ {${ds[0]}..${ds[ds.length - 1]}}`;
+
+    if (state.autoD || state.d < ds[0] || state.d > ds[ds.length - 1]) {
       state.d = best.d;
-      document.getElementById('dSlider').value = state.d;
     }
+    document.getElementById('dSlider').value = state.d;
     const cur = rows.find(r => r.d === state.d) || best;
     const base = baselines(g, n);
 
@@ -463,9 +603,10 @@
     } else if (g >= 2 && beats) {
       note = `Genus-${g} cyclotomic Jacobian at n=${n}: clears all competing baselines while running in ${formatBytes(cur.activeRam)} (${cur.activeMode}; SimPeak=${formatBytes(cur.simPeakBytes)}, U5=${formatBytes(cur.u5Bytes)}, DFS=${formatBytes(cur.dfsBytes)}).`;
     } else {
-      note = `Adjust pipeline, n, g, d, outer C, or 512 MB RAM Cap above to inspect Theorem D peak-B_J* RAM vs. U5 Tree-First vs. O(s^2) DFS across 256-521 bits.`;
+      note = `Adjust pipeline, n (140-2048), g, d, outer C, or 512 MB RAM Cap above to inspect Theorem D peak-B_J* RAM vs. U5 Tree-First vs. O(s^2) DFS.`;
     }
     document.getElementById('verdictNote').textContent = note;
+    renderChart(pipe, g, isCons, outerC, n, cur.total, cmpBase);
 
     document.getElementById('sweepBody').innerHTML = rows.map(r => {
       const isOpt = r.d === best.d;
@@ -529,6 +670,19 @@
   document.getElementById('ramCapBtn').addEventListener('click', () => {
     state.ramCap = !state.ramCap;
     document.getElementById('ramCapBtn').classList.toggle('active', state.ramCap);
+    render();
+  });
+
+  document.getElementById('scaleChart').addEventListener('click', e => {
+    const svgEl = document.getElementById('scaleChart');
+    const rect = svgEl.getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * 920.0;
+    const padL = 62.0, padR = 24.0;
+    const t = Math.max(0.0, Math.min(1.0, (xSvg - padL) / (920.0 - padL - padR)));
+    state.n = Math.round(140 + t * (2048 - 140));
+    document.querySelectorAll('#nBtns button').forEach(b => {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-n'), 10) === state.n);
+    });
     render();
   });
 

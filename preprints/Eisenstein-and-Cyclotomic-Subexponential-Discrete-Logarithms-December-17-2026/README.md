@@ -21,7 +21,7 @@ Notice the sharp cryptographic boundary: all 182 theorems across 17 modules in [
 ## Reading, compiling, and Hexagon submission
 
 - **[`proof-guide.md`](proof-guide.md)** gives a conceptual walkthrough of how the exponents $`\sqrt{12} \to \sqrt{6} \to 2 \to \sqrt{2} \to \sqrt{4/3}`$ emerge, how Theorem D and cyclotomic $`\Phi_{210}`$ cut Stage 2, how Peak-$`B_{J^*}`$ RAM behaves under a `512 MB` cap, why Conservative/`secp256k1` $`c=2`$ walls persist, and where Lean 4 verification stops.
-- **[`cost-guide.html`](cost-guide.html)** is a zero-dependency interactive calculator switching cleanly between `Exp22 v1.2` (Tier-A Cert / Tier-B Meas-Hyb, `SeqPeak@B_{J*}` & `SimPeak`, plus a `512 MB Cap` toggle) and `Exp21` Theorem C+ baselines across $`n \in \{140..768\}`$. Download and open it locally in any browser.
+- **[`cost-guide.html`](cost-guide.html)** is a zero-dependency interactive calculator with a live scaling graph across $`n \in [140, 2048]`$, switching cleanly between `Exp22 v1.2` (Tier-A Cert / Tier-B Meas-Hyb, `SeqPeak@B_{J*}` & `SimPeak`, plus a `512 MB Cap` toggle) and `Exp21` Theorem C+ baselines. Download and open it locally in any browser.
 - **[`hexagon-source.zip`](hexagon-source.zip)** is a clean pdfLaTeX submission bundle containing all 9 `.tex` source files (`main.tex`, `abstract.tex`, `introduction.tex`, `glv.tex`, `gaussian.tex`, `barriers.tex`, `genus23.tex`, `scope.tex`, `references.tex`) at the archive root for direct upload to [Hexagon](https://hexagonmath.org) or local compilation (`pdflatex main.tex` × 3).
 - **[Reproduction scripts](../../scripts/beyond-ecdlp/)** regenerate `hexagon-source.zip`, verify [`SHA256SUMS.txt`](SHA256SUMS.txt), run all 22 C# suites, and build the Lean 4 library.
 
