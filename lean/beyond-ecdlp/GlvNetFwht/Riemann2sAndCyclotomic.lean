@@ -229,4 +229,26 @@ theorem v12_ablation_and_reconciled_256_thresholds :
     (g3_opt_TierB ≤ g3_opt_TierA ∧ g3_cons_TierB ≤ g3_cons_TierA ∧ g3_cons_TierA + 21 < gtd256) := by
   norm_num
 
+/-- Peak-precision `B_{J*}` RAM bounds for native Theorem D: sequential-gradient scheduling (`3`
+complex length-`2^s` buffers) strictly improves on simultaneous moment buffers (`2 + 2g` buffers for
+`g ≥ 1`) at peak precision `bAcc + Δtop`, while `n = 521` conservative `2^30` arrays exceed `512 MB`
+(`O(s^2)` Schur-Split DFS remains sub-megabyte, e.g. `1.0 MB` at `d = 14`). -/
+theorem theorem_D_peak_ram_and_sequential_bound
+    (g s bAcc Δtop : ℕ) (hg : 1 ≤ g) (hΔ : 0 < Δtop) :
+    3 < 2 + 2 * g ∧
+    bAcc < bAcc + Δtop ∧
+    3 * 2 ^ s * (bAcc + Δtop) < (2 + 2 * g) * 2 ^ s * (bAcc + Δtop) ∧
+    4 * 2 ^ 22 < 4 * 2 ^ 30 ∧
+    512 * 1024 * 1024 < 3 * 2 ^ 30 * 2 * 4749 ∧
+    (4 * 30 ^ 2 + 12 * 30) * 260 < 512 * 1024 * 1024 := by
+  have hpow : 0 < 2 ^ s := by positivity
+  have h1 : 3 < 2 + 2 * g := by omega
+  have h2 : bAcc < bAcc + Δtop := by omega
+  have hpos : 0 < 2 ^ s * (bAcc + Δtop) := Nat.mul_pos hpow (by omega)
+  refine ⟨h1, h2, ?_, by norm_num, by norm_num, by norm_num⟩
+  calc
+    3 * 2 ^ s * (bAcc + Δtop) = 3 * (2 ^ s * (bAcc + Δtop)) := by ring
+    _ < (2 + 2 * g) * (2 ^ s * (bAcc + Δtop)) := Nat.mul_lt_mul_of_pos_right h1 hpos
+    _ = (2 + 2 * g) * 2 ^ s * (bAcc + Δtop) := by ring
+
 end GlvNetFwht

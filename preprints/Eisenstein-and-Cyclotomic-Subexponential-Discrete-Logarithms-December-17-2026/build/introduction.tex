@@ -3,29 +3,29 @@
 
 In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions. Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their actual relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
 
-Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, Theorem~D length-$2^s$ Riemann doubling, and cyclotomic $\Phi_{210}$ character annihilation, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 181 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 17 modules) and 22 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp22}). Table~\ref{tab:master} summarizes our reconciled v1.2 zero-omission time and memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: on 256-bit \texttt{secp256k1}, Conservative $S_{\mathrm{macro}} = 2g + 2d$ ($146.9$--$148.8\mathrm{b}$) and discrete radix rounding remain slower than 6-fold GLV $\rho$ ($141.62\mathrm{b}$), whereas Optimistic $g=0$ free-$Y$ smoothing clears $\rho$ on paper ($136.5$--$137.2\mathrm{b}$) conditional on Zhang's external $L[1/2]$ reduction; meanwhile separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus by $10$--$142$~bits across all sizes.
+Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, Theorem~D length-$2^s$ Riemann doubling, and cyclotomic $\Phi_{210}$ character annihilation, we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by 182 machine-checked theorems in Lean~4.34.1 (\texttt{GlvNetFwht}, 17 modules) and 22 self-contained C\# test executables (\texttt{Exp1}--\texttt{Exp22}, including $15/15$ end-to-end live key recoveries in \texttt{Exp22} Part~H). Table~\ref{tab:master} summarizes our reconciled v1.2 zero-omission time and peak-$B_{J^*}$ memory budgets across $\#J \in \{2^{256}, 2^{384}, 2^{521}\}$: on 256-bit \texttt{secp256k1}, Conservative $S_{\mathrm{macro}} = 2g + 2d$ ($146.9$--$148.8\mathrm{b}$) and discrete radix rounding remain slower than 6-fold GLV $\rho$ ($141.62\mathrm{b}$), whereas Optimistic $g=0$ free-$Y$ smoothing clears $\rho$ on paper ($136.5$--$137.2\mathrm{b}$, $13.1~\mathrm{MB}$ sequential peak RAM) conditional on Zhang's external $L[1/2]$ reduction; meanwhile separable rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 Jacobians clear both Pollard~$\rho$ and $N^{4/9}$ index calculus across all sizes (even when capped at $\le 512~\mathrm{MB}$ RAM via $U_5$ Tree-First or $O(s^2)$ Schur-Split DFS).
 
 \begin{table}[htbp]
 \centering
-\caption{Reconciled v1.2 finite-$(n, d)$ zero-omission bit-op and native Theorem~D memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp22}), comparing \texttt{Exp21} $U_0$ baseline vs.\ Tier-A (certified deterministic SE upper bound) and Tier-B (measured SE $s\le 14$ / hybrid homotopy $s\ge 16$) under strict \texttt{Exp21} $\mathrm{outerC}_{\mathrm{exact}}(g=0) \in \{0.2660, 0.2663, 0.2760\}$. At $n=521$ Cons, Theorem~C+ Tree-First ($U_5$) keeps RAM $\le 512~\mathrm{MB}$.}
+\caption{Reconciled v1.2 finite-$(n, d)$ zero-omission bit-op and honest peak-precision $B_{J^*} = b_{\mathrm{acc}} + 2^{J^*}\Delta_0$ sequential RAM budgets at optimal $d^*(g,n)$ (\texttt{Exp22}), comparing \texttt{Exp21} $U_0$, Tier-A (certified SE UB), Tier-B (measured SE / hybrid), 3-buffer sequential peak RAM (\texttt{SeqPeak}@$B_{J^*}$), and the best $\le 512~\mathrm{MB}$-capped schedule (selecting native Theorem~D, $U_5$ Tree-First, or $O(s^2)$ DFS).}
 \label{tab:master}
 \small
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}rccccccc@{}}
+\begin{tabular}{@{}rcccccccc@{}}
 \toprule
-$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & $U_0$ (\texttt{Exp21}) Opt / Cons & Tier-A Cert (Opt / Cons) & Tier-B Meas/Hyb (Opt / Cons) & Thm~D RAM (Opt / Cons) & $\rho$ / GTD \\
+$n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & $U_0$ Opt/Cons & Tier-A Opt/Cons & Tier-B Opt/Cons & \texttt{SeqPeak}@$B_{J^*}$ (Opt / Cons) & $\le 512~\mathrm{MB}$ Cap Tier-B (Opt / Cons) & $\rho$ / GTD \\
 \midrule
-256 & 1 & 10 / 8 & 145.7 / 162.8b & 137.2 / 148.8b & 136.5 / 146.9b & 2.1 MB / 136.1 MB & 141.6b (GLV-$\rho$) \\
-256 & 2 &  6 / 6 & 118.5 / 131.2b & 111.3 / 118.4b & 109.2 / 117.2b & 485.9 KB / 30.4 MB & 142.6b ($\rho$) \\
-256 & 3 &  6 / 6 & 109.7 / 119.7b & 101.0 / 108.3b & 100.2 / 107.3b & 1.9 MB / 123.7 MB & 129.6b (GTD) \\
+256 & 1 & 10 / 8 & 145.7 / 162.8b & 137.2 / 148.8b & 136.5 / 146.9b & 13.1 MB / 628.4 MB & 136.5b ($d{=}10$) / 157.6b ($8U_5$) & 141.6b (GLV-$\rho$) \\
+256 & 2 &  6 / 6 & 118.5 / 131.2b & 111.3 / 118.4b & 109.2 / 117.2b & 859.0 KB / 74.4 MB & 109.2b ($d{=}6$) / 117.2b ($d{=}6$) & 142.6b ($\rho$) \\
+256 & 3 &  6 / 6 & 109.7 / 119.7b & 101.0 / 108.3b & 100.2 / 107.3b & 6.5 MB / 309.5 MB & 100.2b ($d{=}6$) / 107.3b ($d{=}6$) & 129.6b (GTD) \\
 \midrule
-384 & 1 & 12 / 12 & 176.8 / 197.6b & 166.7 / 181.7b & 164.5 / 178.5b & 12.4 MB / 49.8 GB & 206.2b (GLV-$\rho$) \\
-384 & 2 &  8 / 8  & 141.3 / 156.8b & 132.1 / 141.8b & 131.5 / 140.1b & 2.8 MB / 711.3 MB & 207.2b ($\rho$) \\
-384 & 3 & 6(8) / 6 & 128.3 / 140.9b & 119.6 / 126.7b & 118.4 / 125.6b & 11.3 MB / 183.5 MB & 187.7b (GTD) \\
+384 & 1 & 12 / 12 & 176.8 / 197.6b & 166.7 / 181.7b & 164.5 / 178.5b & 62.1 MB / 404.9 GB & 164.5b ($d{=}12$) / 195.0b ($10\mathrm{DFS}$) & 206.2b (GLV-$\rho$) \\
+384 & 2 &  8 / 8  & 141.3 / 156.8b & 132.1 / 141.8b & 131.5 / 140.1b & 7.2 MB / 2.6 GB & 131.5b ($d{=}8$) / 142.4b ($d{=}6$) & 207.2b ($\rho$) \\
+384 & 3 & 8(6) / 6 & 128.3 / 140.9b & 119.6 / 126.7b & 118.4 / 125.6b & 17.4 MB / 595.1 MB & 118.4b ($d{=}8$) / 132.3b ($d{=}4$) & 187.7b (GTD) \\
 \midrule
-521 & 1 & 14 / 14 & 204.7 / 229.4b & 194.8 / 212.9b & 192.4 / 208.3b & 136.0 MB / 2.1 TB & 275.1b (GLV-$\rho$) \\
-521 & 2 & 10 / 8  & 162.5 / 179.1b & 152.0 / 162.7b & 149.9 / 161.1b & 14.9 MB / 963.8 MB & 276.1b ($\rho$) \\
-521 & 3 &  8 / 8  & 146.2 / 159.7b & 135.7 / 145.3b & 133.9 / 143.7b & 15.3 MB / 3.8 GB & 249.4b (GTD) \\
+521 & 1 & 14 / 14 & 204.7 / 229.4b & 194.8 / 212.9b & 192.4 / 208.3b & 576.1 MB / 27.8 TB & 201.7b ($14U_5$) / 230.9b ($14\mathrm{DFS}$) & 275.1b (GLV-$\rho$) \\
+521 & 2 & 10 / 8  & 162.5 / 179.1b & 152.0 / 162.7b & 149.9 / 161.1b & 33.8 MB / 5.0 GB & 149.9b ($d{=}10$) / 174.5b ($8\mathrm{DFS}$) & 276.1b ($\rho$) \\
+521 & 3 &  8 / 8  & 146.2 / 159.7b & 135.7 / 145.3b & 133.9 / 143.7b & 32.1 MB / 11.3 GB & 133.9b ($d{=}8$) / 155.2b ($6U_5$) & 249.4b (GTD) \\
 \bottomrule
 \end{tabular}%
 }

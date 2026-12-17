@@ -2,9 +2,9 @@
 
 [All transcripts](README.md) · [Overview](../README.md) · [Results summary](../experiments/beyond-ecdlp/RESULTS.md) · [Preprint](../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md)
 
-> **Public edition · Reading guide**  This file records the redacted primary conversation driving the BeyondECDLP mathematical fusions, Lean 4 formalizations, and C# verification suites (`Exp1`–`Exp21`). Elapsed time (`+HH:MM:SS`) starts when the investigation goal was set and includes pauses between sessions. Intermediate hypotheses evolve over the dialogue; consult the final [preprint](../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md), [Lean 4 proofs](../lean/beyond-ecdlp/), and [RESULTS.md](../experiments/beyond-ecdlp/RESULTS.md) for audited final statements.
+> **Public edition · Reading guide**  This file records the redacted primary conversation driving the BeyondECDLP mathematical fusions, Lean 4 formalizations (`182` theorems across `17` modules), and C# verification suites (`Exp1`–`Exp22`). Elapsed time (`+HH:MM:SS`) starts when the investigation goal was set and includes pauses between sessions. Intermediate hypotheses evolve over the dialogue; consult the final [preprint](../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md), [Lean 4 proofs](../lean/beyond-ecdlp/), and [RESULTS.md](../experiments/beyond-ecdlp/RESULTS.md) for audited final statements.
 
-[1. Initial fusion](#1-initial-evaluation-and-glv-fwht-and-rns-fusion) · [2. Formalizing L[1/2, sqrt(6)]](#2-formalizing-l12-sqrt6-shell-bounds-and-smooth-modulus-walls) · [3. Pushing to c = 2.000](#3-pushing-to-c--2000-theorem-c-siegel-reduction-and-universal-barriers) · [4. Space collapse](#4-space-collapse-to-o2s-and-os2-and-prime-curve-zero-omission-budgets) · [5. Genus-2/3 breakthroughs](#5-first-moment-extraction-external-audits-and-genus-2-and-genus-3-breakthroughs)
+[1. Initial fusion](#1-initial-evaluation-and-glv-fwht-and-rns-fusion) · [2. Formalizing L[1/2, sqrt(6)]](#2-formalizing-l12-sqrt6-shell-bounds-and-smooth-modulus-walls) · [3. Pushing to c = 2.000](#3-pushing-to-c--2000-theorem-c-siegel-reduction-and-universal-barriers) · [4. Space collapse](#4-space-collapse-to-o2s-and-os2-and-prime-curve-zero-omission-budgets) · [5. Genus-2/3 breakthroughs](#5-first-moment-extraction-external-audits-and-genus-2-and-genus-3-breakthroughs) · [6. Theorem D, Peak RAM, & 15 Live Keys](#6-theorem-d-cyclotomic-r210-peak-ram-audit-and-15-live-keys)
 
 ## 1. Initial evaluation and GLV, FWHT, and RNS fusion
 
@@ -3084,4 +3084,28 @@ Compiled with `csc.exe /warnaserror+` (`0` warnings) and passed **`7/7` checks i
 - Updated [`RESULTS.md`](../experiments/beyond-ecdlp/RESULTS.md) with row 19, Section 21 (`Exp21`), and Sections 22–23.
 - Refactored [`glv_fwht_rns_ecdlp.tex`](../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/build/main.tex) into a 6-section, 7-table, 7-citation manuscript with the updated title, Abstract, Table 1–7, `n = 521` `d = 4 -> 6` footnote, and 16-module Lean index. Automated checks confirm `nonAscii=0`, `backticks=0`, `fileUris=0`, `lbrace=783 == rbrace=783`, `begin=24 == end=24`, uniform column `&` counts across all 7 tables, `missRefs=0`, `citeCount=7 == bibCount=7`, and zero unescaped `_`/`#`/`%` (note: no local `pdflatex`/`xelatex`/`tectonic` binary is installed on this machine, so PDF compilation was not run locally).
 - Committed and pushed only the 7 scoped files (`6dc3245` on `[working branch]`).
+
+---
+
+## 6. Theorem D, cyclotomic R=210, Peak RAM audit, and 15 live keys
+
+**Assistant** `+26:10:00`
+
+Completed the **v1.2** gated ablation, Lean 4 Module #17 (**182 theorems across 17 modules**), honest peak-precision $`B_{J^*}`$ RAM audit, and end-to-end live key recovery suite ([`Exp22_Riemann2sAndCyclotomic.cs`](../experiments/beyond-ecdlp/Exp22_Riemann2sAndCyclotomic.cs), **`16/16 checks PASSED in 3.84 s`**):
+
+### 1. Lean 4 Module #17 (`GlvNetFwht.Riemann2sAndCyclotomic`, `182` Total Theorems)
+- Verified `11` zero-`sorry` theorems (`riemann_2s_duplication_xor_conv`, `riemann_2s_gradient_duplication`, `cyclotomic_character_annihilation`, `cyclotomic_lift_existence_mod_ell`, `cyclotomic_conjugate_reduction_ratios`, `odd_radix_zero_split_parity`, `theorem_C_plus_cayley_span_lb`, `reused_fwht_partial_ifwht_butterfly_ratio`, `level_adaptive_precision_geometric_sum`, `v12_ablation_and_reconciled_256_thresholds`, and `theorem_D_peak_ram_and_sequential_bound`).
+- `lake build GlvNetFwht` (`3,294` jobs) and `lake env lean audit_glvnet_axioms.lean` exited `0` with `0` non-standard axioms across all `182` declarations.
+
+### 2. Gated `Exp22` Ablation, Honest Peak-$`B_{J^*}`$ RAM, & `<= 512 MB` Cap
+- **Accepted upgrades:** $`U_1`$ cyclotomic $`\Phi_{210}`$ (`8.75×`, `-1.84b` to `-2.47b`), $`U_2`$ Dirichlet $`\|\hat f\|_1`$ + Chernoff $`\rho^*=1.50`$ (`-1.92b` to `-2.05b`), $`U_5`$ Cayley-minimal Theorem C+ Reused-FWHT (`-0.69b`), and $`U_6`$ Theorem D length-$`2^s`$ Riemann convolution + $`2AG=P`$ gradient duplication. **Rejected:** $`U_3`$ odd-$`Y^*`$ (`-0.27b` at $`d=10`$, $`+1.44\text{b}`$ at $`d=11`$) and $`U_{4a}`$ post-HKZ (`+0.02b`).
+- **Peak-$`B_{J^*}`$ RAM & `<= 512 MB` cap:** Auditing top-of-ladder working precision $`B_{J^*} = b_{\mathrm{acc}} + 2^{J^*}\Delta_0`$ separates 3-buffer sequential Theorem D (`3·2^s·2·B_{J*}/8` B: `13.1 MB / 628.4 MB` at `256 g=1`, up to `27.8 TB` at `521 g=1 Cons`) from `(2+2g)` simultaneous buffers (`17.5 MB / 837.8 MB` up to `37.1 TB` at `37,997b`), `U5` Tree-First (`O(2^s b_{acc})`), and `O(s^2 b_{acc})` Schur-Split DFS (`<= 1.0 MB`), keeping every `256`–`521`-bit configuration feasible under a strict `512 MB` RAM cap.
+
+### 3. End-to-End Live 15-Key Real Recovery (`Exp22` Part H)
+- Recovered **15/15 live keys** (`5/5` on $`E/\mathbb{F}_{43}`$, $`N=31`$; `5/5` on $`E/\mathbb{F}_{67}`$, $`N=79`$; `5/5` on $`E/\mathbb{F}_{79}`$, $`N=67`$) plus **3/3 outside-ball negative controls** (`M0 mod p == 0`, `maxRoundErr = 5.62e-7`) end-to-end via `StangeNet3D`, nonzero $`p\cdot r(v)`$ noise, 4 cyclotomic CRT primes $`\{19, 31, 37, 61\}`$, damped radial $`\rho^*`$, and Theorem D gradient duplication.
+
+---
+
+### Final Repository Snapshot (Version 1.2)
+All documentation ([`README.md`](../README.md), [`CONTENTS.md`](../CONTENTS.md), [`history.md`](../history.md), [`RESULTS.md`](../experiments/beyond-ecdlp/RESULTS.md), [`cost-guide.html`](../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html), modular `.tex` sources, and `SHA256SUMS.txt`) is synchronized with these verified outputs.
 

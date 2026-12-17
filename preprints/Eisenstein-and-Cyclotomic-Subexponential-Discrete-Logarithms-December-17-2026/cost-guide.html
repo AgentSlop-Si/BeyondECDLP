@@ -135,7 +135,10 @@
       </div>
       <div class="row" style="margin-bottom:4px;">
         <span>Digit Blocks <strong>d</strong>: <span class="mono" id="dVal">auto</span></span>
-        <button id="autoDBtn" class="active">Auto Optimal d*</button>
+        <div class="btn-group">
+          <button id="autoDBtn" class="active">Auto Optimal d*</button>
+          <button id="ramCapBtn">512 MB Cap: Off</button>
+        </div>
       </div>
       <input type="range" id="dSlider" min="4" max="16" step="2" value="10">
     </div>
@@ -160,15 +163,15 @@
           <th id="innerTh">Inner Thm D (b)</th>
           <th>2C&radic;n (b)</th>
           <th>Total Bit-Ops</th>
-          <th id="ramTh">Native RAM</th>
-          <th id="altRamTh">U5 Tree-First / DFS</th>
+          <th id="ramTh">SeqPeak@B<sub>J*</sub> (SimPeak)</th>
+          <th id="altRamTh">U5 Tree-First / DFS O(s&sup2;)</th>
           <th>Status vs Baselines</th>
         </tr>
       </thead>
       <tbody id="sweepBody"></tbody>
     </table>
     <div class="note" id="formulaNote">
-      Formulas match <code>EvalPipelineBudget</code> in <code>experiments/beyond-ecdlp/Exp22_Riemann2sAndCyclotomic.cs</code>: <code>s = 2g + d</code> (Opt) or <code>2g + 2d</code> (Cons), Cyclotomic <code>R=210</code> + Chernoff <code>&rho;*=1.50</code> outer terms, Theorem D length-<code>2^s</code> FWHT + <code>2g</code>-gradient duplication, and native RAM <code>(2+2g)&middot;2^s&middot;2&middot;(bAcc/8)</code> vs. <code>U5</code> Tree-First <code>4&middot;2^s&middot;64 B</code> (or <code>Exp21</code> Thm C+ / <code>O(s&sup2;)</code> DFS).
+      Formulas match <code>EvalPipelineBudget</code> in <code>experiments/beyond-ecdlp/Exp22_Riemann2sAndCyclotomic.cs</code> (backed by 182 Lean~4 theorems and 15/15 live key recoveries): <code>s = 2g + d</code> (Opt) or <code>2g + 2d</code> (Cons), Cyclotomic <code>R=210</code> + Chernoff <code>&rho;*=1.50</code> outer terms, Theorem D length-<code>2^s</code> FWHT + gradient duplication with peak top precision <code>B<sub>J*</sub> = b<sub>acc</sub> + 2<sup>J*</sup>&Delta;<sub>0</sub></code> (<code>SeqPeak = 3&middot;2^s&middot;2&middot;B<sub>J*</sub>/8</code>, <code>SimPeak = (2+2g)&middot;2^s&middot;2&middot;B<sub>J*</sub>/8</code>), honest <code>U5</code> Tree-First <code>4&middot;2^s&middot;2&middot;b<sub>acc</sub>/8</code>, and Schur-Split <code>O(s&sup2;)</code> DFS <code>(4s&sup2;+12s)&middot;b<sub>acc</sub>/8</code>.
     </div>
   </div>
 </div>
@@ -185,7 +188,8 @@
   const MAX_D0_12 = 1.699064189834179;
   const U1_DELTA_G = { 1: -2.1985697384428473, 2: -2.4739557575287754, 3: -1.8368534862250412 };
   const RHO_OPT = 1.50;
-  let state = { pipe: 'exp22a', n: 256, g: 1, isCons: false, cMode: 'exact', d: 10, autoD: true };
+  const RAM_CAP_BYTES = 512.0 * 1024.0 * 1024.0;
+  let state = { pipe: 'exp22a', n: 256, g: 1, isCons: false, cMode: 'exact', d: 10, autoD: true, ramCap: false };
 
   function log2(x) { return Math.log(x) / Math.LN2; }
 
@@ -250,7 +254,7 @@
     const mskCnt = Math.pow(2.0, s);
     const effMaxD0 = (s <= 12) ? (MAX_D0_12 * s / 12.0) : (MAX_D0_12 + 0.12 * (s - 12));
     const rScale = Math.pow(0.96, Math.max(0, s - 12));
-    let bestCost = 1e9;
+    let bestCost = 1e9, bestJ = 5, bestPeakPrec = bAcc;
     const measAvgTop12 = [1e9, 1e9, 1e9, 1e9, 1e9, 4500.0, 2001.0, 175.7, 33.3, 12.7, 7.8];
     for (let J = 5; J <= 12; J++) {
       let fwhtOps = 0.0;
@@ -293,9 +297,9 @@
         signOps = mHom * 2.0 * (fwhtsPerLevel * 2.0 * s * mskCnt * 96.0 + cpxMulsPerLevel * 4.0 * mskCnt * 96.0 * log2(96.0));
       }
       const tot = log2(fwhtOps + topOps + signOps);
-      if (tot < bestCost) bestCost = tot;
+      if (tot < bestCost) { bestCost = tot; bestJ = J; bestPeakPrec = BJ; }
     }
-    return bestCost;
+    return { cost: bestCost, bestJ, peakPrec: bestPeakPrec };
   }
 
   function evalBudget(pipe, g, n, d, isCons, outerC) {
@@ -305,7 +309,6 @@
     const pBits = Math.ceil(n / g);
     const s = 2 * g + (isCons ? 2 * d : d);
     const cPen = 2.0 * outerC * Math.sqrt(n);
-    const dfsBytes = (8.0 * s * s + 16.0 * s) * 8.0;
 
     if (pipe === 'exp21') {
       const bReq = pBits + 4.0 * logY + 10.0;
@@ -314,7 +317,14 @@
       const momAndIso = log2(2.0 * g + 1.0) + (g === 1 ? 1.0 : (g === 2 ? log2(12.0) : log2(24.0)));
       const total = outerBase + inner + momAndIso + bitMul + cPen;
       const streamBytes = 4.0 * Math.pow(2.0, s) * 32.0;
-      return { d, s, outerDisp: outerBase, innerDisp: inner, extraDisp: momAndIso + bitMul, cPen, total, streamBytes, altBytes: dfsBytes };
+      const dfsBytes = (4.0 * s * s + 12.0 * s) * (bReq / 8.0);
+      return {
+        d, s, outerDisp: outerBase, innerDisp: inner, extraDisp: momAndIso + bitMul, cPen,
+        total, nativeTotal: total, activeMode: (state.ramCap && streamBytes > RAM_CAP_BYTES) ? 'DFS' : 'Tree-First',
+        activeRam: (state.ramCap && streamBytes > RAM_CAP_BYTES) ? dfsBytes : streamBytes,
+        seqPeakBytes: streamBytes, simPeakBytes: streamBytes, u5Bytes: streamBytes, dfsBytes,
+        bestJ: 0, peakPrec: bReq
+      };
     }
 
     const u1Shift = U1_DELTA_G[g];
@@ -325,11 +335,42 @@
     const dirCrtTrim = (g === 1) ? log2(12.0 / 13.0) : ((g === 2) ? log2(8.0 / 9.0) : log2(6.0 / 7.0));
     const outerDisp = outerBase + u1Shift + dirCrtTrim + log2(RHO_OPT / 4.0);
     const isoBits = log2(g === 1 ? 2.0 : (g === 2 ? 12.0 : 24.0));
-    const thmDBits = evalTheoremDCost(s, g, bAcc, pipe === 'exp22a' ? 0 : 1);
-    const total = outerDisp + thmDBits + isoBits + cPen;
-    const streamBytes = (2.0 + 2.0 * g) * Math.pow(2.0, s) * 2.0 * (bAcc / 8.0);
-    const u5StreamBytes = 4.0 * Math.pow(2.0, s) * 64.0;
-    return { d, s, outerDisp, innerDisp: thmDBits, extraDisp: isoBits, cPen, total, streamBytes, altBytes: u5StreamBytes };
+    const thmD = evalTheoremDCost(s, g, bAcc, pipe === 'exp22a' ? 0 : 1);
+    const thmDBits = thmD.cost;
+    const bestJ = thmD.bestJ;
+    const peakPrec = thmD.peakPrec;
+    const nativeTotal = outerDisp + thmDBits + isoBits + cPen;
+    const simPeakBytes = (2.0 + 2.0 * g) * Math.pow(2.0, s) * 2.0 * (peakPrec / 8.0);
+    const seqPeakBytes = 3.0 * Math.pow(2.0, s) * 2.0 * (peakPrec / 8.0);
+    const u5Bytes = 4.0 * Math.pow(2.0, s) * 2.0 * (bAcc / 8.0);
+    const dfsBytes = (4.0 * s * s + 12.0 * s) * (bAcc / 8.0);
+
+    const innerCPlus = log2(s + 1) + 2.0 * s;
+    const momAndIso = log2(2.0 * g + 1.0) + isoBits;
+    const u2InnerBit = log2(2.0 * bAcc + 4.0 * bAcc * log2(bAcc) / (2.0 * s));
+    const u5Total = outerDisp + (innerCPlus - 0.69) + momAndIso + u2InnerBit + cPen;
+    const dfsTotal = outerDisp + innerCPlus + momAndIso + u2InnerBit + cPen;
+
+    let total = nativeTotal, activeMode = 'ThmD', activeRam = seqPeakBytes;
+    let innerDisp = thmDBits, extraDisp = isoBits;
+    if (state.ramCap) {
+      total = 1e9; activeMode = 'NONE'; activeRam = 0;
+      if (seqPeakBytes <= RAM_CAP_BYTES && nativeTotal < total) {
+        total = nativeTotal; activeMode = 'ThmD'; activeRam = seqPeakBytes; innerDisp = thmDBits; extraDisp = isoBits;
+      }
+      if (u5Bytes <= RAM_CAP_BYTES && u5Total < total) {
+        total = u5Total; activeMode = 'U5'; activeRam = u5Bytes; innerDisp = innerCPlus - 0.69; extraDisp = momAndIso + u2InnerBit;
+      }
+      if (dfsBytes <= RAM_CAP_BYTES && dfsTotal < total) {
+        total = dfsTotal; activeMode = 'DFS'; activeRam = dfsBytes; innerDisp = innerCPlus; extraDisp = momAndIso + u2InnerBit;
+      }
+    }
+    return {
+      d, s, outerDisp, innerDisp, extraDisp, cPen,
+      total, nativeTotal, activeMode, activeRam,
+      seqPeakBytes, simPeakBytes, u5Bytes, dfsBytes,
+      bestJ, peakPrec
+    };
   }
 
   function baselines(g, n) {
@@ -363,9 +404,10 @@
 
     document.getElementById('dVal').textContent = state.d + (state.autoD ? ' (optimal)' : '');
     document.getElementById('nSlider').value = n;
-    document.getElementById('innerTh').textContent = isExp21 ? 'Inner Thm C+ (b)' : 'Inner Thm D (b)';
-    document.getElementById('ramTh').textContent = isExp21 ? 'Stream RAM' : 'Native RAM';
-    document.getElementById('altRamTh').textContent = isExp21 ? 'DFS RAM' : 'U5 Tree-First RAM';
+    document.getElementById('ramCapBtn').textContent = state.ramCap ? '512 MB Cap: ON' : '512 MB Cap: Off';
+    document.getElementById('innerTh').textContent = isExp21 ? 'Inner Thm C+ (b)' : (state.ramCap ? 'Inner (Active Mode)' : 'Inner Thm D (b)');
+    document.getElementById('ramTh').textContent = isExp21 ? 'Stream RAM' : 'SeqPeak@B_J* (SimPeak)';
+    document.getElementById('altRamTh').textContent = isExp21 ? 'DFS RAM' : 'U5 Tree-First / DFS O(s^2)';
 
     const cmpBase = (g === 1) ? base.glvRho : (g === 3 ? Math.min(base.rho, base.gtd) : base.rho);
     const diff = cur.total - cmpBase;
@@ -378,10 +420,16 @@
       ? `GLV &rho; ${base.glvRho.toFixed(1)}b (Gen &rho; ${base.rho.toFixed(1)}b)`
       : (g === 3 ? `GTD ${base.gtd.toFixed(1)}b (~2^${(2*n/9).toFixed(0)}B RAM)` : `Pollard &rho; ${base.rho.toFixed(1)}b`);
 
+    const ramKpiTitle = isExp21 ? 'Tree-First / DFS RAM' : (state.ramCap ? `512 MB Cap (${cur.activeMode})` : `SeqPeak@B_J* (J=${cur.bestJ})`);
+    const ramKpiVal = isExp21 ? formatBytes(cur.seqPeakBytes) : (state.ramCap ? formatBytes(cur.activeRam) : formatBytes(cur.seqPeakBytes));
+    const ramKpiSub = isExp21
+      ? `DFS O(s&sup2;): ${formatBytes(cur.dfsBytes)}`
+      : `SimPeak: ${formatBytes(cur.simPeakBytes)} (${cur.peakPrec.toFixed(0)}b) | U5: ${formatBytes(cur.u5Bytes)} | DFS: ${formatBytes(cur.dfsBytes)}`;
+
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi"><div class="lbl">Total Cost (C=${outerC.toFixed(4)})</div><div class="val">${cur.total.toFixed(2)}b</div><div class="sub">${badge}</div></div>
-      <div class="kpi"><div class="lbl">Rank / Optimal d*</div><div class="val">s=${cur.s}, d*=${best.d}</div><div class="sub">${isCons ? 'Conservative (2g+2d)' : 'Optimistic (2g+d)'}</div></div>
-      <div class="kpi"><div class="lbl">${isExp21 ? 'Tree-First / DFS RAM' : 'Native Thm D RAM'}</div><div class="val">${formatBytes(cur.streamBytes)}</div><div class="sub">${isExp21 ? 'DFS O(s&sup2;)' : 'U5 Tree-First'}: ${formatBytes(cur.altBytes)}</div></div>
+      <div class="kpi"><div class="lbl">Rank / Optimal d*</div><div class="val">s=${cur.s}, d*=${best.d} (${best.activeMode})</div><div class="sub">${isCons ? 'Conservative (2g+2d)' : 'Optimistic (2g+d)'}</div></div>
+      <div class="kpi"><div class="lbl">${ramKpiTitle}</div><div class="val">${ramKpiVal}</div><div class="sub">${ramKpiSub}</div></div>
       <div class="kpi"><div class="lbl">Competing Baseline</div><div class="val">${cmpBase.toFixed(2)}b</div><div class="sub">${baseLineText}</div></div>
     `;
 
@@ -413,9 +461,9 @@
         note = `Exp22 v1.2 Conservative secp256k1 (n=256, s=2g+2d): stays strictly slower than 6-fold GLV rho (141.62b) at ${best.total.toFixed(2)}b, and discrete radix rounding adds +13.54b.`;
       }
     } else if (g >= 2 && beats) {
-      note = `Genus-${g} cyclotomic Jacobian at n=${n}: clears all competing baselines while running in ${formatBytes(cur.streamBytes)} ${isExp21 ? 'Tree-First' : 'Native Thm D'} RAM (${isExp21 ? 'DFS' : 'U5 Tree-First'}: ${formatBytes(cur.altBytes)}).`;
+      note = `Genus-${g} cyclotomic Jacobian at n=${n}: clears all competing baselines while running in ${formatBytes(cur.activeRam)} (${cur.activeMode}; SimPeak=${formatBytes(cur.simPeakBytes)}, U5=${formatBytes(cur.u5Bytes)}, DFS=${formatBytes(cur.dfsBytes)}).`;
     } else {
-      note = `Adjust pipeline, n, g, d, or C above to inspect Theorem D (2^s) vs. U5 Tree-First (4^s in O(2^s) RAM) across 256-521 bits.`;
+      note = `Adjust pipeline, n, g, d, outer C, or 512 MB RAM Cap above to inspect Theorem D peak-B_J* RAM vs. U5 Tree-First vs. O(s^2) DFS across 256-521 bits.`;
     }
     document.getElementById('verdictNote').textContent = note;
 
@@ -423,15 +471,17 @@
       const isOpt = r.d === best.d;
       const dDiff = r.total - cmpBase;
       const status = dDiff < 0 ? `-${(-dDiff).toFixed(2)}b faster` : `+${dDiff.toFixed(2)}b slower`;
+      const ramCell = isExp21 ? formatBytes(r.seqPeakBytes) : `${formatBytes(r.seqPeakBytes)} (${formatBytes(r.simPeakBytes)})`;
+      const altCell = isExp21 ? formatBytes(r.dfsBytes) : `${formatBytes(r.u5Bytes)} / ${formatBytes(r.dfsBytes)}`;
       return `<tr class="${isOpt ? 'opt-row' : ''}">
         <td class="mono">${r.d}${isOpt ? ' *' : ''}</td>
         <td class="mono">${r.s}</td>
         <td class="mono">${r.outerDisp.toFixed(2)}</td>
-        <td class="mono">${r.innerDisp.toFixed(2)}</td>
+        <td class="mono">${r.innerDisp.toFixed(2)}${state.ramCap ? ' (' + r.activeMode + ')' : ''}</td>
         <td class="mono">${r.cPen.toFixed(2)}</td>
         <td class="mono"><strong>${r.total.toFixed(2)}b</strong></td>
-        <td class="mono">${formatBytes(r.streamBytes)}</td>
-        <td class="mono">${formatBytes(r.altBytes)}</td>
+        <td class="mono">${ramCell}</td>
+        <td class="mono">${altCell}</td>
         <td>${status}</td>
       </tr>`;
     }).join('');
@@ -473,6 +523,12 @@
   document.getElementById('autoDBtn').addEventListener('click', () => {
     state.autoD = true;
     document.getElementById('autoDBtn').classList.add('active');
+    render();
+  });
+
+  document.getElementById('ramCapBtn').addEventListener('click', () => {
+    state.ramCap = !state.ramCap;
+    document.getElementById('ramCapBtn').classList.toggle('active', state.ramCap);
     render();
   });
 

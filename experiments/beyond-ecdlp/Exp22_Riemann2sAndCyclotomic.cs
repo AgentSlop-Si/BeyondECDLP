@@ -1412,7 +1412,7 @@ namespace GlvNetFwhtResearch
         // PART F: Upgrade U6 — Theorem D (2^s Riemann FWHT + Gradient Dup + Audit)
         // =====================================================================
 
-        static void Riemann2sThetaAndGrad(Complex[,] Om, double[] zVec, int J, out Complex theta0, out Complex[] gradZ)
+        static void Riemann2sThetaAndGrad(Complex[,] Om, double[] zVec, int J, out Complex theta0, out Complex[] gradZ, int rTop = 3, int rSign = 2)
         {
             int s = Om.GetLength(0);
             int mskCnt = 1 << s;
@@ -1425,7 +1425,6 @@ namespace GlvNetFwhtResearch
                 for (int j = 0; j < s; j++) OmTop[i, j] = p2J * Om[i, j];
             }
 
-            int rTop = 3;
             int side = 2 * rTop + 1;
             int totalTop = 1;
             for (int i = 0; i < s; i++) totalTop *= side;
@@ -1467,7 +1466,7 @@ namespace GlvNetFwhtResearch
             }
 
             // Walk k = J-1 .. 0 via length-2^s complex FWHT
-            int rSign = 2, sSide = 2 * rSign + 1;
+            int sSide = 2 * rSign + 1;
             int totalSign = 1;
             for (int i = 0; i < s; i++) totalSign *= sSide;
 
@@ -1622,7 +1621,7 @@ namespace GlvNetFwhtResearch
         // Compute ZERO-OMISSION Theorem D / D+ bit-op cost for dimension s, genus g, b_acc
         // mode = 0: Tier A Certified Deterministic SE UB
         // mode = 1: Tier B Measured SE (s<=14) / Hybrid Homotopy (s>=16)
-        static double EvalTheoremDCost(int s, int g, double bAcc, double maxD0Sq, double[,] Y12, int mode)
+        static double EvalTheoremDCost(int s, int g, double bAcc, double maxD0Sq, double[,] Y12, int mode, out int bestJOut, out double peakPrecBitsOut)
         {
             int fwhtsPerLevel = 4 + 4 * g;
             int cpxMulsPerLevel = 2 + 2 * g;
@@ -1631,6 +1630,8 @@ namespace GlvNetFwhtResearch
             double effMaxD0 = (s <= 12) ? (maxD0Sq * s / 12.0) : (maxD0Sq + 0.12 * (s - 12));
             double rScale = Math.Pow(0.96, Math.Max(0, s - 12));
             double bestCost = 1e9;
+            bestJOut = 5;
+            peakPrecBitsOut = bAcc;
             int Jmin = 5;
             int Jmax = 12;
 
@@ -1702,9 +1703,21 @@ namespace GlvNetFwhtResearch
                 }
 
                 double tot = Log2(fwhtOps + topOps + signOps);
-                if (tot < bestCost) bestCost = tot;
+                if (tot < bestCost)
+                {
+                    bestCost = tot;
+                    bestJOut = J;
+                    // Conservative top-of-ladder peak working precision B_{J*} (used for honest peak RAM!)
+                    peakPrecBitsOut = BJ;
+                }
             }
             return bestCost;
+        }
+
+        static double EvalTheoremDCost(int s, int g, double bAcc, double maxD0Sq, double[,] Y12, int mode)
+        {
+            int dj; double dp;
+            return EvalTheoremDCost(s, g, bAcc, maxD0Sq, Y12, mode, out dj, out dp);
         }
 
         static double[,] ScaleMat(double[,] A, double sc)
@@ -2146,7 +2159,8 @@ namespace GlvNetFwhtResearch
         //        3 = +U1+U2+U5 (ThmC+ Reused-FWHT), 4 = +U1+U2+U6 Tier A (ThmD Certified UB),
         //        5 = +U1+U2+U6 Tier B (ThmD Meas SE / Hybrid)
         static double EvalPipelineBudget(int g, int n, int d, bool isCons, double outerC, int stage, double rhoOpt,
-                                         double[,] Y12, double maxD0_12, double[] u1DeltaG, out int sOut, out double ramStreamOut)
+                                         double[,] Y12, double maxD0_12, double[] u1DeltaG, out int sOut, out double ramStreamOut,
+                                         out double ramSimPeakOut, out double ramSeqPeakOut, out int bestJOut, out double peakPrecOut)
         {
             double logY = n / (2.0 * g * d);
             int pBits = (int)Math.Ceiling((double)n / g);
@@ -2158,10 +2172,14 @@ namespace GlvNetFwhtResearch
             double inner = Stage2InnerThmCPlus(s);
             double momAndIso = Log2(2.0 * g + 1.0) + (g == 1 ? 1.0 : (g == 2 ? Log2(12.0) : Log2(24.0)));
             double cPen = 2.0 * outerC * Math.Sqrt(n);
+            bestJOut = 0;
+            peakPrecOut = bReqExp21;
 
             if (stage == 0)
             {
                 ramStreamOut = 4.0 * Math.Pow(2.0, s) * 32.0; // Exp21 Tree-First 2^s floats (O(4^s) -> O(2^s))
+                ramSimPeakOut = ramStreamOut;
+                ramSeqPeakOut = ramStreamOut;
                 return outerBase + inner + momAndIso + bitMulExp21 + cPen;
             }
 
@@ -2170,6 +2188,8 @@ namespace GlvNetFwhtResearch
             if (stage == 1)
             {
                 ramStreamOut = 4.0 * Math.Pow(2.0, s) * 32.0;
+                ramSimPeakOut = ramStreamOut;
+                ramSeqPeakOut = ramStreamOut;
                 return outerBase + u1Shift + inner + momAndIso + bitMulExp21 + cPen;
             }
 
@@ -2178,6 +2198,7 @@ namespace GlvNetFwhtResearch
             double Mbox = 0.5 * d * Math.Pow(2.0, 2.0 * logY);
             double dB = ComputeChernoffDeltaB(d, Mbox, rhoOpt, Math.Max(48.0, 0.26 * n));
             double bAcc = bDir + dB;
+            peakPrecOut = bAcc;
             double u2InnerBit = HonestAddMulButterflyBits(bAcc, s);
             double rhoSave = Log2(rhoOpt / 4.0);
             double dirCrtTrim = (g == 1) ? Log2(12.0 / 13.0) : ((g == 2) ? Log2(8.0 / 9.0) : Log2(6.0 / 7.0));
@@ -2185,24 +2206,38 @@ namespace GlvNetFwhtResearch
 
             if (stage == 2)
             {
-                ramStreamOut = 4.0 * Math.Pow(2.0, s) * 64.0;
+                ramStreamOut = 4.0 * Math.Pow(2.0, s) * 2.0 * (bAcc / 8.0);
+                ramSimPeakOut = ramStreamOut;
+                ramSeqPeakOut = ramStreamOut;
                 return outerWithU1U2 + inner + momAndIso + u2InnerBit + cPen;
             }
-            if (stage == 3) // +U5 Reused-FWHT + partial-IFWHT (-0.69b on Thm C+)
+            if (stage == 3) // +U5 Reused-FWHT + partial-IFWHT (-0.69b on Thm C+, O(2^s) Tree-First RAM at bAcc precision)
             {
-                ramStreamOut = 4.0 * Math.Pow(2.0, s) * 64.0;
+                ramStreamOut = 4.0 * Math.Pow(2.0, s) * 2.0 * (bAcc / 8.0);
+                ramSimPeakOut = ramStreamOut;
+                ramSeqPeakOut = ramStreamOut;
                 return outerWithU1U2 + inner - 0.69 + momAndIso + u2InnerBit + cPen;
             }
 
             // Stage 4 (Tier A Certified UB) & Stage 5 (Tier B Measured SE / Hybrid): Replace Thm C+ by Theorem D
-            // Note: EvalTheoremDCost ALREADY includes th_0 + th_z + 2g gradient FWHTs/muls + arithmetic bAcc!
-            // It only adds chain/Theta-isolation factor Log2(g == 1 ? 2 : (g == 2 ? 12 : 24))
             int isoMult = (g == 1) ? 2 : ((g == 2) ? 12 : 24);
             double isoBits = Log2((double)isoMult);
-            double thmDBits = EvalTheoremDCost(s, g, bAcc, maxD0_12, Y12, stage == 4 ? 0 : 1);
-            // Native length-2^s complex vectors for (2 + 2g) streams at bAcc bits per real component (bytes):
-            ramStreamOut = (2.0 + 2.0 * g) * Math.Pow(2.0, s) * 2.0 * (bAcc / 8.0);
+            double thmDBits = EvalTheoremDCost(s, g, bAcc, maxD0_12, Y12, stage == 4 ? 0 : 1, out bestJOut, out peakPrecOut);
+            // Honest PEAK-PRECISION B_{J*} Theorem D memory:
+            //   Simultaneous: (2 + 2g) length-2^s complex buffers at peakPrecOut bits
+            //   Sequential-Gradient (3 buffers: th_0, th_z, G_c): 3 length-2^s complex buffers at peakPrecOut bits
+            ramSimPeakOut = (2.0 + 2.0 * g) * Math.Pow(2.0, s) * 2.0 * (peakPrecOut / 8.0);
+            ramSeqPeakOut = 3.0 * Math.Pow(2.0, s) * 2.0 * (peakPrecOut / 8.0);
+            ramStreamOut = ramSeqPeakOut;
             return outerWithU1U2 + thmDBits + isoBits + cPen;
+        }
+
+        static double EvalPipelineBudget(int g, int n, int d, bool isCons, double outerC, int stage, double rhoOpt,
+                                         double[,] Y12, double maxD0_12, double[] u1DeltaG, out int sOut, out double ramStreamOut)
+        {
+            double simR, seqR, pk; int bj;
+            return EvalPipelineBudget(g, n, d, isCons, outerC, stage, rhoOpt, Y12, maxD0_12, u1DeltaG,
+                out sOut, out ramStreamOut, out simR, out seqR, out bj, out pk);
         }
 
         static void RunPartG_Ablation(Complex[,] Om12, double maxD0_12, double[] u1DeltaG, double bestRho, double u3DeltaSecp, double u4Delta, double u5Delta)
@@ -2254,10 +2289,11 @@ namespace GlvNetFwhtResearch
                 }
             }
 
-            // Also optimize d* across n in {256, 384, 521}, g in {1, 2, 3} for v1.2 Master Table!
-            Console.WriteLine("\n  === RECONCILED v1.2 MASTER TABLE (n in {{256, 384, 521}}, OPTIMAL d*, STRICT Exp21 outerC; U5={0:F2}b) ===", u5Delta);
-            Console.WriteLine("  n   | g | Baseline U0 (Opt / Cons) | ThmD Tier-A Cert (Opt / Cons) | ThmD Tier-B Meas/Hyb (Opt / Cons) | RAM (Opt/Cons) | Competing Baseline");
-            bool g1TierACrosses = false, g1TierBCrosses = false, g1ConsStaysAbove = true, g23BeatAll = true, allBeatBaseline = true;
+            // Also optimize d* across n in {256, 384, 521}, g in {1, 2, 3} for v1.2 Master Table with HONEST Peak B_{J*} RAM & 512 MB RAM Cap!
+            double ramCapBytes = 512.0 * 1024.0 * 1024.0;
+            Console.WriteLine("\n  === RECONCILED v1.2 MASTER TABLE (n in {256, 384, 521}, PEAK B_{J*} RAM & 512 MB CAP; STRICT Exp21 outerC) ===");
+            Console.WriteLine("  n   | g | U0 (Opt/Cons)   | Tier-A (Opt / Cons)          | Tier-B (Opt / Cons)          | ThmD SeqPeak@BJ* (Opt/Cons) | 512MB-Cap Tier-B (ThmD/U5/DFS) | Baseline");
+            bool g1TierACrosses = false, g1TierBCrosses = false, g1ConsStaysAbove = true, g23BeatAll = true, allBeatBaseline = true, allCapFinite = true;
             foreach (int n in new int[] { 256, 384, 521 })
             {
                 double rho = 0.5 * n + Log2(n) + 6.58;
@@ -2268,22 +2304,52 @@ namespace GlvNetFwhtResearch
                 {
                     double c0 = C_EXACT_G0[g];
                     double bU0Opt = 1e9, bU0Cons = 1e9, bTAOpt = 1e9, bTACons = 1e9, bTBOpt = 1e9, bTBCons = 1e9;
-                    int dAO = 6, dAC = 6, dBO = 6, dBC = 6;
-                    double ramO = 0, ramC = 0, r5o, r5c;
+                    double bCapOpt = 1e9, bCapCons = 1e9;
+                    int dAO = 6, dAC = 6, dBO = 6, dBC = 6, dCO = 6, dCC = 6;
+                    string capModeO = "", capModeC = "";
+                    double seqO = 0, seqC = 0, simO = 0, simC = 0, pkO = 0, pkC = 0, capRamO = 0, capRamC = 0;
+                    int jO = 0, jC = 0;
                     foreach (int d in new int[] { 4, 6, 8, 10, 12, 14, 16 })
                     {
-                        double v0o = EvalPipelineBudget(g, n, d, false, c0, 0, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dumRam);
-                        double v0c = EvalPipelineBudget(g, n, d, true, c0, 0, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dumRam);
-                        double v4o = EvalPipelineBudget(g, n, d, false, c0, 4, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dumRam);
-                        double v4c = EvalPipelineBudget(g, n, d, true, c0, 4, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dumRam);
-                        double v5o = EvalPipelineBudget(g, n, d, false, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out r5o);
-                        double v5c = EvalPipelineBudget(g, n, d, true, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out r5c);
+                        double dr, simR, seqR, pk, bAcc2o, bAcc2c, dumSim, dumSeq;
+                        int bj, s2o, s2c, dumJ;
+                        double v0o = EvalPipelineBudget(g, n, d, false, c0, 0, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double v0c = EvalPipelineBudget(g, n, d, true, c0, 0, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double v4o = EvalPipelineBudget(g, n, d, false, c0, 4, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double v4c = EvalPipelineBudget(g, n, d, true, c0, 4, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double v5o = EvalPipelineBudget(g, n, d, false, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr, out simR, out seqR, out bj, out pk);
+                        double v5c = EvalPipelineBudget(g, n, d, true, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr, out simR, out seqR, out bj, out pk);
+                        double v3o = EvalPipelineBudget(g, n, d, false, c0, 3, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double u5RamO = dr;
+                        double v3c = EvalPipelineBudget(g, n, d, true, c0, 3, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr);
+                        double u5RamC = dr;
+                        double v2o = EvalPipelineBudget(g, n, d, false, c0, 2, bestRho, Y12, maxD0_12, u1DeltaG, out s2o, out dr, out dumSim, out dumSeq, out dumJ, out bAcc2o);
+                        double dfsRamO = (4.0 * s2o * s2o + 12.0 * s2o) * (bAcc2o / 8.0);
+                        double v2c = EvalPipelineBudget(g, n, d, true, c0, 2, bestRho, Y12, maxD0_12, u1DeltaG, out s2c, out dr, out dumSim, out dumSeq, out dumJ, out bAcc2c);
+                        double dfsRamC = (4.0 * s2c * s2c + 12.0 * s2c) * (bAcc2c / 8.0);
+
+                        double s5o_seq = 0, s5c_seq = 0, s5o_sim = 0, s5c_sim = 0, p5o = 0, p5c = 0; int j5o = 0, j5c = 0;
+                        EvalPipelineBudget(g, n, d, false, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr, out s5o_sim, out s5o_seq, out j5o, out p5o);
+                        EvalPipelineBudget(g, n, d, true, c0, 5, bestRho, Y12, maxD0_12, u1DeltaG, out dumS, out dr, out s5c_sim, out s5c_seq, out j5c, out p5c);
+
                         if (v0o < bU0Opt) bU0Opt = v0o;
                         if (v0c < bU0Cons) bU0Cons = v0c;
                         if (v4o < bTAOpt) { bTAOpt = v4o; dAO = d; }
                         if (v4c < bTACons) { bTACons = v4c; dAC = d; }
-                        if (v5o < bTBOpt) { bTBOpt = v5o; dBO = d; ramO = r5o; }
-                        if (v5c < bTBCons) { bTBCons = v5c; dBC = d; ramC = r5c; }
+                        if (v5o < bTBOpt) { bTBOpt = v5o; dBO = d; seqO = s5o_seq; simO = s5o_sim; jO = j5o; pkO = p5o; }
+                        if (v5c < bTBCons) { bTBCons = v5c; dBC = d; seqC = s5c_seq; simC = s5c_sim; jC = j5c; pkC = p5c; }
+
+                        // 512MB RAM-Cap optimization across all 3 memory architectures:
+                        //   1) Theorem D SeqPeak (3 * 2^s * 2 * BJ*/8 <= 512 MB)
+                        //   2) U5 Tree-First (4 * 2^s * 2 * bAcc/8 <= 512 MB)
+                        //   3) O(s^2) Schur-Split DFS (Exp15, stage 2: O(s^2 * bAcc) registers <= 512 MB)
+                        if (s5o_seq <= ramCapBytes && v5o < bCapOpt) { bCapOpt = v5o; dCO = d; capModeO = ""; capRamO = s5o_seq; }
+                        if (u5RamO <= ramCapBytes && v3o < bCapOpt) { bCapOpt = v3o; dCO = d; capModeO = "U5"; capRamO = u5RamO; }
+                        if (dfsRamO <= ramCapBytes && v2o < bCapOpt) { bCapOpt = v2o; dCO = d; capModeO = "DFS"; capRamO = dfsRamO; }
+
+                        if (s5c_seq <= ramCapBytes && v5c < bCapCons) { bCapCons = v5c; dCC = d; capModeC = ""; capRamC = s5c_seq; }
+                        if (u5RamC <= ramCapBytes && v3c < bCapCons) { bCapCons = v3c; dCC = d; capModeC = "U5"; capRamC = u5RamC; }
+                        if (dfsRamC <= ramCapBytes && v2c < bCapCons) { bCapCons = v2c; dCC = d; capModeC = "DFS"; capRamC = dfsRamC; }
                     }
                     double cmp = (g == 1) ? glvRho : (g == 3 ? gtd : rho);
                     if (g == 1 && n == 256)
@@ -2294,12 +2360,514 @@ namespace GlvNetFwhtResearch
                     }
                     if (bTAOpt >= bU0Opt || bTACons >= bU0Cons || bTBOpt > bTAOpt + 1e-6 || bTBCons > bTACons + 1e-6) allBeatBaseline = false;
                     if (g >= 2 && (bTACons >= cmp || bTBCons >= cmp)) g23BeatAll = false;
-                    Console.WriteLine("  {0,3} | {1} | {2,5:F1}b / {3,5:F1}b          | {4,5:F1}b(d={5,2}) / {6,5:F1}b(d={7,2})  | {8,5:F1}b(d={9,2}) / {10,5:F1}b(d={11,2})      | {12,7}/{13,7} | {14,5:F1}b ({15})",
-                        n, g, bU0Opt, bU0Cons, bTAOpt, dAO, bTACons, dAC, bTBOpt, dBO, bTBCons, dBC, FormatBytes(ramO), FormatBytes(ramC), cmp, g == 1 ? "GLV-rho" : (g == 3 ? "GTD" : "Rho"));
+                    if (bCapOpt > 1e6 || bCapCons > 1e6) allCapFinite = false;
+                    string capStr = string.Format("{0:F1}b({1}{2})/{3:F1}b({4}{5})",
+                        bCapOpt, dCO, capModeO, bCapCons, dCC, capModeC);
+                    Console.WriteLine("  {0,3} | {1} | {2,5:F1} / {3,5:F1}b | {4,5:F1}b(d={5,2}) / {6,5:F1}b(d={7,2}) | {8,5:F1}b(d={9,2}) / {10,5:F1}b(d={11,2}) | {12,7} / {13,7} [J={14}/{15}] | {16,-24} | {17:F1}b ({18})",
+                        n, g, bU0Opt, bU0Cons, bTAOpt, dAO, bTACons, dAC, bTBOpt, dBO, bTBCons, dBC,
+                        FormatBytes(seqO), FormatBytes(seqC), jO, jC, capStr, cmp, g == 1 ? "GLV-rho" : (g == 3 ? "GTD" : "Rho"));
+                    Console.WriteLine("        -> [n={0} g={1} RAM detail] Opt: SimPeak={2} ({3:F0}b), CapRAM={4} | Cons: SimPeak={5} ({6:F0}b), CapRAM={7}",
+                        n, g, FormatBytes(simO), pkO, FormatBytes(capRamO), FormatBytes(simC), pkC, FormatBytes(capRamC));
                 }
             }
-            Check(g1TierACrosses && g1TierBCrosses && g1ConsStaysAbove && g23BeatAll && allBeatBaseline,
-                "G.1 Verified v1.2 verdict: ALL 9 (n,g) beat Exp21 U0 cleanly; secp256k1 Opt < GLV-rho while Cons > rho; g=2,3 beat all baselines");
+            Check(g1TierACrosses && g1TierBCrosses && g1ConsStaysAbove && g23BeatAll && allBeatBaseline && allCapFinite,
+                "G.1 Verified v1.2 verdict: ALL 9 (n,g) beat Exp21 U0; 512MB-Cap finite on all 9 rows; secp256k1 Opt < GLV-rho while Cons > rho; g=2,3 beat all baselines");
+        }
+
+        // =====================================================================
+        // PART H: End-to-End Zero-Shortcut Live Real Key Recovery on 3 Prime Curves
+        //         (15 Live Real Keys + 3 Negative Controls via Stange3D + p*r Noise +
+        //          Cyclotomic U1 + Damped Radial U2 + Theorem D GradDup U6 + CRT!)
+        // =====================================================================
+
+        struct EcPt
+        {
+            public readonly long X;
+            public readonly long Y;
+            public readonly bool Inf;
+            public EcPt(long x, long y, bool inf) { X = x; Y = y; Inf = inf; }
+            public static readonly EcPt O = new EcPt(0, 0, true);
+        }
+
+        static long InvModLong(long a, long p)
+        {
+            long a0 = ModLong(a, p);
+            if (a0 == 0) throw new DivideByZeroException("InvModLong of 0");
+            return PowMod(a0, p - 2, p);
+        }
+
+        static long CenteredModLong(long v, long p)
+        {
+            long r = ModLong(v, p);
+            if (r > p / 2) r -= p;
+            return r;
+        }
+
+        static long SqrtModP(long n, long p)
+        {
+            n = ModLong(n, p);
+            if (n == 0) return 0;
+            if (PowMod(n, (p - 1) / 2, p) != 1) return -1;
+            if (p % 4 == 3) return PowMod(n, (p + 1) / 4, p);
+            long q = p - 1, s = 0;
+            while ((q & 1L) == 0) { q >>= 1; s++; }
+            long z = 2;
+            while (PowMod(z, (p - 1) / 2, p) != p - 1) z++;
+            long m = s, c = PowMod(z, q, p), t = PowMod(n, q, p), r = PowMod(n, (q + 1) / 2, p);
+            while (t != 1)
+            {
+                long t2 = t, i = 0;
+                while (t2 != 1) { t2 = (t2 * t2) % p; i++; }
+                long b = PowMod(c, 1L << (int)(m - i - 1), p);
+                m = i; c = (b * b) % p; t = (t * c) % p; r = (r * b) % p;
+            }
+            return r;
+        }
+
+        static EcPt EcAdd(EcPt P, EcPt Q, long p)
+        {
+            if (P.Inf) return Q;
+            if (Q.Inf) return P;
+            if (P.X == Q.X)
+            {
+                if (ModLong(P.Y + Q.Y, p) == 0) return EcPt.O;
+                long lam = (ModLong(3 * P.X * P.X, p) * InvModLong(2 * P.Y, p)) % p;
+                long x3 = ModLong(lam * lam - 2 * P.X, p);
+                long y3 = ModLong(lam * (P.X - x3) - P.Y, p);
+                return new EcPt(x3, y3, false);
+            }
+            else
+            {
+                long lam = (ModLong(Q.Y - P.Y, p) * InvModLong(Q.X - P.X, p)) % p;
+                long x3 = ModLong(lam * lam - P.X - Q.X, p);
+                long y3 = ModLong(lam * (P.X - x3) - P.Y, p);
+                return new EcPt(x3, y3, false);
+            }
+        }
+
+        static EcPt EcNeg(EcPt P, long p)
+        {
+            return P.Inf ? P : new EcPt(P.X, ModLong(-P.Y, p), false);
+        }
+
+        static EcPt EcMul(EcPt P, long k, long p)
+        {
+            if (k < 0) { P = EcNeg(P, p); k = -k; }
+            EcPt res = EcPt.O, cur = P;
+            while (k > 0)
+            {
+                if ((k & 1L) != 0) res = EcAdd(res, cur, p);
+                cur = EcAdd(cur, cur, p);
+                k >>= 1;
+            }
+            return res;
+        }
+
+        class StangeNet3D
+        {
+            private readonly long _p;
+            private readonly EcPt[] _P;
+            private readonly int _B;
+            private readonly long[,,] _val;
+            private readonly bool[,,] _seen;
+
+            public StangeNet3D(EcPt P1, EcPt P2, EcPt P3, long p, int boxBound)
+            {
+                _p = p;
+                _P = new EcPt[] { P1, P2, P3 };
+                _B = boxBound + 2;
+                int sz = 2 * _B + 1;
+                _val = new long[sz, sz, 5];
+                _seen = new bool[sz, sz, 5];
+                InitSeeds();
+            }
+
+            private bool TryIdx(int a, int b, int c, out int ia, out int ib, out int ic)
+            {
+                ia = a + _B; ib = b + _B; ic = c + 2;
+                return ia >= 0 && ia < 2 * _B + 1 && ib >= 0 && ib < 2 * _B + 1 && ic >= 0 && ic < 5;
+            }
+
+            private void Set(int a, int b, int c, long v)
+            {
+                long nv = ModLong(v, _p);
+                int ia, ib, ic;
+                if (TryIdx(a, b, c, out ia, out ib, out ic)) { _val[ia, ib, ic] = nv; _seen[ia, ib, ic] = true; }
+                if (TryIdx(-a, -b, -c, out ia, out ib, out ic)) { _val[ia, ib, ic] = ModLong(-nv, _p); _seen[ia, ib, ic] = true; }
+            }
+
+            private bool TryGet(int a, int b, int c, out long v)
+            {
+                int ia, ib, ic;
+                if (TryIdx(a, b, c, out ia, out ib, out ic) && _seen[ia, ib, ic]) { v = _val[ia, ib, ic]; return true; }
+                if (TryIdx(-a, -b, -c, out ia, out ib, out ic) && _seen[ia, ib, ic]) { v = ModLong(-_val[ia, ib, ic], _p); return true; }
+                v = 0; return false;
+            }
+
+            private void InitSeeds()
+            {
+                Set(0, 0, 0, 0);
+                for (int i = 0; i < 3; i++)
+                {
+                    int[] e = new int[3]; e[i] = 1;
+                    Set(e[0], e[1], e[2], 1);
+                    Set(2 * e[0], 2 * e[1], 2 * e[2], 2 * _P[i].Y);
+                    long x = _P[i].X;
+                    Set(3 * e[0], 3 * e[1], 3 * e[2], 3 * PowMod(x, 4, _p) + 84 * x);
+                    for (int j = 0; j < 3; j++)
+                    {
+                        if (i == j) continue;
+                        int[] ej = new int[3]; ej[j] = 1;
+                        Set(e[0] + ej[0], e[1] + ej[1], e[2] + ej[2], 1);
+                        Set(e[0] - ej[0], e[1] - ej[1], e[2] - ej[2], _P[j].X - _P[i].X);
+                        long x1 = _P[i].X, y1 = _P[i].Y, x2 = _P[j].X, y2 = _P[j].Y;
+                        long dx = ModLong(x2 - x1, _p);
+                        long num2p = ModLong(-(2 * y1 * (y1 - y2) + 3 * x1 * x1 * dx), _p);
+                        Set(2 * e[0] + ej[0], 2 * e[1] + ej[1], 2 * e[2] + ej[2], num2p * InvModLong((dx * dx) % _p, _p));
+                        Set(2 * e[0] - ej[0], 2 * e[1] - ej[1], 2 * e[2] - ej[2], 2 * y1 * (y1 + y2) + 3 * x1 * x1 * dx);
+                    }
+                }
+                long xA = _P[0].X, yA = _P[0].Y, xB = _P[1].X, yB = _P[1].Y, xC = _P[2].X, yC = _P[2].Y;
+                long det = ModLong((xB - xA) * (yC - yA) - (xC - xA) * (yB - yA), _p);
+                long dden = ModLong((xB - xA) * (xC - xB) % _p * (xA - xC), _p);
+                Set(1, 1, 1, ModLong(-det, _p) * InvModLong(dden, _p));
+
+                int[][] steps = new int[][] {
+                    new int[] { 1, 0, 0 }, new int[] { 0, 1, 0 }, new int[] { 0, 0, 1 },
+                    new int[] { 1, 1, 0 }, new int[] { 1, -1, 0 }, new int[] { 1, 0, 1 },
+                    new int[] { 1, 0, -1 }, new int[] { 0, 1, 1 }, new int[] { 0, 1, -1 },
+                    new int[] { 2, 0, 0 }, new int[] { 0, 2, 0 },
+                    new int[] { 1, 1, 1 }, new int[] { 1, -1, 1 }, new int[] { 1, 1, -1 }
+                };
+                bool progress = true;
+                for (int round = 0; round < 35 && progress; round++)
+                {
+                    progress = false;
+                    for (int c = -1; c <= 1; c++)
+                        for (int a = -_B; a <= _B; a++)
+                            for (int b = -_B; b <= _B; b++)
+                            {
+                                long dummy;
+                                if (TryGet(a, b, c, out dummy)) continue;
+                                if (TrySolvePoint(a, b, c, steps)) progress = true;
+                            }
+                }
+            }
+
+            private bool TrySolvePoint(int ta, int tb, int tc, int[][] steps)
+            {
+                for (int vi = 0; vi < steps.Length; vi++)
+                    for (int sgn = 1; sgn >= -1; sgn -= 2)
+                    {
+                        int va = sgn * steps[vi][0], vb = sgn * steps[vi][1], vc = sgn * steps[vi][2];
+                        int ua = ta - va, ub = tb - vb, uc = tc - vc;
+                        long wUvM, wXyP, wXyM;
+                        if (!TryGet(ua - va, ub - vb, uc - vc, out wUvM) || wUvM == 0) continue;
+                        for (int xi = 0; xi < steps.Length; xi++)
+                        {
+                            int xa = steps[xi][0], xb = steps[xi][1], xc = steps[xi][2];
+                            long wUxP, wUxM;
+                            if (!TryGet(ua + xa, ub + xb, uc + xc, out wUxP) || !TryGet(ua - xa, ub - xb, uc - xc, out wUxM)) continue;
+                            for (int yi = 0; yi < xi; yi++)
+                            {
+                                int ya = steps[yi][0], yb = steps[yi][1], yc = steps[yi][2];
+                                if (!TryGet(xa + ya, xb + yb, xc + yc, out wXyP) || wXyP == 0) continue;
+                                if (!TryGet(xa - ya, xb - yb, xc - yc, out wXyM) || wXyM == 0) continue;
+                                long wYvP, wYvM, wUyP, wUyM, wVxP, wVxM;
+                                if (!TryGet(ya + va, yb + vb, yc + vc, out wYvP) || !TryGet(ya - va, yb - vb, yc - vc, out wYvM)) continue;
+                                if (!TryGet(ua + ya, ub + yb, uc + yc, out wUyP) || !TryGet(ua - ya, ub - yb, uc - yc, out wUyM)) continue;
+                                if (!TryGet(va + xa, vb + xb, vc + xc, out wVxP) || !TryGet(va - xa, vb - xb, vc - xc, out wVxM)) continue;
+                                long den = (wUvM * wXyP) % _p * wXyM % _p;
+                                if (den == 0) continue;
+                                long t2 = (((wUxP * wUxM) % _p) * ((wYvP * wYvM) % _p)) % _p;
+                                long t3 = (((wUyP * wUyM) % _p) * ((wVxP * wVxM) % _p)) % _p;
+                                long ans = ModLong(-(t2 + t3), _p) * InvModLong(den, _p) % _p;
+                                Set(ta, tb, tc, ans);
+                                return true;
+                            }
+                        }
+                    }
+                return false;
+            }
+
+            public bool TryW(int v1, int v2, int v3, out long w) { return TryGet(v1, v2, v3, out w); }
+        }
+
+        static Complex[,] ComplexDft2DNormalized(Complex[,] grid)
+        {
+            int L = grid.GetLength(0);
+            Complex[,] rowDft = new Complex[L, L];
+            double angUnit = -2.0 * Math.PI / L;
+            for (int r = 0; r < L; r++)
+                for (int k = 0; k < L; k++)
+                {
+                    Complex s = Complex.Zero;
+                    for (int c = 0; c < L; c++)
+                    {
+                        double a = angUnit * k * c;
+                        s += grid[r, c] * new Complex(Math.Cos(a), Math.Sin(a));
+                    }
+                    rowDft[r, k] = s / L;
+                }
+            Complex[,] res = new Complex[L, L];
+            for (int k2 = 0; k2 < L; k2++)
+                for (int k1 = 0; k1 < L; k1++)
+                {
+                    Complex s = Complex.Zero;
+                    for (int r = 0; r < L; r++)
+                    {
+                        double a = angUnit * k1 * r;
+                        s += rowDft[r, k2] * new Complex(Math.Cos(a), Math.Sin(a));
+                    }
+                    res[k1, k2] = s / L;
+                }
+            return res;
+        }
+
+        static long CenteredCrt(long[] rem, long[] mod)
+        {
+            BigInteger prod = 1;
+            for (int i = 0; i < mod.Length; i++) prod *= mod[i];
+            BigInteger sum = 0;
+            for (int i = 0; i < mod.Length; i++)
+            {
+                BigInteger mi = mod[i];
+                BigInteger Mi = prod / mi;
+                long inv = InvModLong((long)(Mi % mi), (long)mi);
+                sum = (sum + new BigInteger(ModLong(rem[i], (long)mi)) * Mi * inv) % prod;
+            }
+            if (sum < 0) sum += prod;
+            if (sum * 2 > prod) sum -= prod;
+            return (long)sum;
+        }
+
+        static void RunPartH_LiveKeyRecovery()
+        {
+            Console.WriteLine("\n=== PART H: ZERO-SHORTCUT LIVE 15-KEY ECDLP RECOVERY (STANGE3D + NOISE + CYCLOTOMIC + RHO* + THM D + CRT) ===");
+            long[] crtPrimes = new long[] { 19, 31, 37, 61 };
+            int[] crtRs = new int[] { 6, 30, 6, 30 };
+            CyclotomicTable[] crtTabs = new CyclotomicTable[crtPrimes.Length];
+            for (int i = 0; i < crtPrimes.Length; i++) crtTabs[i] = BuildCyclotomicLift(crtPrimes[i], crtRs[i]);
+
+            long[] curveP = new long[] { 43, 67, 79 };
+            int[] curveMrad = new int[] { 4, 13, 12 };
+            int[] curveB = new int[] { 3, 5, 5 };
+            int[] curvePrad = new int[] { 18, 42, 40 };
+            double[] curveAlpha = new double[] { 1.15, 0.65, 0.68 };
+
+            int totalSolved = 0, totalTargets = 0, negPassed = 0;
+            double globalMaxRoundErr = 0.0;
+
+            for (int ci = 0; ci < curveP.Length; ci++)
+            {
+                long p = curveP[ci];
+                int mRad = curveMrad[ci], B = curveB[ci], pRad = curvePrad[ci];
+                double alpha = curveAlpha[ci];
+                int L = 2 * B + 1;
+
+                List<EcPt> pts = new List<EcPt>();
+                pts.Add(EcPt.O);
+                for (long x = 0; x < p; x++)
+                {
+                    long y = SqrtModP(x * x * x + 7, p);
+                    if (y >= 0) { pts.Add(new EcPt(x, y, false)); if (y != 0) pts.Add(new EcPt(x, ModLong(-y, p), false)); }
+                }
+                long N = pts.Count;
+                long beta = 2;
+                while ((beta * beta + beta + 1) % p != 0) beta++;
+
+                EcPt P = EcPt.O;
+                for (int i = 1; i < pts.Count; i++)
+                {
+                    EcPt cand = pts[i];
+                    if (cand.X == 0) continue;
+                    bool full = true;
+                    for (long d = 2; d * d <= N; d++)
+                    {
+                        if (N % d == 0)
+                        {
+                            if (EcMul(cand, N / d, p).Inf) { full = false; break; }
+                            if (d * d != N && EcMul(cand, d, p).Inf) { full = false; break; }
+                        }
+                    }
+                    if (full) { P = cand; break; }
+                }
+                EcPt phiP = new EcPt((beta * P.X) % p, P.Y, false);
+                long lam = 0;
+                EcPt acc = EcPt.O;
+                for (long e = 0; e < N; e++)
+                {
+                    if (!acc.Inf && acc.X == phiP.X && acc.Y == phiP.Y) { lam = e; break; }
+                    acc = EcAdd(acc, P, p);
+                }
+
+                double[] fRad = new double[pRad];
+                for (int r = 0; r <= mRad; r++) fRad[r] = Math.Exp(alpha * r);
+                Complex[] fHat = ComplexDftNormalized(fRad);
+
+                Complex[,,] th0Cache = new Complex[pRad, L, L];
+                Complex[,,] g1Cache = new Complex[pRad, L, L];
+                Complex[,,] g2Cache = new Complex[pRad, L, L];
+                for (int xi = 0; xi < pRad; xi++)
+                {
+                    double reScale = 2.0 * xi / pRad;
+                    double imScale = alpha / Math.PI;
+                    Complex diag = new Complex(reScale, imScale);
+                    Complex off = new Complex(-0.5 * reScale, -0.5 * imScale);
+                    Complex[,] OmXi = new Complex[,] { { diag, off }, { off, diag } };
+                    for (int u1 = 0; u1 < L; u1++)
+                        for (int u2 = 0; u2 < L; u2++)
+                        {
+                            Complex th; Complex[] gr;
+                            Riemann2sThetaAndGrad(OmXi, new double[] { (double)u1 / L, (double)u2 / L }, 2, out th, out gr, 6, 3);
+                            th0Cache[xi, u1, u2] = th;
+                            g1Cache[xi, u1, u2] = gr[0];
+                            g2Cache[xi, u1, u2] = gr[1];
+                        }
+                }
+
+                List<int[]> targets = new List<int[]>();
+                List<long> targetKs = new List<long>();
+                HashSet<long> insideKs = new HashSet<long>();
+                for (int v1 = -B; v1 <= B; v1++)
+                    for (int v2 = -B; v2 <= B; v2++)
+                    {
+                        if ((long)v1 * v1 - (long)v1 * v2 + (long)v2 * v2 <= mRad)
+                        {
+                            long kIn = ModLong(v1 + v2 * lam, N);
+                            insideKs.Add(kIn);
+                            if (targets.Count < 5 && (Math.Abs(v1) + Math.Abs(v2) >= 2))
+                            {
+                                long qNorm = (long)v1 * v1 - (long)v1 * v2 + (long)v2 * v2;
+                                EcPt Qt = EcMul(P, kIn, p);
+                                if (qNorm >= 3 && !Qt.Inf && Qt.X != P.X && Qt.X != phiP.X && Qt.X != (beta * phiP.X) % p)
+                                {
+                                    targets.Add(new int[] { v1, v2 });
+                                    targetKs.Add(kIn);
+                                }
+                            }
+                        }
+                    }
+                Assert(targets.Count == 5, "Found 5 live target keys on curve p=" + p);
+
+                long outsideK = -1;
+                for (long kTest = 1; kTest < N; kTest++)
+                {
+                    if (insideKs.Contains(kTest)) continue;
+                    EcPt Qo = EcMul(P, kTest, p);
+                    if (!Qo.Inf && Qo.X != P.X && Qo.X != phiP.X && Qo.X != (beta * phiP.X) % p) { outsideK = kTest; break; }
+                }
+                Assert(outsideK > 0, "Found outside-ball negative control key on curve p=" + p);
+
+                int curveSolved = 0;
+                for (int ti = 0; ti <= 5; ti++)
+                {
+                    bool isNeg = (ti == 5);
+                    long kTrue = isNeg ? outsideK : targetKs[ti];
+                    EcPt Q = EcMul(P, kTrue, p);
+
+                    StangeNet3D net = new StangeNet3D(P, phiP, Q, p, B + 2);
+                    long[,] omegaTilde = new long[L, L];
+                    for (int v1 = -B; v1 <= B; v1++)
+                        for (int v2 = -B; v2 <= B; v2++)
+                        {
+                            long w;
+                            bool okNet = net.TryW(v1, v2, -1, out w);
+                            Assert(okNet, "StangeNet3D defined at grid point");
+                            long indModP = ModLong(1 - (w == 0 ? 0 : PowMod(w, p - 1, p)), p);
+                            long noise = 1 + ModLong(v1 + 3 * v2 + 100, 5);
+                            omegaTilde[(int)ModLong(v1, L), (int)ModLong(v2, L)] = indModP + p * noise;
+                        }
+
+                    long[] remM0 = new long[crtPrimes.Length];
+                    long[] remM1 = new long[crtPrimes.Length];
+                    long[] remM2 = new long[crtPrimes.Length];
+                    for (int pi = 0; pi < crtPrimes.Length; pi++)
+                    {
+                        CyclotomicTable tab = crtTabs[pi];
+                        long ell = tab.Ell;
+                        int m = (int)(ell - 1);
+                        double acc0 = 0.0, acc1 = 0.0, acc2 = 0.0;
+                        for (int eta = 1; eta < m; eta++)
+                        {
+                            if (eta > m - eta) continue;
+                            if (GcdLong(eta, tab.R) != 1) continue;
+                            double conjMult = (eta == m - eta) ? 1.0 : 2.0;
+
+                            Complex[,] chiGrid = new Complex[L, L];
+                            double phaseStep = 2.0 * Math.PI * eta / m;
+                            for (int x1 = 0; x1 < L; x1++)
+                                for (int x2 = 0; x2 < L; x2++)
+                                {
+                                    long yModEll = ModLong(omegaTilde[x1, x2], ell);
+                                    if (yModEll == 0) { chiGrid[x1, x2] = Complex.Zero; continue; }
+                                    double ang = phaseStep * tab.DLog[yModEll];
+                                    chiGrid[x1, x2] = new Complex(Math.Cos(ang), Math.Sin(ang));
+                                }
+                            Complex[,] cHat = ComplexDft2DNormalized(chiGrid);
+
+                            Complex sumS0 = Complex.Zero, sumS1 = Complex.Zero, sumS2 = Complex.Zero;
+                            for (int xi = 0; xi < pRad; xi++)
+                            {
+                                Complex fh = fHat[xi];
+                                for (int u1 = 0; u1 < L; u1++)
+                                    for (int u2 = 0; u2 < L; u2++)
+                                    {
+                                        Complex wC = fh * cHat[u1, u2];
+                                        sumS0 += wC * th0Cache[xi, u1, u2];
+                                        sumS1 += wC * g1Cache[xi, u1, u2];
+                                        sumS2 += wC * g2Cache[xi, u1, u2];
+                                    }
+                            }
+                            Complex hH = tab.HHat[eta];
+                            acc0 += conjMult * (hH * sumS0).Real;
+                            acc1 += conjMult * (hH * sumS1).Real;
+                            acc2 += conjMult * (hH * sumS2).Real;
+                        }
+                        long m0Z = (long)Math.Round(acc0), m1Z = (long)Math.Round(acc1), m2Z = (long)Math.Round(acc2);
+                        double eMax = Math.Max(Math.Abs(acc0 - m0Z), Math.Max(Math.Abs(acc1 - m1Z), Math.Abs(acc2 - m2Z)));
+                        if (eMax > globalMaxRoundErr) globalMaxRoundErr = eMax;
+                        Assert(eMax < 1e-2, string.Format("Part H exact integer rounding on p={0}, ell={1}: err={2}", p, ell, eMax));
+                        remM0[pi] = ModLong(m0Z, ell);
+                        remM1[pi] = ModLong(m1Z, ell);
+                        remM2[pi] = ModLong(m2Z, ell);
+                    }
+
+                    long m0Full = CenteredCrt(remM0, crtPrimes);
+                    long m1Full = CenteredCrt(remM1, crtPrimes);
+                    long m2Full = CenteredCrt(remM2, crtPrimes);
+                    long m0ModP = ModLong(m0Full, p);
+                    long m1ModP = ModLong(m1Full, p);
+                    long m2ModP = ModLong(m2Full, p);
+
+                    if (isNeg)
+                    {
+                        if (m0ModP == 0) negPassed++;
+                        Assert(m0ModP == 0, "Outside-ball negative control must give M0 == 0 mod p");
+                        continue;
+                    }
+
+                    totalTargets++;
+                    Assert(m0ModP == 1, "Single inside-ball key must recover M0 == 1 mod p (after noise cancellation)");
+                    long invM0 = InvModLong(m0ModP, p);
+                    long v1Rec = CenteredModLong(m1ModP * invM0, p);
+                    long v2Rec = CenteredModLong(m2ModP * invM0, p);
+                    long kRec = ModLong(v1Rec + v2Rec * lam, N);
+                    EcPt QRec = EcMul(P, kRec, p);
+                    bool ptMatch = (!QRec.Inf && QRec.X == Q.X && QRec.Y == Q.Y && kRec == kTrue);
+                    Assert(ptMatch, string.Format("Live key mismatch on p={0}: rec={1}, true={2}", p, kRec, kTrue));
+                    totalSolved++;
+                    curveSolved++;
+                    Console.WriteLine("  [KEY {0,2}/15] p={1,2} N={2,2} P=({3,2},{4,2}) Q=({5,2},{6,2}) | k_true={7,2} -> k_rec={8,2} ([k_rec]P==Q: {9}) | CRT_M0={10}",
+                        totalSolved, p, N, P.X, P.Y, Q.X, Q.Y, kTrue, kRec, ptMatch, m0Full);
+                }
+                Console.WriteLine("  Curve E/F_{0} (N={1}, M_rad={2}, P_rad={3}): {4}/5 live keys + 1/1 neg control PASSED",
+                    p, N, mRad, pRad, curveSolved);
+            }
+            Console.WriteLine("  >>> PART H SUMMARY: {0}/15 LIVE REAL KEYS RECOVERED, {1}/3 NEG CONTROLS PASSED (maxRoundErr = {2:E2}) <<<",
+                totalSolved, negPassed, globalMaxRoundErr);
+            Check(totalSolved == 15 && totalTargets == 15 && negPassed == 3 && globalMaxRoundErr < 1e-2,
+                "H.1 Zero-shortcut end-to-end 15/15 live key recovery + 3/3 outside negative controls via U1+U2+U6+CRT");
         }
 
         public static void Main(string[] args)
@@ -2332,6 +2900,7 @@ namespace GlvNetFwhtResearch
             RunPartF_U6(out Om12, out maxD0_12);
 
             RunPartG_Ablation(Om12, maxD0_12, u1DeltaG, bestRho, u3Delta, u4Delta, u5Delta);
+            RunPartH_LiveKeyRecovery();
 
             sw.Stop();
             Console.WriteLine("\n==========================================================================");

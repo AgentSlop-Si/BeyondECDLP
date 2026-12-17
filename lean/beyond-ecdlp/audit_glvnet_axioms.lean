@@ -224,3 +224,4 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.reused_fwht_partial_ifwht_butterfly_ratio
 #print axioms GlvNetFwht.level_adaptive_precision_geometric_sum
 #print axioms GlvNetFwht.v12_ablation_and_reconciled_256_thresholds
+#print axioms GlvNetFwht.theorem_D_peak_ram_and_sequential_bound

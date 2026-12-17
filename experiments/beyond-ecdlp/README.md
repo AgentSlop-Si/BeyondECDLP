@@ -36,7 +36,7 @@ Every `Exp*.cs` file is a standalone single-file C# test suite requiring only th
 - [`Exp19_FirstMomentMultiSIAndGenus23.cs`](Exp19_FirstMomentMultiSIAndGenus23.cs) — Single-pass symplectic first-moment gradient extraction (25/25 solved), Multi-$`S_I`$ ellipsoid boosts, codimension-2 $`\Theta`$-isolation (12/12 genus-2 DLP), and Kiltz/Burkett audits.
 - [`Exp20_Genus23MacroCobleAndSpace.cs`](Exp20_Genus23MacroCobleAndSpace.cs) — Exact $`S_{\mathrm{macro}}`$ dichotomy and live genus-3 Mumford/Coble 6-chain indicator + codimension-3 $`\Theta`$-isolation (10/10 6D genus-3 DLP).
 - [`Exp21_KummerCobleGatesAndDOpt.cs`](Exp21_KummerCobleGatesAndDOpt.cs) — Instrumented Gaudry $`\mathbb{P}^3`$ ($`H_4`$) & Coble $`\mathbb{P}^7`$ ($`H_8`$) op counts, itemized $`g=0`$ $`\mathrm{outerC}_{\mathrm{exact}}`$, and unified finite-$`(n,d)`$ Master Table (`7/7 checks PASSED in 0.06 s`).
-- [`Exp22_Riemann2sAndCyclotomic.cs`](Exp22_Riemann2sAndCyclotomic.cs) — One-by-one gated ablation of $`\Phi_{210}`$ character annihilation (`8.75×`), Dirichlet/Chernoff $`\rho^*=1.50`$ add-only FWHT, rejected odd-$`Y^*`$ & post-HKZ controls, Cayley-optimal Reused-FWHT, & Theorem D length-$`2^s`$ Riemann convolution/gradient duplication (`15/15 checks PASSED in 0.90 s`).
+- [`Exp22_Riemann2sAndCyclotomic.cs`](Exp22_Riemann2sAndCyclotomic.cs) — One-by-one gated ablation of $`\Phi_{210}`$ character annihilation (`8.75×`), Dirichlet/Chernoff $`\rho^*=1.50`$ add-only FWHT, rejected odd-$`Y^*`$ & post-HKZ controls, Cayley-optimal Reused-FWHT, Theorem D length-$`2^s`$ Riemann convolution/gradient duplication, Peak-$`B_{J^*}`$ RAM + `512 MB` cap audit, & `15/15` end-to-end live key recoveries (`16/16 checks PASSED in 3.84 s`).
 
 ## Running any experiment (Windows / .NET Framework)
 
