@@ -4,7 +4,7 @@ This directory preserves a redacted record of the primary research dialogue behi
 
 | Record | Question & Scope | Key Sections |
 | :--- | :--- | :--- |
-| [`01-beyond-ecdlp.md`](01-beyond-ecdlp.md) | Can Eisenstein/cyclotomic homogeneity, FWHT/NTT transforms, Siegel reduction, and streaming RAM break $L_q[1/2, \sqrt{12}]$ on prime curves and higher-genus Jacobians? | [Initial fusion](01-beyond-ecdlp.md#1-initial-evaluation-and-glv--fwht--rns-fusion) · [Universal $c=2$ barriers](01-beyond-ecdlp.md#3-pushing-to-c--2000-theorem-c-siegel-reduction-and-universal-barriers) · [Genus-2/3 breakthroughs](01-beyond-ecdlp.md#5-first-moment-extraction-external-audits-and-genus-23-breakthroughs) |
+| [`01-beyond-ecdlp.md`](01-beyond-ecdlp.md) | Can Eisenstein/cyclotomic homogeneity, FWHT/NTT transforms, Siegel reduction, and streaming RAM break $`L_q[1/2, \sqrt{12}]`$ on prime curves and higher-genus Jacobians? | [Initial fusion](01-beyond-ecdlp.md#1-initial-evaluation-and-glv--fwht--rns-fusion) · [Universal $`c=2`$ barriers](01-beyond-ecdlp.md#3-pushing-to-c--2000-theorem-c-siegel-reduction-and-universal-barriers) · [Genus-2/3 breakthroughs](01-beyond-ecdlp.md#5-first-moment-extraction-external-audits-and-genus-23-breakthroughs) |
 
 ## How to read
 
