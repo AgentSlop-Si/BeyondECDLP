@@ -1,13 +1,14 @@
 \section{Lean 4.34.1 Verification Receipt and Honest Scope}
 \label{sec:scope}
 
-Building \texttt{GlvNetFwht} (\texttt{lake build GlvNetFwht}) and auditing every declaration (\texttt{lake env lean audit\_glvnet\_axioms.lean inside \texttt{lean/beyond-ecdlp/}}) succeeded with exit code $0$ across $3{,}293$ jobs and zero warnings, confirming all \textbf{171 theorems across 16 modules} depend solely on $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ ($0$ \texttt{sorry}). Table~\ref{tab:lean} indexes the verified module architecture.
+Building \texttt{GlvNetFwht} (\texttt{lake build GlvNetFwht}) and auditing every declaration (\texttt{lake env lean audit\_glvnet\_axioms.lean} inside \texttt{lean/beyond-ecdlp/}) succeeded with exit code $0$ across $3{,}293$ jobs and zero warnings, confirming all \textbf{171 theorems across 16 modules} depend solely on $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ ($0$ \texttt{sorry}). Table~\ref{tab:lean} indexes the verified module architecture.
 
 \begin{table}[htbp]
 \centering
 \caption{All 16 Lean~4.34.1 modules in \texttt{GlvNetFwht} ($171$ audited theorems, standard axioms only).}
 \label{tab:lean}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrl@{}}
 \toprule
 Module & Thms & Formalized Results \\
@@ -29,8 +30,12 @@ Module & Thms & Formalized Results \\
 \texttt{Genus23MacroAndSpace.lean} & 10 & $S_{\mathrm{macro}}$ dichotomy, $2^{256}$ g=2/3 budgets, $\det M=-Y_{123}$, 6-chain, GTD gap \\
 \texttt{KummerCobleAudit.lean} & 8 & $H_4$/$H_8$ involutions, Stage-1 $\le 2^{46}$, AM-GM, $n=521$ $d=6$, radix slack \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \paragraph{Honest Formalization Boundary and Open Problems.}
 Lean~4 certifies the algebraic identities, clock inequalities, space bounds, Kummer/Coble $H_4$/$H_8$ involutions, star-graph decoupling, and finite-$n$ budget comparisons; the external end-to-end Turing-machine reductions of~\cite{zhang2026,kiltz2026,burkett2026}, any rank-2 prime-curve breakthrough below $c=2.000$ overcoming Parseval/Hankel/Runge/CP-rank obstructions, and full-group localized annihilators for interval challenges (e.g.\ $2^{70}$ Pollard Kangaroo on 140-bit intervals) remain open or outside scope. For 256-bit \texttt{secp256k1}, Pollard~$\rho$ retains a verified lead once $\mathrm{outerC}_{\mathrm{exact}} = 0.2660$ is accounted for, whereas 256--521-bit rank-4 genus-2 and rank-6 Coble~$\mathbb{P}^7$ genus-3 curves remain the concrete regime where $L[1/2]$ methods beat both Pollard~$\rho$ and classical index calculus in $\le 32~\mathrm{MB}$ streaming memory.
+
+\paragraph{Provenance.}
+Daniyar Kuttymbek set the research objective, guided the cryptanalytic targets, and checked the headline claims. AI models contributed substantially to the algebraic derivations, Lean~4 formalization, C\# experiments, and manuscript drafting. Independent review is welcome.

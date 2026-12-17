@@ -9,6 +9,7 @@ Switching from Gaussian $B_{\mathrm{Gauss}}=A^2+1$ to Eisenstein $B = A^2+A+1$ l
 \caption{Selected minimal shell radii $H_{\min}(B,h)$ and canonical denominators $D_w^*$ (\texttt{Exp3}, \texttt{Exp6}).}
 \label{tab:shells}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrrl@{}}
 \toprule
 Ring & $B$ & $h$ & Orbits & $H_{\mathrm{val}}$ & $H_{\min}$ & $H_{\min}/H_{\mathrm{val}}$ & $D_w^*$ & $v_3$ & $H_{\Z}$ ($D_w^*=1$ or $3^h$) \\
@@ -21,7 +22,8 @@ Eisenstein & 91 & 2 & 136 & 12,421 & 131 & 0.0105 & 335,338 & 0 & $H_{\Z}=132$ (
 Eisenstein & 43 & 3 & 120 & 4,160 & 99 & 0.0238 & 6,222 & 1 & $H_{\Z}=100$ ($+1$) \\
 Gaussian & 37 & 3 & 220 & 5,476 & 163 & 0.0298 & 3,099,225 & 1 & $H_{\Z}=165$ ($+2$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \paragraph{Universal $c=2.000$ Prime-Curve Barriers and Audits of Kiltz, Burkett, and Zhang.}
@@ -32,6 +34,7 @@ Any attempt to compress Zhang's rank-2 pipeline below $c = 2.000$ or apply alter
 \caption{Audited barriers closing $c < 2.000$ and practical $n \le 256$ speedups on prime-field genus-1 curves.}
 \label{tab:barriers}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Mechanism / Hypothesis & Lean Theorem & Measured Wall (\texttt{Exp11}--\texttt{Exp21}) \\
@@ -46,5 +49,6 @@ Quartic plane section~\cite{zhang2026binary} & \texttt{prime\_field\_quartic\_in
 Kiltz~\cite{kiltz2026} \& Burkett~\cite{burkett2026} & \texttt{kiltz\_glv\_complete\_sum\_rate\_invariance}, \texttt{burkett\_quaternion\_ideal\_...} & $>228.1\mathrm{b}$ (Kiltz), $>267.5\mathrm{b}$ (Burkett) at $n=256$ \\
 Itemized $g=0$ \texttt{outerC} on \texttt{secp256k1} & \texttt{first\_moment\_budget\_threshold\_256\_...}, \texttt{exact\_g0\_vs\_radix\_...} & $\mathrm{outerC}_{\mathrm{exact}} = 0.2660 > 0.146 \implies 146.5\mathrm{b}$ ($+13.54\mathrm{b}$ radix) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

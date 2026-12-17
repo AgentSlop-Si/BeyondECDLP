@@ -52,7 +52,7 @@ In late 2026, Zhang introduced a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-cu
 
 - **What Lean 4 proves:** All 171 declarations across 16 modules in [`lean/beyond-ecdlp/`](lean/beyond-ecdlp/README.md) compile under Lean 4.34.1 with zero `sorry` and depend exclusively on `{propext, Classical.choice, Quot.sound}`. They certify the algebraic identities, clock inequalities, Stage-2 collapses, nine prime-curve $c=2$ barriers, streaming/DFS space bounds, Kummer/Coble gate counts, and unified finite-$(n,d)$ comparisons.
 - **What remains external:** The upstream single-tape Turing-machine reductions of Zhang, Kiltz, and Burkett remain external hypotheses outside the formalized Lean kernel. All subexponential comparisons on genus-2 and genus-3 curves are conditional on those upstream reductions holding for the cleared-denominator indicators.
-- *AI-assisted research notice: Daniyar Kuttymbek directed the problem formulation, cryptographic targets, and audits with substantial AI assistance in derivations, Lean formalization, C# verification code, and drafting; independent human peer review is welcome. See [`transcripts/`](transcripts/) for the redacted development log.*
+- *Provenance:* Daniyar Kuttymbek set the research objective, guided the cryptanalytic targets, and checked the headline claims. AI models contributed substantially to the algebraic derivations, Lean 4 formalization, C# experiments, and manuscript drafting. Independent review is welcome. See [`transcripts/`](transcripts/) for the redacted development log.
 
 ## Reproduction
 

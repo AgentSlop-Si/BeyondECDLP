@@ -1,0 +1,52 @@
+name: Build Paper PDF
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'preprints/**/build/*.tex'
+      - '.github/workflows/build-paper.yml'
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install TeX Live pdfLaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended
+
+      - name: Compile manuscript with pdfLaTeX
+        run: |
+          set -euo pipefail
+          PREPRINT_DIR="preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026"
+          mkdir -p /tmp/paper-build
+          cp "${PREPRINT_DIR}/build/"*.tex /tmp/paper-build/
+          cd /tmp/paper-build
+          pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+          test -f main.pdf
+          if grep -E "There were undefined references|There were undefined citations|LaTeX Warning: Reference .* undefined|LaTeX Warning: Citation .* undefined" main.log; then
+            echo "Undefined references or citations detected in main.log"
+            exit 1
+          fi
+          cp main.pdf "${GITHUB_WORKSPACE}/paper.pdf"
+          cp main.log "${GITHUB_WORKSPACE}/main.log"
+
+      - name: Upload paper.pdf and main.log
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: |
+            paper.pdf
+            main.log

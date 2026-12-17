@@ -15,6 +15,7 @@ In \texttt{Exp21} (Table~\ref{tab:genus23}), instrumented Gaudry fast squared-Ku
 \caption{Live genus-2 ($y^2=x^5+a$) and genus-3 ($y^2=x^7+1$) verification, instrumented arithmetic, and $n=521$ $d$-tuning (\texttt{Exp17}--\texttt{Exp21}).}
 \label{tab:genus23}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Experiment Component & Live Target / Instance & Observed Outcome \\
@@ -27,5 +28,6 @@ Coble $\mathbb{P}^7$ $H_8$ \& G3 Cantor & $\F_{1009}$ $H_8$; $p\in\{29,43\}$ $8/
 Star sparsity \& $S_{\mathrm{macro}}$ & $4/4$ $g=2/3$ curves ($S=12,14$); Cholesky $b_{\mathrm{req}}=50$ & \texttt{maxCross}$=(0,0)$; $g=0$: $9.12\times 10^{-15}/6.21\times 10^{-14}$ vs $g\ge 1$ $4.27/2.42\times 10^{-3}$ \\
 Genus-3 $n=521$ $d=4\to 6$ & $\mathrm{outerC}_{\mathrm{exact}}=0.2760$ & Outer $-19.92\mathrm{b}$; Net Opt $-15.29\mathrm{b}$ ($d^*=8$: $-16.22\mathrm{b}$); Net Cons $-11.19\mathrm{b}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

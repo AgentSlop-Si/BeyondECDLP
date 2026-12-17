@@ -10,3 +10,4 @@
 *.mk text eol=lf
 Makefile text eol=lf
 *.zip binary
+*.pdf binary

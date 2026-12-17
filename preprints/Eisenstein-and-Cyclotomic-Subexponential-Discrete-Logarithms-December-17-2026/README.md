@@ -27,6 +27,6 @@ Notice the sharp cryptographic boundary: all 171 theorems across 16 modules in [
 
 ## Provenance and license
 
-Daniyar Kuttymbek formulated the research questions, cryptanalytic targets, and finite-size verification criteria, and reviewed the structural claims; AI assistants (primarily Gemini / Antigravity) contributed substantially to deriving intermediate algebraic steps, writing and iterating the Lean 4 modules, implementing the `Exp1`–`Exp21` C# verification suites, and drafting the manuscript. Independent human peer review is welcome. See the redacted [`transcripts/`](../../transcripts/) record for the step-by-step development history.
+Daniyar Kuttymbek set the research objective, guided the cryptanalytic targets, and checked the headline claims. AI models contributed substantially to the algebraic derivations, Lean 4 formalization, C# experiments, and manuscript drafting. Independent review is welcome. See the redacted [`transcripts/`](../../transcripts/) record for the step-by-step development history.
 
 The preprint text, TeX sources, guides, and transcripts are licensed under [CC BY 4.0](../../LICENSES/CC-BY-4.0.txt). The Lean 4 formalizations, C# suites, and build scripts use the [MIT License](../../lean/beyond-ecdlp/LICENSE).

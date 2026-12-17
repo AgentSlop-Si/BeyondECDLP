@@ -10,6 +10,7 @@ Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~
 \caption{Unified finite-$(n, d)$ zero-omission bit-op and memory budgets at optimal $d^*(g,n)$ across genus $g \in \{1,2,3\}$ (\texttt{Exp21}), comparing Optimistic ($S_{\mathrm{macro}} = 2g + d$, $g=0$ free-$Y$) and Conservative ($S_{\mathrm{macro}} = 2g + 2d$) models from $\mathrm{outerC}_{\mathrm{exact}}(g=0)$ ($0.2660, 0.2663, 0.2760$) to $\mathrm{outerC}_{\mathrm{cons}}$ ($0.2907, 0.2928, 0.3025$) against generic Pollard~$\rho$ and genus-3 GTD $N^{4/9}$ index calculus.}
 \label{tab:master}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}rccccccc@{}}
 \toprule
 $n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & Opt (bit-ops) & Opt RAM (Stream / DFS) & Cons (bit-ops) & Cons RAM (Stream / DFS) & $\rho$ / GTD \\
@@ -26,5 +27,6 @@ $n$ & $g$ & $d^*_{\mathrm{opt}} / d^*_{\mathrm{cons}}$ & Opt (bit-ops) & Opt RAM
 521 & 2 &  8 / 8  & 162.5 $\to$ 163.7b & 512.0 KB / 10.5 KB & 179.1 $\to$ 180.4b & 128.0 MB / 27.5 KB & 276.1b / $O(N^{1/2})$ \\
 521 & 3 &  8 / 6  & 146.2 $\to$ 147.4b &   2.0 MB / 14.0 KB & 159.7 $\to$ 160.9b &  32.0 MB / 22.5 KB & 276.1b / 249.4b \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
