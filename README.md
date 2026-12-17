@@ -30,7 +30,7 @@ In late 2026, Zhang introduced a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-cu
 
 | Preprint | Asymptotic Constant &amp; Scope | Lean 4 &amp; Verification |
 | :--- | :--- | :--- |
-| **Eisenstein and Cyclotomic Subexponential Discrete Logarithms**<br>[Overview][preprint] · [TeX][tex] · [Hexagon ZIP][zip] · [Proof guide][guide] · [Cost guide][cost] | **Genus 1 (`secp256k1`):** $L_q[1/2, \sqrt{6}]$ (CM GLV) / $L_q[1/2, 2]$ universal barrier; $145.7$–$163.6\text{b}$ at $n=256$ (**slower than $\rho$**)<br>**Genus 2 ($y^2=x^5+a$):** $L_{\lvert J \rvert}[1/2, \sqrt{2}]$; $118.5$–$132.0\text{b}$ at $n=256$ in $\le 8\text{ MB}$ RAM<br>**Genus 3 ($y^2=x^7+1$):** $L_{\lvert J \rvert}[1/2, \sqrt{4/3}]$; $109.7$–$120.6\text{b}$ at $n=256$ in $\le 2\text{ MB}$ RAM | [171 Lean 4 theorems (16 modules)](lean/beyond-ecdlp/)<br>[21 C# verification suites (`Exp1`–`Exp21`)](experiments/beyond-ecdlp/) |
+| **Eisenstein and Cyclotomic Subexponential Discrete Logarithms**<br>[PDF][pdf] · [Overview][preprint] · [TeX][tex] · [Hexagon ZIP][zip] · [Proof guide][guide] · [Cost guide][cost] | **Genus 1 (`secp256k1`):** $L_q[1/2, \sqrt{6}]$ (CM GLV) / $L_q[1/2, 2]$ universal barrier; $145.7$–$163.6\text{b}$ at $n=256$ (**slower than $\rho$**)<br>**Genus 2 ($y^2=x^5+a$):** $L_{\lvert J \rvert}[1/2, \sqrt{2}]$; $118.5$–$132.0\text{b}$ at $n=256$ in $\le 8\text{ MB}$ RAM<br>**Genus 3 ($y^2=x^7+1$):** $L_{\lvert J \rvert}[1/2, \sqrt{4/3}]$; $109.7$–$120.6\text{b}$ at $n=256$ in $\le 2\text{ MB}$ RAM | [171 Lean 4 theorems (16 modules)](lean/beyond-ecdlp/)<br>[21 C# verification suites (`Exp1`–`Exp21`)](experiments/beyond-ecdlp/) |
 
 ### Concrete Cryptographic Size Comparison (`Exp21` Zero-Omission Model)
 
@@ -78,6 +78,7 @@ lake env lean audit_glvnet_axioms.lean
 
 [Contents](CONTENTS.md) · [Version history](history.md) · [Transcripts](transcripts/) · [Licenses](LICENSE)
 
+[pdf]: preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/paper.pdf
 [preprint]: preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md
 [tex]: preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/build/main.tex
 [zip]: preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/hexagon-source.zip

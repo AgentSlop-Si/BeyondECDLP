@@ -1,6 +1,6 @@
 # Proof Guide — Eisenstein and Cyclotomic Subexponential Discrete Logarithms
 
-[Overview](README.md) · [TeX source](build/main.tex) · [Hexagon ZIP](hexagon-source.zip) · [Interactive cost guide](cost-guide.html) · [Reproduction](../../scripts/beyond-ecdlp/)
+[Preprint (PDF)](paper.pdf) · [Overview](README.md) · [TeX source](build/main.tex) · [Hexagon ZIP](hexagon-source.zip) · [Interactive cost guide](cost-guide.html) · [Reproduction](../../scripts/beyond-ecdlp/)
 
 This guide explains the main arguments of the paper without burying the structure in notation: where the $L[1/2, c]$ constants come from, how the exponential inner loops and petabyte tables collapse, why 256-bit `secp256k1` remains safe against this pipeline, and why rank-4 genus-2 and rank-6 genus-3 hyperelliptic Jacobians cross below both Pollard $\rho$ and $N^{4/9}$ index calculus.
 

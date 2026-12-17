@@ -1,9 +1,9 @@
 # Eisenstein and Cyclotomic Subexponential Discrete Logarithms: Universal $c=2$ Prime-Curve Barriers, $O(2^s)$ Streaming Siegel Reduction, and Machine-Verified Genus-2/3 Thresholds
 
 **Daniyar Kuttymbek · Independent Researcher** · [ORCID 0009-0006-3194-2721](https://orcid.org/0009-0006-3194-2721)
-17 December 2026 · Research preprint · Version 1.1
+17 December 2026 · Research preprint · Version 1.1 · 8 pages
 
-[TeX entry point](build/main.tex) · [Hexagon source ZIP](hexagon-source.zip) · [Proof guide](proof-guide.md) · [Interactive cost guide](cost-guide.html) · [Citation](CITATION.cff) · [SHA-256 sums](SHA256SUMS.txt)
+[Paper (PDF)](paper.pdf) · [TeX entry point](build/main.tex) · [Hexagon source ZIP](hexagon-source.zip) · [Proof guide](proof-guide.md) · [Interactive cost guide](cost-guide.html) · [Citation](CITATION.cff) · [SHA-256 sums](SHA256SUMS.txt)
 
 Given a base point or divisor class $P$ and target $Q = [x]P$ in an elliptic curve or hyperelliptic Jacobian of genus $g \in \{1, 2, 3\}$ over a finite field $\mathbb{F}_q$ with group order $\approx 2^n$ ($n \in \{256, 384, 521\}$), recent subexponential $L[1/2, c]$ Gaussian-summation proposals claim asymptotic speedups over generic $O(2^{n/2})$ methods. This paper resolves what survives finite-size cryptanalysis once every exponential factor, outer rounding constant, and memory bottleneck is pinned.
 
