@@ -1,7 +1,7 @@
 # Eisenstein and Cyclotomic Subexponential Discrete Logarithms: Universal $`c=2`$ Prime-Curve Barriers, $`O(2^s)`$ Streaming Siegel Reduction, and Machine-Verified Genus-2/3 Thresholds
 
 **Daniyar Kuttymbek · Independent Researcher** · [ORCID 0009-0006-3194-2721](https://orcid.org/0009-0006-3194-2721)
-17 December 2026 · Research preprint · Version 1.2 · [PDF](paper.pdf)
+17 December 2026 · Research preprint · Version 1.2 · 10 pages · [PDF](paper.pdf)
 
 [Paper (PDF)](paper.pdf) · [TeX entry point](build/main.tex) · [Hexagon source ZIP](hexagon-source.zip) · [Proof guide](proof-guide.md) · [Interactive cost guide](cost-guide.html) · [Citation](CITATION.cff) · [SHA-256 sums](SHA256SUMS.txt)
 
