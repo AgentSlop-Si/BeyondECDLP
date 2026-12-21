@@ -1,5 +1,17 @@
 # Version history
 
+## 21 December 2026
+
+### BeyondECDLP, version 1.3 (Itemized Prefactors, $`U_7\text{–}U_9`$, Exact $`A_2^{gd}`$ Chernoff, Measured `GS12..22`, Six Barriers, 30/30 Bigger-Curve Keys, & Lean Module #18)
+
+- **Experimental Suite #23 ([`Exp23_V13InnerUpgradesAndBarriers.cs`](experiments/beyond-ecdlp/Exp23_V13InnerUpgradesAndBarriers.cs), `18/18 checks PASSED in 124.72 s`):**
+  - **Inner Upgrades ($`U_{7a}, U_{7b}`$):** One-shot $\mathrm{Sp}_{2s}(\mathbb{Z})$ homotopy collapse (`1` final inversion at `768b`, `rel|dTau| = 7.67e-20`, `tanErr <= 7.27e-19`), `[a;b]` quadratic-derivative doubling (`2.25e-14`), $`4`$-fold quadrant folding (`289 -> 81 = 3.57x`), $`k=0`$ dot elimination (`2.37e-16`), incremental `TopRec` (`1.80e-14`), Karatsuba `< 1e-14`, ellipsoid-shell adaptive precision $`2/(s+2)`$ (`0.959..1.012` ratios), and mantissa-only negative control (`85.9x` rel err breakdown when $`2^J \Delta_0 > 53\mathrm{b}`$).
+  - **Rigor Fixes (`Exact A2` Chernoff & `320`-bit Multi-$`S_I`$):** Modular hexagonal $`\theta_{A_2}`$ (`8.08e-16`) at full $`0.50n`$ tail (`479.2b / 477.0b / 473.8b` vs. `Exp22` `Z^d` `248.0b / 166.6b / 139.2b`) and exact $`320`$-bit $`LDL^{\mathsf T}`$ `FixLllReduceGram` measured through $`s=22`$ (`MeasUB128`: `34.79b, 44.96b, 49.90b, 60.02b`, beating `0.96^{s-12}` extrapolations).
+  - **Outer Upgrades ($`U_8, U_9`$) & `30/30` Live Keys:** Mod-$`p`$-safe Packed-Moment batches (rejecting `k=1` overflow, saving `-1.97b` to `-2.25b` at `k=2,3,4`), Mixed-Radix balanced blocks (`+13.56b -> +0.59b` slack), and **`30/30` live keys** (`20x` 2D + `10x` 4D `d=2, k=2` Packed-Moment + `2/2` negative controls, `maxErr = 9.28e-6`) on $`E/\mathbb{F}_{1009}`$ ($`N=967`$) and $`E/\mathbb{F}_{3001}`$ ($`N=3079`$)—bringing total live recoveries across `Exp22`–`Exp23` to **`45/45`**.
+  - **Six Verified Barriers & 3-Tier Sensitivity (`n = 140..2048`):** Formalized Kiltz Lemma A.1 exact full $\mathbb{Q}$-ranks (`6, 10, 21, 28, 45`), exhaustive Diophantine `min S(h)*Y^2 >= 0.9922`, Case-2 PG lift-noise failure (`10/10` fail vs. exact int `10/10`), Witt-index $`E^2`$ `2`-root wall (`6144^s`), Puzzle #140 `82.1b` Kangaroo floor, and Stange EDS $`\Theta(m^2)`$ height (`204.5b` at `m=14`). Retired opaque `2*outerC*sqrt(n)` in favor of itemized 3-tier presets (P1 Optimistic `139.0/139.7b`, P2 Reviewer Stress-Test `145.1/156.5b`, P3 Strict Upstream `211.0/219.6b` at `n=256 g=1`, plus Genus-2 `125.8b` & Genus-3 `116.5b` P2 Cons) and Panel F.3 Upstream Reconciliation.
+- **Lean 4 Module #18 ([`V13UpgradesAndBarriers.lean`](lean/beyond-ecdlp/GlvNetFwht/V13UpgradesAndBarriers.lean)):** Added **12** zero-`sorry` theorems (bringing `GlvNetFwht` to **194 theorems across 18 modules**, `3,295` jobs, standard axioms only).
+- **Interactive [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html), TeX, & Local Packaging:** Rebuilt `cost-guide.html` (verified via `cscript //nologo` to `0.0000b` F2 rounded / `0.00488b` F1 parity across 246 checks), updated all modular `.tex` files + `hexagon-source.zip` locally (`paper.pdf` reflects v1.2 CI artifact until next push).
+
 ## 17 December 2026
 
 ### BeyondECDLP, version 1.2 (Gated Theorem D, Cyclotomic $`R=210`$, Peak-$`B_{J^*}`$ RAM Audit, Live 15-Key Recovery, & Lean Module #17)

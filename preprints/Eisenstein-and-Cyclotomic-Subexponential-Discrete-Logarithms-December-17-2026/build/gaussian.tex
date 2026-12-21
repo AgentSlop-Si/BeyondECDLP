@@ -23,9 +23,37 @@ Applying $\mathrm{Sp}_{2s}(\Z)$ generators ($T_S, R_U, J_k$) with BKZ-8 + Seysen
 \paragraph{Theorem~D (Length-$2^s$ Riemann Doubling), Cyclotomic Character Annihilation, and Gated Ablation.}
 Because any $\F_2^k$ Cayley span with $k < s$ leaves disconnected parity cosets (\texttt{theorem\_C\_plus\_cayley\_span\_lb}), $(s+1)$ calls remain minimal for Theorem~C+, whereas operating directly over the Riemann $2^s$-coset algebra (\textbf{Theorem~D}, \texttt{Riemann2sAndCyclotomic.lean}) compresses table size from $(s+1)4^s$ to length-$2^s$ complex XOR-convolutions (\texttt{riemann\_2s\_duplication\_xor\_conv}) with level-adaptive precision and zero-ambiguity gradient duplication $G = P/(2A)$ (\texttt{riemann\_2s\_gradient\_duplication}, matching direct $s=2$ sums to $2.22\times 10^{-16}$ / $2.33\times 10^{-14}$ and Multi-$S_I$ $s=12$ max coset $d_0^2 = 1.699 < 0.85 \cdot \mathrm{UB}$). Simultaneously: (a)~choosing primes $\ell \equiv 1 \pmod{R}$ and lifting $h(x)\equiv x \pmod{\ell}$ with zero sum across $H_q$-cosets annihilates every DFT frequency divisible by $q \mid R$ (\texttt{cyclotomic\_character\_annihilation}), yielding an $8.75\times$ ($-3.13\mathrm{b}$) Stage-2 cut at $R=210$ ($\varphi(210)=48$); and (b)~Dirichlet sharp-boxcar norm bounds $\|\hat f\|_1 = O(\log P_{\mathrm{rad}})$ ($2.670$--$4.265$) paired with Chernoff $\Z^d$ aliasing optimization ($\rho^* = 1.50$, $\Delta_b = 235.2\mathrm{b}$) and fixed-point add-only butterflies save $-1.92\mathrm{b}$ to $-2.05\mathrm{b}$. Combining the full stack (\texttt{StangeNet3D} + nonzero $p\cdot r(v)$ noise + $4$ cyclotomic CRT primes $\{19,31,37,61\}$ + damped radial $\rho^*$ + Theorem~D gradient duplication) recovers $15/15$ live prime-order curve keys ($5/5$ each on $E/\F_{43}$, $E/\F_{67}$, $E/\F_{79}$, plus $3/3$ outside-ball negative controls; $\mathrm{maxRoundErr} = 5.62\times 10^{-7}$). Auditing top-of-ladder working precision $B_{J^*} = b_{\mathrm{acc}} + 2^{J^*}\Delta_0$ shows simultaneous Theorem~D requires $(2+2g)\cdot 2^s \cdot 2(B_{J^*}/8)$ bytes while 3-buffer sequential-gradient scheduling trims this to $3\cdot 2^s \cdot 2(B_{J^*}/8)$ bytes (\texttt{theorem\_\allowbreak{}D\_\allowbreak{}peak\_\allowbreak{}ram\_\allowbreak{}and\_\allowbreak{}sequential\_\allowbreak{}bound}; $13.1~\mathrm{MB}$ Opt / $628.4~\mathrm{MB}$ Cons at $n=256$ $g=1$, growing to $27.8~\mathrm{TB}$ Seq / $37.1~\mathrm{TB}$ Sim at $n=521$ $g=1$ Cons), so a $\le 512~\mathrm{MB}$ cap seamlessly switches between Theorem~D ($859~\mathrm{KB}$--$309.5~\mathrm{MB}$), $U_5$ Tree-First ($124.2$--$136.1~\mathrm{MB}$), and $O(s^2 b_{\mathrm{acc}})$ Schur-Split DFS ($\le 1.0~\mathrm{MB}$). As Table~\ref{tab:exp22} shows (\texttt{Exp22}), strict one-by-one gating rejects balanced odd-$Y^*$ search (apples-to-apples vs.\ $[-Y_0/2, Y_0/2]$ is only $-0.27\mathrm{b}$ at $d=10$, $+1.44\mathrm{b}$ worse for all-odd $d=11$) and post-Multi-$S_I$ HKZ ($+0.02\mathrm{b}$), while accepting $U_1, U_2, U_5, U_6$.
 
+\paragraph{BeyondECDLP v1.3 Upgrades ($U_7$--$U_9$), Hexagonal $A_2^{gd}$ Chernoff, Measured GS ($s \le 22$), and 30/30 Bigger-Curve Keys (\texttt{Exp23}).}
+In \texttt{Exp23} (\texttt{GlvNetFwht.V13UpgradesAndBarriers}), v1.3 replaces all extrapolated $s > 12$ Gram--Schmidt curves and 1D cubic $\Z^d$ tails with exact fixed-point measurements and upgrades:
+(1)~\textbf{$U_{7b}$:} Collapsing $\mathrm{Sp}_{2s}(\Z)$ homotopy to one-shot final $768$-bit matrix inversion ($\mathrm{rel}|\Delta\tau| = 7.67\times 10^{-20}$, $\mathrm{tanErr} \le 7.27\times 10^{-19}$, $s \in \{4,6,8,12\}$), proving exact $[a;b]$ quadratic-derivative doubling ($2.25\times 10^{-14}$ across $10$ even characteristics), $4$-fold quadrant folding ($289\to 81 = 3.57\times$, $1.22\times 10^{-16}$), and FWHT-free $k=0$ dot evaluation ($2.37\times 10^{-16}$).
+(2)~\textbf{$U_{7a}$:} \texttt{TopRec} incremental $O(1)$-mul lattice evaluation ($1.80\times 10^{-14}$), Karatsuba $3$-mul complex products / $2$-mul squarings ($<10^{-14}$), and $2/(s+2)$ ellipsoid-shell adaptive precision ($s=4,6$: empirical $162.4\mathrm{b}/136.6\mathrm{b}$ vs.\ theory $169.3\mathrm{b}/135.0\mathrm{b}$, ratios $0.959$--$1.012$), alongside a negative control showing IEEE mantissa-only splitting explodes ($85.9\times$ rel err at $a=15$) whenever $2^J\Delta_0 > 53\mathrm{b}$.
+(3)~\textbf{Exact Hexagonal $A_2^{gd}$ Chernoff \& $320$-bit \texttt{FixLllReduceGram} Multi-$S_I$ ($s=12,16,18,22$):} Using the modular hexagonal theta function $\theta_{A_2}(t) = \theta_3(t)\theta_3(3t) + \theta_2(t)\theta_2(3t)$ ($8.08\times 10^{-16}$ match) with full $0.50n$ tail doubles Chernoff padding at $n=256$ ($248.0\to 479.2\mathrm{b}$ for $g=1$; $166.6\to 477.0\mathrm{b}$ for $g=2$; $139.2\to 473.8\mathrm{b}$ for $g=3$), while exact $320$-bit $LDL^{\mathsf T}$ \texttt{FixLllReduceGram} converges reliably past Float64's $\kappa \sim 10^{15}$ wall and beats \texttt{Exp22}'s $0.96^{s-12}$ extrapolation (\texttt{MeasUB128}: $34.79\mathrm{b}$, $44.96\mathrm{b}$, $49.90\mathrm{b}$, $60.02\mathrm{b}$ vs.\ $35.08$--$64.33\mathrm{b}$).
+(4)~\textbf{$U_8$ Mod-$p$-Safe Packed-Moment, $U_9$ Mixed-Radix, and $30/30$ Live Keys:} Bounding each batch modulo $p$ rejects $k=1$ overflow ($276.0\mathrm{b}>256\mathrm{b}$) while safe batches ($k=2,3,4$) save $-1.97\mathrm{b}$ to $-2.25\mathrm{b}$; balanced mixed-radix $\{B^1, B^2\}$ shrinks uniform radix slack $+13.56\mathrm{b} \to +0.59\mathrm{b}$; and end-to-end Theorem~D + Packed-Moment solves $20/20$ 2D keys ($+2/2$ negative controls, $9.28\times 10^{-6}$ max err) and $10/10$ 4D ($d=2, k=2$) multi-block keys on $E/\F_{1009}$ ($N=967$) and $E/\F_{3001}$ ($N=3079$)—bringing verified live recoveries to $45/45$ across \texttt{Exp22}--\texttt{Exp23} (Table~\ref{tab:exp23-waterfall}).
+
 \begin{table}[htbp]
 \centering
-\caption{Inner Gaussian collapse (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}) and gated $n=256$ ablation waterfall (\texttt{Exp22}, bit-ops under $\mathrm{outerC}_{\mathrm{exact}}(g=0)$; $g=3$ Cons shown at fixed $d=4$ vs.\ $d^*=6$ giving $108.3/107.3\mathrm{b}$).}
+\caption{Step-by-step v1.3 itemized $n=256$ waterfall (\texttt{Exp23} Part~F.1, zero opaque \texttt{outerC}, real GS profiles) and $45/45$ combined live key summary.}
+\label{tab:exp23-waterfall}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Regime ($n=256$) & ItemBase & $+2gd$ Unpack & v1.3 P1 Opt ($U_7+U_8+$GS) B/A & $+A_2$ \& $0.50n$ Tail & P2 Stress ($+1\mathrm{s}$-Kiltz) B/A & Safe Batches $k$ \\
+\midrule
+$g=1$ Opt ($d=10, s=12$) & 139.14 & 141.10 & 138.96 / 139.71 & 139.94 & 145.05 / 145.80 & 2 \\
+$g=1$ Cons ($d=8, s=18$) & 149.96 & 151.88 & 149.72 / 149.91 & 150.66 & 156.27 / 156.45 & 2 \\
+$g=2$ Opt ($d=6, s=10$) & 114.04 & 115.90 & 113.96 / 114.76 & 116.11 & 118.33 / 119.06 & 3 \\
+$g=2$ Cons ($d=6, s=16$) & 121.82 & 123.80 & 121.91 / 121.65 & 123.70 & 125.92 / 125.81 & 3 \\
+$g=3$ Opt ($d=6, s=12$) & 111.74 & 113.57 & 111.68 / 112.46 & 113.85 & 114.44 / 115.22 & 4 \\
+$g=3$ Cons ($d=6, s=18$) & 119.92 & 121.98 & 120.21 / 119.81 & 122.19 & 122.78 / 122.50 & 4 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Inner Gaussian collapse (\texttt{Exp2}, \texttt{Exp12}, \texttt{Exp15}, \texttt{Exp19}) and gated $n=256$ v1.2 ablation waterfall (\texttt{Exp22}, under legacy $\mathrm{outerC}_{\mathrm{exact}}$; $g=3$ Cons at $d=4$ vs.\ $d^*=6$).}
 \label{tab:inner}
 \small
 \resizebox{\textwidth}{!}{%

@@ -225,3 +225,15 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.level_adaptive_precision_geometric_sum
 #print axioms GlvNetFwht.v12_ablation_and_reconciled_256_thresholds
 #print axioms GlvNetFwht.theorem_D_peak_ram_and_sequential_bound
+#print axioms GlvNetFwht.one_shot_sp2s_homotopy_inverse_count
+#print axioms GlvNetFwht.even_char_quad_derivative_and_fourfold_folding
+#print axioms GlvNetFwht.top_rec_and_k0_fwht_elimination
+#print axioms GlvNetFwht.ellipsoid_shell_adaptive_precision_fraction
+#print axioms GlvNetFwht.a2_hexagonal_chernoff_volume_duality
+#print axioms GlvNetFwht.mod_p_safe_packed_moment_conservation
+#print axioms GlvNetFwht.mixed_radix_bal_slack_tight_bound
+#print axioms GlvNetFwht.kiltz_modular_rank_lower_bound
+#print axioms GlvNetFwht.rationality_and_diophantine_obstruction
+#print axioms GlvNetFwht.witt_e2_obstruction_and_eds_quadratic_height
+#print axioms GlvNetFwht.bitcoin_140_kangaroo_floor_and_subexp_crossover
+#print axioms GlvNetFwht.v13_itemized_waterfall_and_literature_reconciliation

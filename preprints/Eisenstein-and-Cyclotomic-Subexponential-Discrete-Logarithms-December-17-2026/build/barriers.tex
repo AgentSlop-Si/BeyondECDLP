@@ -29,6 +29,41 @@ Gaussian & 37 & 3 & 220 & 5,476 & 163 & 0.0298 & 3,099,225 & 1 & $H_{\Z}=165$ ($
 \paragraph{Universal $c=2.000$ Prime-Curve Barriers and Audits of Kiltz, Burkett, and Zhang.}
 Any attempt to compress Zhang's rank-2 pipeline below $c = 2.000$ or apply alternative mechanisms to 256-bit \texttt{secp256k1} hits nine formalized obstructions summarized in Table~\ref{tab:barriers}. In particular, \texttt{Exp19} proves Kiltz's~\cite{kiltz2026} two-complete-sum $c=2.000$ optimum is invariant under GLV splitting ($> 228.1\mathrm{b}$ zero-omission at $n=256$ via $b=256, \delta=6144, m_0 > 2^{62.9}$) and verifies Burkett's~\cite{burkett2026} $L_t$ isotropy, $(16,65,32)$ 3-torsion spectrum, $5/5$ Eq.~(22) 1-shot recoveries, and $50/50$ mod-$p$ shells ($H_{\min,p} = 12, 18, 21$), yet finds $>267.5\mathrm{b}$ cost from $b_D = \binom{D+80}{80}$. Furthermore, \texttt{Exp21} Part~C itemizes $\mathrm{outerC}_{\mathrm{exact}} = C_{\mathrm{stirl}} + C_{\mathrm{crt}} + C_{\mathrm{nttPad}} + C_{\mathrm{lift}, g=0} = 0.0662 + 0.0725 + 0.0320 + 0.0953 = 0.2660 > C_{\mathrm{crit}} = 0.146$, lifting the \texttt{Exp21} Theorem~C+ baseline to $145.7\mathrm{b}$ Opt / $162.8\mathrm{b}$ Cons. Combining Theorem~D with Cyclotomic $\Phi_{210}$ annihilation (\texttt{Exp22}, Table~\ref{tab:exp22}) lowers 256-bit Optimistic $g=0$ free-$Y$ \texttt{secp256k1} below 6-fold GLV~$\rho$ ($141.62\mathrm{b}$) on paper to $137.2\mathrm{b}$ Tier-A / $136.5\mathrm{b}$ Tier-B ($138.0\mathrm{b}/137.3\mathrm{b}$ at $C_{\mathrm{cons}}=0.2907$, $13.1~\mathrm{MB}$ \texttt{SeqPeak} / $17.5~\mathrm{MB}$ \texttt{SimPeak} RAM), yet Conservative $S_{\mathrm{macro}} = 2g + 2d$ remains strictly slower at $148.8\mathrm{b}$ Tier-A / $146.9\mathrm{b}$ Tier-B ($628.4~\mathrm{MB}$ \texttt{SeqPeak} / $837.8~\mathrm{MB}$ \texttt{SimPeak}, or $157.6\mathrm{b}$ via $U_5$ in $136.1~\mathrm{MB}$ under a $512~\mathrm{MB}$ cap), discrete $Y = B_{\mathrm{eis}}(256)^g$ adds $+13.54\mathrm{b}$ radix slack (\texttt{exact\_g0\_vs\_radix\_rounding\_slack}), $2^{136.5}$ remains physically unbreakable, and at $n=521$ Cons native Theorem~D peak-$B_{J^*}$ RAM reaches $27.8~\mathrm{TB}$ \texttt{SeqPeak} ($37.1~\mathrm{TB}$ \texttt{SimPeak} at $B_{J^*}=37{,}997\mathrm{b}$), so a $512~\mathrm{MB}$ RAM cap routes via $O(s^2)$ Schur-Split DFS ($230.9\mathrm{b}$ in $1.0~\mathrm{MB}$, still $-44.2\mathrm{b}$ below GLV~$\rho$).
 
+\paragraph{v1.3 Six Additional Cryptanalytic Barriers \& Upstream Literature Reconciliation (\texttt{Exp23}).}
+Beyond Table~\ref{tab:barriers}, \texttt{Exp23} Part~E verifies six further structural walls formalized in \texttt{GlvNetFwht.V13UpgradesAndBarriers}:
+(1)~\emph{Kiltz Lemma~A.1 modular-form rank:} weight-1 theta products $\Theta_{h_1}\Theta_{h_2}$ span exact full $\Q$-ranks $\{6,10,21,28,45\}$ across $B \in \{5,7,11,13,17\}$ ($\Theta(d B^2)$ independence);
+(2)~\emph{Case~1 vs.\ Case~2 lift-noise rationality:} while exact integer CRT combinations cancel arbitrary $p\cdot k_j$ multiples ($10/10$), irrational Poisson--Gaussian weights scramble non-zero quadratic $p\cdot k_j$ noise ($10/10$ fail at $p=1009$);
+(3)~\emph{Exhaustive Diophantine separation:} $\min_{1\le h < \ell} S(h)Y^2 \ge 0.9922$ at $\ell=1009, 10007$ ($d=2..5$);
+(4)~\emph{Witt-index $E^2$ root bound:} $1+x_0^2\equiv 0 \pmod{\ell}$ admits strictly $2$ roots, locking complete sums onto $E^4$ ($\delta = 6144^s$);
+(5)~\emph{140-bit Puzzle~\#140 floor:} generic Kangaroo stays at $82.1\mathrm{b}$ vs.\ $\ge 108.4\mathrm{b}$ ($g=1$) and $\ge 94.5\mathrm{b}$ ($g=3$, P1); and
+(6)~\emph{EDS quadratic height:} division polynomials on $y^2=x^3+17, P=(-2,3)$ grow as $\log_2|\psi_{14}|/14^2 = 1.044$ ($204.5\mathrm{b} = \Theta(m^2)$).
+Table~\ref{tab:reconcile} reconciles published and external 256-bit audits directly against our three itemized v1.3 presets.
+
+\begin{table}[htbp]
+\centering
+\caption{Upstream literature \& external audit reconciliation at $\#G = 2^{256}$ (\texttt{Exp23} Part~F.3). Note: speculative unbuilt blind Stage-1 $E^2$ linear-in-$z_j$ Kummer directions are strictly fenced outside v1.3 tables until a concrete $(p,G,Q)\mapsto C_h$ Stage-1 map avoids Kiltz's $6144^s$ and Zhang's $Y^6$/$b_{\mathrm{req}}$ walls.}
+\label{tab:reconcile}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llr@{}}
+\toprule
+Model / External Audit ($\#G = 2^{256}$) & Scope / Assumptions & Bit-Ops \\
+\midrule
+Cypher Stack external strict Zhang audit & Bare Zhang, no Thm~D / C+ / $R=210$ / GLV & $\sim 577.0\mathrm{b}$ \\
+Burkett formal $E[\varepsilon_{1..4}]$ audit (\texttt{Exp19}) & $\binom{D+80}{80}$ complete sum & $>267.5\mathrm{b}$ \\
+Chai--Fan / bare Zhang strict bound & $Y^6 + (1+\log)^d$ & $\sim 234.0\mathrm{b}$ \\
+Kiltz $E^4$ complete-sum (\texttt{Exp19}) & $\delta=6144$, $b=256$ & $>228.1\mathrm{b}$ \\
+BeyondECDLP v1.3 Strict Upstream Audit (P3) & Tier-A + $A_2$ + $Y^6$ + $100{\times}\,b_{\mathrm{req}}$ + 2s-Kiltz + $B^g$ & $211.0\mathrm{b}$ Opt / $219.6\mathrm{b}$ Cons \\
+BeyondECDLP v1.3 Reviewer Stress-Test (P2) & Exact $A_2^{gd}$ + $0.50n$ tail + 1s-Kiltz + real GS & $145.8\mathrm{b}$ Opt / $156.5\mathrm{b}$ Cons \\
+Actual 6-Fold GLV Pollard~$\rho$ (\texttt{secp256k1}) & Proven unconditional generic baseline & $\mathbf{141.6\mathrm{b}}$ \\
+BeyondECDLP v1.3 Paper Optimistic (P1) & Itemized Stage-1 ($C=0$), $U_7$--$U_9$, Tier-A & $139.7\mathrm{b}$ ($139.0\mathrm{b}$ Tier-B) \\
+Genus-2 ($y^2=x^5+a$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons) & $125.8\mathrm{b}$ ($-16.8\mathrm{b}$ vs.\ $\rho$) \\
+Genus-3 ($y^2=x^7+1$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons) & $116.5\mathrm{b}$ ($-13.1\mathrm{b}$ vs.\ GTD $129.6\mathrm{b}$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 \begin{table}[htbp]
 \centering
 \caption{Audited barriers closing $c < 2.000$ and practical $n \le 256$ speedups on prime-field genus-1 curves.}

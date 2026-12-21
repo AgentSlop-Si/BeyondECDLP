@@ -16,13 +16,15 @@ In late 2026, Zhang introduced a deterministic $`L_q[1/2, \sqrt{12}]`$ elliptic-
 1. **Can algebraic acceleration break 256-bit prime curves such as Bitcoin's `secp256k1`**, once every exponential factor and outer constant is squeezed out?
 2. **What happens on higher-genus hyperelliptic curves** equipped with higher-rank cyclotomic automorphisms (genus-2 $`y^2 = x^5 + a`$ and genus-3 $`y^2 = x^7 + a`$)?
 
-**BeyondECDLP** resolves both questions with **182 zero-`sorry` Lean 4 theorems** (17 modules), **22 self-contained C# verification suites** (`Exp1`–`Exp22`, including `15/15` end-to-end live prime-curve key recoveries), and a modular pdfLaTeX manuscript (v1.2).
+**BeyondECDLP** resolves both questions with **194 zero-`sorry` Lean 4 theorems** (18 modules), **23 self-contained C# verification suites** (`Exp1`–`Exp23`, including **`45/45` end-to-end live prime-curve key recoveries** and `5/5` negative controls across `Exp22`–`Exp23`), and a modular pdfLaTeX manuscript (`v1.3` local source release; `paper.pdf` builds automatically in CI upon push).
 
 ## What our results actually mean
 
-- **Prime-curve $`c=2.000`$ persists, and Conservative / discrete `secp256k1` remains slower than Pollard $`\rho`$:** Even after squeezing the inner loop via Theorem D ($`2^s`$ Riemann XOR-convolution & zero-ambiguity gradient duplication) and cyclotomic $`\Phi_{210}`$ multiplicative-character annihilation (`8.75×`, while strictly rejecting non-improving $`Y^*`$ and post-HKZ steps in `Exp22`), nine formalized barriers keep $`c \ge 2.000`$ unbroken on prime-field genus-1 curves. Under zero-omission accounting (`outerC_exact = 0.2660`), Conservative `secp256k1` ($`S_{\mathrm{macro}} = 2g + 2d`$) remains slower than 6-fold GLV $`\rho`$ ($`2^{141.6}`$) at **$`2^{146.9}`$–$`2^{148.8}`$** (plus $`+13.54\text{b}`$ under discrete radix rounding), whereas Optimistic $`g=0`$ free-$`Y`$ `secp256k1` crosses below GLV $`\rho`$ on paper at **$`2^{136.5}`$–$`2^{137.2}`$** bit-ops (`137.3`–`138.0b` at $`C_{\mathrm{cons}} = 0.2907`$, `13.1 MB` sequential peak RAM)—a conditional theoretical threshold only, still physically unbreakable and contingent on Zhang's external $`L[1/2]`$ reduction.
-- **Genus-2 and Genus-3 cyclotomic Jacobians crush Pollard $`\rho`$ and index calculus at 256–521 bits (conditional on the upstream $`L[1/2]`$ reduction):** Higher-rank $`\zeta_5`$ ($`g=2`$) and $`\zeta_7`$ ($`g=3`$) automorphisms shrink the asymptotic constant to **$`c = \sqrt{2} \approx 1.414`$** and **$`c = \sqrt{4/3} \approx 1.155`$**, reaching **$`2^{109.2}`$–$`2^{118.4}`$** (genus 2, $`\le 74.4\text{ MB}`$ `SeqPeak` RAM) and **$`2^{100.2}`$–$`2^{108.3}`$** (genus 3, $`\le 309.5\text{ MB}`$ `SeqPeak` RAM) at $`\lvert J \rvert = 2^{256}`$ (vs. GTD index calculus $`2^{129.6}`$ requiring $`\sim 16\text{ EB}`$ of RAM).
-- **Exponential inner-loop collapses & honest Peak-$`B_{J^*}`$ RAM vs. $`O(s^2)`$ DFS:** XOR-convolution FWHT, half-translate $`\rho`$-collapse, Theorem C+ polarization, Theorem D $`2^s`$ Riemann convolution, cyclotomic $`\Phi_{210}`$ character annihilation, and $`\mathrm{Sp}_{2s}(\mathbb{Z})`$ Siegel reduction collapse inner time from $`2^{6s+1} \to O(2^s)`$. Auditing peak top-of-ladder working precision $`B_{J^*} = b_{\mathrm{acc}} + 2^{J^*}\Delta_0`$ shows native 3-buffer sequential Theorem D stays $`859\text{ KB}`$–$`309.5\text{ MB}`$ across most `256`–`384`-bit schedules while climbing to `27.8 TB` `SeqPeak` (`37.1 TB` `SimPeak`) at `521 g=1 Cons`; under a strict **`512 MB` RAM cap**, the scheduler automatically falls back to `U5` Tree-First (`124.2`–`136.1 MB`) or Schur-Split `O(s^2)` DFS (`<= 1.0 MB`, e.g., `230.9b` for `521 g=1 Cons` vs. `275.1b` GLV $`\rho`$).
+- **Empirical vs. Analytic Boundary:**
+  - **Measured Micro-Benchmarks:** Exact `320`-bit $`LDL^{\mathsf T}`$ Multi-$`S_I`$ Siegel Gram–Schmidt profiles measured through $`s=22`$ (`GS12..22`), **`45/45` live key recoveries** across $`E/\mathbb{F}_{43..3001}`$, Gaudry $`\mathbb{P}^3`$ / Coble $`\mathbb{P}^7`$ gate counts, Kiltz Lemma A.1 modular-form $`\mathbb{Q}`$-ranks (`6..45`), and Stange EDS $`\Theta(m^2)`$ heights (`204.5b` at $`m=14`$).
+  - **Analytic Finite-$`(n, d)`$ Tables:** Projections for $`n = 140..2048`$ combine measured inner/outer parameters under explicit Stage-1 assumptions and retire all opaque v1.2 `2*outerC*sqrt(n)` multipliers in favor of itemized Stirling, RNS, NTT-pad, and lift-tree prefactors.
+- **Prime-curve $`c=2.000`$ persists, and Reviewer Stress-Test `secp256k1` stays slower than GLV $`\rho`$:** Combining `Exp22`'s Theorem D & $`\Phi_{210}`$ with v1.3 inner/outer upgrades ($`U_{7a/7b}`$ one-shot $`\mathrm{Sp}_{2s}(\mathbb{Z})`$, `[a;b]` quad-deriv, $`4`$-fold quadrant folding `289 -> 81`, `k=0` cut, `TopRec`, ellipsoid $`2/(s+2)`$ adaptive precision, Karatsuba; $`U_8`$ mod-$`p`$-safe Packed-Moment; $`U_9`$ Mixed-Radix `+13.56b -> +0.59b`), 15 formalized barriers (including Kiltz Lemma A.1 $`\Theta(B^2)`$ rank, Case-2 rationality failure, Diophantine $`\ge 0.9922`$, Witt $`E^2`$ $`6144^s`$ obstruction, Puzzle #140 `82.1b` Kangaroo floor, and EDS $`\Theta(m^2)`$ height) hold $`c \ge 2.000`$ unbroken. Under **Reviewer Stress-Test P2** (exact $`2gd`$-dim hexagonal $`A_2^{gd}`$ Chernoff + $`0.50n`$ tail + 1-sided Kiltz + real `GS12..22`), 256-bit `secp256k1` sits at **$`145.1\text{–}145.8\mathrm{b}`$ Opt** / **$`156.3\text{–}156.5\mathrm{b}`$ Cons** (Strict Upstream P3: `211.0–219.6b`), vs. **6-fold GLV $`\rho`$ (`141.6b`)**; only Paper Optimistic P1 reaches `139.0/139.7b` (physically unbreakable & conditional). On Puzzle #140, all tiers (`>= 94.5b`) exceed Kangaroo (`82.1b`). *Fenced Caveat:* Unbuilt blind Stage-1 $`E^2`$ linear-in-$`z_j`$ Kummer speculations are excluded from all v1.3 cost tables.
+- **Genus-2 and Genus-3 Stress-Test wins ($`256\text{–}2048`$ bits):** Higher-rank $`\zeta_5`$ ($`g=2, c=\sqrt{2}`$) and $`\zeta_7`$ ($`g=3, c=\sqrt{4/3}`$) Jacobians retain decisive margins even under Reviewer Stress-Test P2—reaching **`118.3b` Opt / `125.8b` Cons** (`-16.8b` vs. Pollard $`\rho`$`142.6b`) in genus 2 and **`111.1b` Opt / `116.5b` Cons** (`-13.1b` vs. GTD `129.6b`, $`\sim 16\text{ EB}`$ RAM) in genus 3 at $`\lvert J \rvert = 2^{256}`$, subject to Zhang's upstream Stage-1 hypothesis. Under a strict **`512 MB` RAM cap**, execution falls back cleanly to `U5` Tree-First or $`O(s^2)`$ Schur-Split DFS (`237.3b` at `521 g=1 Cons`, `335.1b` at `2048 g=2 Cons`).
 
 ## Asymptotic Time & Space Complexity
 
@@ -40,48 +42,59 @@ In late 2026, Zhang introduced a deterministic $`L_q[1/2, \sqrt{12}]`$ elliptic-
 
 ## Results
 
-### Subexponential Discrete Logarithms (`beyond-ecdlp`, v1.2)
+### Subexponential Discrete Logarithms (`beyond-ecdlp`, v1.3)
 
 | Preprint | Asymptotic Constant &amp; Scope | Lean 4 &amp; Verification |
 | :--- | :--- | :--- |
-| **Eisenstein and Cyclotomic Subexponential Discrete Logarithms**<br>[PDF][pdf] · [Overview][preprint] · [TeX][tex] · [Hexagon ZIP][zip] · [Proof guide][guide] · [Cost guide][cost] | **Genus 1 (`secp256k1`):** $`L_q[1/2, \sqrt{6}]`$ (CM GLV) / $`L_q[1/2, 2]`$ universal barrier; Opt $`136.5\text{–}137.2\text{b}`$ ($`g=0`$, `13.1 MB` `SeqPeak`) vs.\ Cons $`146.9\text{–}148.8\text{b}`$ at $`n=256`$ (**GLV $`\rho`$: `141.6b`**)<br>**Genus 2 ($`y^2=x^5+a`$):** $`L_{\lvert J \rvert}[1/2, \sqrt{2}]`$; $`109.2\text{–}118.4\text{b}`$ at $`n=256`$ in $`\le 74.4\text{ MB}`$ `SeqPeak` RAM<br>**Genus 3 ($`y^2=x^7+1`$):** $`L_{\lvert J \rvert}[1/2, \sqrt{4/3}]`$; $`100.2\text{–}108.3\text{b}`$ at $`n=256`$ in $`\le 309.5\text{ MB}`$ `SeqPeak` RAM | [182 Lean 4 theorems (17 modules)](lean/beyond-ecdlp/)<br>[22 C# suites (`Exp1`–`Exp22`, `15/15` live keys solved)](experiments/beyond-ecdlp/) |
+| **Eisenstein and Cyclotomic Subexponential Discrete Logarithms**<br>[PDF (v1.2 CI)][pdf] · [Overview][preprint] · [TeX (v1.3)][tex] · [Hexagon ZIP][zip] · [Proof guide][guide] · [Cost guide][cost] | **Genus 1 (`secp256k1`):** $`L_q[1/2, \sqrt{6}]`$ / $`L_q[1/2, 2]`$; P1 Opt `139.0/139.7b`, **P2 Stress-Test** `145.1/145.8b` Opt / `156.3/156.5b` Cons, P3 Strict `211.0/219.6b` (**GLV $`\rho`$: `141.6b`**)<br>**Genus 2 ($`y^2=x^5+a`$):** $`L_{\lvert J \rvert}[1/2, \sqrt{2}]`$; P2 Stress `118.3–125.9b` at $`n=256`$ (`-16.8b` vs. $`\rho`$)<br>**Genus 3 ($`y^2=x^7+1`$):** $`L_{\lvert J \rvert}[1/2, \sqrt{4/3}]`$; P2 Stress `111.1–116.5b` at $`n=256`$ (`-13.1b` vs. GTD `129.6b`) | [194 Lean 4 theorems (18 modules)](lean/beyond-ecdlp/)<br>[23 C# suites (`Exp1`–`Exp23`, `45/45` live keys solved)](experiments/beyond-ecdlp/) |
 
-### Concrete Cryptographic Size Comparison (`Exp22` v1.2 Zero-Omission Model & Peak-$`B_{J^*}`$ RAM)
+### Concrete Cryptographic Size Comparison (`Exp23` v1.3 Itemized 3-Tier Sensitivity & `n = 140..2048`)
 
-| Bits $`n`$ | Curve / Genus | Optimal $`d^*`$ | `Exp21` U0 Opt / Cons | Tier-A Cert (Opt / Cons) | Tier-B Meas/Hyb (Opt / Cons) | `SeqPeak@B_{J*}` (Opt / Cons) | `<= 512 MB` Cap Tier-B (Opt / Cons) | Competing Baseline |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `256` | `g=1` (`secp256k1`) | `10 / 8` | `145.7 / 162.8b` | `137.2 / 148.8b` | `136.5 / 146.9b` | `13.1 MB / 628.4 MB` | `136.5b(10) / 157.6b(8U5)` | GLV $`\rho`$ `141.6b` (Gen `142.6b`) |
-| `256` | `g=2` ($`y^2=x^5+a`$) | `6 / 6` | `118.5 / 131.2b` | `111.3 / 118.4b` | `109.2 / 117.2b` | `859.0 KB / 74.4 MB` | `109.2b(6) / 117.2b(6)` | Pollard $`\rho`$ `142.6b` |
-| `256` | `g=3` ($`y^2=x^7+1`$) | `6 / 6` | `109.7 / 119.7b` | `101.0 / 108.3b` | `100.2 / 107.3b` | `6.5 MB / 309.5 MB` | `100.2b(6) / 107.3b(6)` | GTD `129.6b` (`~16 EB`), $`\rho`$ `142.6b` |
-| `384` | `g=1` prime curve | `12 / 12` | `176.8 / 197.6b` | `166.7 / 181.7b` | `164.5 / 178.5b` | `62.1 MB / 404.9 GB` | `164.5b(12) / 195.0b(10DFS)` | GLV $`\rho`$ `206.2b` (Gen `207.2b`) |
-| `384` | `g=2` ($`y^2=x^5+a`$) | `8 / 8` | `141.3 / 156.8b` | `132.1 / 141.8b` | `131.5 / 140.1b` | `7.2 MB / 2.6 GB` | `131.5b(8) / 142.4b(6)` | Pollard $`\rho`$ `207.2b` |
-| `384` | `g=3` ($`y^2=x^7+1`$) | `8(6) / 6` | `128.3 / 140.9b` | `119.6 / 126.7b` | `118.4 / 125.6b` | `17.4 MB / 595.1 MB` | `118.4b(8) / 132.3b(4)` | GTD `187.7b`, $`\rho`$ `207.2b` |
-| `521` | `g=1` prime curve | `14 / 14` | `204.7 / 229.4b` | `194.8 / 212.9b` | `192.4 / 208.3b` | `576.1 MB / 27.8 TB` | `201.7b(14U5) / 230.9b(14DFS)` | GLV $`\rho`$ `275.1b` (Gen `276.1b`) |
-| `521` | `g=2` ($`y^2=x^5+a`$) | `10 / 8` | `162.5 / 179.1b` | `152.0 / 162.7b` | `149.9 / 161.1b` | `33.8 MB / 5.0 GB` | `149.9b(10) / 174.5b(8DFS)` | Pollard $`\rho`$ `276.1b` |
-| `521` | `g=3` ($`y^2=x^7+1`$) | `8 / 8` | `146.2 / 159.7b` | `135.7 / 145.3b` | `133.9 / 143.7b` | `32.1 MB / 11.3 GB` | `133.9b(8) / 155.2b(6U5)` | GTD `249.4b`, $`\rho`$ `276.1b` |
+| Bits $`n`$ | Genus $`g`$ | P1 Opt (B/A, $`d^*`$) | P1 Cons (B/A, $`d^*`$) | P2 Stress Opt (B/A, GS) | P2 Stress Cons (B/A) | P2 `<= 512 MB` (Opt / Cons) | P3 Strict Upst (Opt / Cons) | Baseline |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `140` | `1` | `108.4 / 109.4 (6)` | `115.6 / 116.3 (6)` | `114.0 / 115.0 (6M)` | `121.2 / 121.9 (6)` | `114.0 / 121.2` | `170.3 / 176.9b` | `82.1b` (Kangaroo) |
+| `140` | `2` | `95.5 / 96.5 (4)` | `100.2 / 101.0 (4)` | `99.6 / 100.4 (4M)` | `104.1 / 104.9 (4)` | `99.6 / 104.1` | `145.7 / 152.1b` | `83.7b` (Rho) |
+| `140` | `3` | `94.5 / 95.5 (4)` | `99.6 / 100.3 (4)` | `97.9 / 99.0 (4M)` | `102.9 / 103.6 (4)` | `97.9 / 102.9` | `137.7 / 142.0b` | `76.3b` (GTD) |
+| `256` | `1` | `139.0 / 139.7 (10)` | `149.7 / 149.9 (8)` | `145.1 / 145.8 (10M)` | `156.3 / 156.5 (8)` | `145.1 / 156.6` | `211.0 / 219.6b` | `141.6b` (GLV $`\rho`$) |
+| `256` | `2` | `114.0 / 114.8 (6)` | `121.9 / 121.6 (6)` | `118.3 / 119.1 (6M)` | `125.9 / 125.8 (6)` | `118.3 / 125.9` | `169.4 / 178.2b` | `142.6b` (Rho) |
+| `256` | `3` | `107.4 / 108.2 (4)` | `112.2 / 112.9 (4)` | `111.1 / 111.9 (4M)` | `115.8 / 116.5 (4)` | `111.1 / 115.8` | `160.9 / 167.5b` | `129.6b` (GTD) |
+| `384` | `1` | `166.9 / 167.7 (12)` | `180.1 / 181.1 (10)` | `173.1 / 173.9 (12M)` | `187.0 / 188.1 (12)` | `173.1 / 206.0DFS` | `241.5 / 259.1b` | `206.2b` (GLV $`\rho`$) |
+| `384` | `2` | `133.1 / 133.8 (8)` | `143.3 / 143.5 (8)` | `136.7 / 137.4 (8M)` | `146.7 / 147.0 (8)` | `136.7 / 149.1` | `191.2 / 200.2b` | `207.2b` (Rho) |
+| `384` | `3` | `121.6 / 122.4 (6)` | `129.8 / 129.5 (6)` | `124.6 / 125.2 (6M)` | `132.4 / 132.2 (6)` | `124.6 / 132.4` | `179.6 / 186.1b` | `187.7b` (GTD) |
+| `521` | `1` | `193.3 / 193.9 (12)` | `207.1 / 208.8 (12)` | `200.0 / 200.3 (14M)` | `214.3 / 216.0 (12)` | `200.0 / 237.3DFS` | `279.3 / 296.6b` | `275.1b` (GLV $`\rho`$) |
+| `521` | `2` | `152.8 / 153.5 (8)` | `162.7 / 163.1 (8)` | `155.8 / 156.4 (10M)` | `166.7 / 167.0 (8)` | `155.8 / 174.5` | `226.8 / 235.6b` | `276.1b` (Rho) |
+| `521` | `3` | `136.4 / 137.1 (8)` | `145.8 / 145.7 (6)` | `138.1 / 138.8 (8M)` | `147.9 / 148.7 (8)` | `138.1 / 148.8` | `212.3 / 218.9b` | `249.4b` (GTD) |
+| `1024` | `1` | `266.3 / 266.8 (18)` | `284.8 / 288.2 (16)` | `273.4 / 274.0 (18M)` | `293.0 / 296.5 (18)` | `282.8 / 324.4DFS` | `378.3 / 395.6b` | `527.6b` (GLV $`\rho`$) |
+| `1024` | `2` | `204.9 / 205.2 (12)` | `218.2 / 220.2 (12)` | `206.4 / 206.7 (14M)` | `220.4 / 222.4 (12)` | `207.2 / 246.1DFS` | `322.3 / 333.0b` | `528.6b` (Rho) |
+| `1024` | `3` | `180.5 / 180.6 (10)` | `191.8 / 193.2 (10)` | `180.9 / 181.1 (12M)` | `192.6 / 194.0 (10)` | `181.3 / 216.2DFS` | `306.4 / 317.3b` | `474.9b` (GTD) |
+| `2048` | `1` | `375.4 / 376.6 (24)` | `400.5 / 409.5 (22)` | `382.4 / 383.6 (26E)` | `409.2 / 419.2 (24)` | `408.0DFS / 453.8DFS` | `584.2 / 601.4b` | `1040.6b` (GLV $`\rho`$) |
+| `2048` | `2` | `282.2 / 283.0 (18)` | `300.0 / 303.7 (16)` | `281.5 / 282.2 (18M)` | `301.2 / 305.1 (18)` | `302.3DFS / 335.1DFS` | `507.5 / 520.4b` | `1041.6b` (Rho) |
+| `2048` | `3` | `243.4 / 243.8 (14)` | `258.6 / 260.6 (12)` | `241.3 / 242.0 (16M)` | `257.1 / 260.2 (14)` | `257.4 / 287.3DFS` | `476.5 / 487.3b` | `932.1b` (GTD) |
 
-*Notes: Simultaneous Theorem D `SimPeak` equals `4/3 × SeqPeak` (`g=1`), `2 × SeqPeak` (`g=2`), and `8/3 × SeqPeak` (`g=3`), reaching `37.1 TB` (`37,997b` peak precision) at `521 g=1 Cons`. Under the `512 MB` cap, `DFS` uses `818.2 KB` (`384 g=1 Cons`), `1.0 MB` (`521 g=1 Cons`), and `144.3 KB` (`521 g=2 Cons`), while `U5` uses `136.1 MB` (`256 g=1 Cons`), `136.0 MB` (`521 g=1 Opt`), and `124.2 MB` (`521 g=3 Cons`). Open [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html) locally in any browser to explore `n in [140, 2048]`, view the interactive scaling graph, toggle the `512 MB` RAM Cap, and compare `Exp22` vs. `Exp21`.*
+*Reconciled $`\lvert G \rvert = 2^{256}`$ literature benchmarks (`Exp23` Part F.3): Cypher Stack `~577b`, Burkett `>267.5b`, Chai–Fan / bare Zhang `~234b`, Kiltz $`E^4`$ `>228.1b`, v1.3 P3 Strict Upstream `211.0/219.6b`, v1.3 P2 Stress-Test `145.8/156.5b`, **GLV $`\rho`$`141.6b`**, v1.3 P1 Opt `139.7b`, Genus-2 P2 Cons `125.8b`, Genus-3 P2 Cons `116.5b`. Open [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html) locally in any browser to inspect itemized prefactors, switch presets (`P1`/`P2`/`P3`/`v1.2`/`v1.1`), toggle the `512 MB` RAM Cap, and view the live `140..2048` graph.*
 
-### Live Key Recovery Examples (`Exp22` Part H & Higher-Genus Suites)
+### Live Key Recovery Examples (`45/45` Verified Keys across `Exp22` & `Exp23`)
 
-To verify there are no cancellation bugs or missing modular constraints end-to-end, [`Exp22` Part H](experiments/beyond-ecdlp/RESULTS.md) recovers **15/15 live keys** across three prime-order curves $`E/\mathbb{F}_p: y^2 = x^3 + 7`$ and passes **3/3 outside-ball negative controls** (`M0 mod p == 0`, `maxRoundErr = 5.62e-7`) using full `StangeNet3D` + nonzero $`p\cdot r(v)`$ noise + 4 cyclotomic CRT primes $`\{19, 31, 37, 61\}`$ + damped radial $`\rho^*`$ + Theorem D gradient duplication:
+[`Exp23` Part D](experiments/beyond-ecdlp/Exp23_V13InnerUpgradesAndBarriers.cs) extends [`Exp22` Part H](experiments/beyond-ecdlp/Exp22_Riemann2sAndCyclotomic.cs) (`15/15` keys + `3/3` negative controls on $`E/\mathbb{F}_{43}, E/\mathbb{F}_{67}, E/\mathbb{F}_{79}`$) by scaling Theorem D + Mod-$`p`$-Safe `U8` Packed-Moment to larger prime-order curves $`E/\mathbb{F}_{1009}`$ ($`N=967`$) and $`E/\mathbb{F}_{3001}`$ ($`N=3079`$), recovering **30/30 live keys** (`20x` 2D + `10x` 4D `d=2, k=2` multi-block keys) and **2/2 outside-ball negative controls** (`maxErr = 9.28e-6`):
 
-| Curve & Order | Parameters & Base Point | Tested Live Targets ($`Q = [k_{\mathrm{true}}]P`$, all $`[k_{\mathrm{rec}}]P == Q`$) | Negative Control & `CRT_M0` |
+| Curve & Order | Regime | Sample Recovered Live Targets ($`Q = [k_{\mathrm{true}}]P`$, all $`[k_{\mathrm{rec}}]P == Q`$) | Pass Count |
 | :--- | :--- | :--- | :--- |
-| $`E/\mathbb{F}_{43}: y^2=x^3+7`$ ($`N=31`$) | `M_rad=4, P_rad=18`, `P=(2,31)` | `k=19 -> Q=(37,36)`, `k=24 -> Q=(25,18)`, `k=29 -> Q=(7,7)`, `k=20 -> Q=(40,25)`, `k=4 -> Q=(21,25)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=2538`) |
-| $`E/\mathbb{F}_{67}: y^2=x^3+7`$ ($`N=79`$) | `M_rad=13, P_rad=42`, `P=(2,22)` | `k=6 -> Q=(11,20)`, `k=29 -> Q=(63,12)`, `k=52 -> Q=(17,30)`, `k=63 -> Q=(26,37)`, `k=7 -> Q=(16,63)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=10721`) |
-| $`E/\mathbb{F}_{79}: y^2=x^3+7`$ ($`N=67`$) | `M_rad=12, P_rad=40`, `P=(1,18)` | `k=5 -> Q=(42,54)`, `k=44 -> Q=(35,8)`, `k=6 -> Q=(59,12)`, `k=35 -> Q=(8,19)`, `k=64 -> Q=(15,71)` (**5/5**) | `1/1` outside-ball PASSED (`CRT_M0=10113`) |
+| $`E/\mathbb{F}_{1009}`$ ($`N=967`$) | 2D Packed (`L_pack`) | `k=568 -> (322,197)`, `425 -> (654,14)`, `282 -> (955,256)` (`v=(-4,-4)..(-4,-2)`) | **10/10** + `1/1` neg |
+| $`E/\mathbb{F}_{3001}`$ ($`N=3079`$) | 2D Packed (`L_pack`) | `k=2184 -> (2475,2497)`, `1637 -> (902,1685)`, `1090 -> (403,179)` | **10/10** + `1/1` neg |
+| $`E/\mathbb{F}_{1009}`$ ($`N=967`$) | 4D `d=2, k=2, Y=5` | `L=(-6,-6) -> v=(-1,-1,-1,-1) -> k=852`, `L=(-6,-1) -> k=137` | **5/5** |
+| $`E/\mathbb{F}_{3001}`$ ($`N=3079`$) | 4D `d=2, k=2, Y=7` | `L=(-6,-6) -> v=(-1,-1,-1,-1) -> k=1289`, `L=(-6,-1) -> k=539` | **5/5** |
+| $`E/\mathbb{F}_{43,67,79}`$ | `Exp22` Part H | `E/F_43 (N=31)`, `E/F_67 (N=79)`, `E/F_79 (N=67)` (`maxRoundErr = 5.62e-7`) | **15/15** + `3/3` neg |
 
-Additional verified live-curve solvers: **25/25** 2D GLV+Stange keys ([`Exp19`](experiments/beyond-ecdlp/Exp19_FirstMomentMultiSIAndGenus23.cs)), **12/12** 4D genus-2 keys (`Exp19`), and **10/10** 6D genus-3 keys ([`Exp20`](experiments/beyond-ecdlp/Exp20_Genus23MacroCobleAndSpace.cs)). Reproduce all `15/15` `Exp22` keys directly via:
+Additional verified live-curve solvers: **25/25** 2D GLV+Stange keys ([`Exp19`](experiments/beyond-ecdlp/Exp19_FirstMomentMultiSIAndGenus23.cs)), **12/12** 4D genus-2 keys (`Exp19`), and **10/10** 6D genus-3 keys ([`Exp20`](experiments/beyond-ecdlp/Exp20_Genus23MacroCobleAndSpace.cs)). Reproduce all `30/30` `Exp23` keys and 3-tier audits via:
 
 ```powershell
-.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 22
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 23
 ```
 
 ## Honest Scope & Verification Status
 
-- **What Lean 4 proves:** All **182** declarations across **17** modules in [`lean/beyond-ecdlp/`](lean/beyond-ecdlp/README.md) compile under Lean 4.34.1 (`3,294` jobs, zero warnings) with zero `sorry` and depend exclusively on `{propext, Classical.choice, Quot.sound}`. They certify the algebraic identities, clock inequalities, Stage-2 collapses (including Theorem D, peak-$`B_{J^*}`$ vs. sequential 3-buffer RAM bounds, and cyclotomic $`\Phi_R`$ annihilation), nine prime-curve $`c=2`$ barriers, streaming/DFS space bounds, Kummer/Coble gate counts, and unified finite-$`(n,d)`$ comparisons.
-- **What remains external:** The upstream single-tape Turing-machine reductions of Zhang, Kiltz, and Burkett—as well as deterministic zero-crossing certification for Tier-B hybrid homotopy at $`s \ge 16`$—remain external or empirically audited hypotheses outside the formalized Lean kernel. All subexponential comparisons on genus-1/2/3 curves are conditional on those upstream reductions holding for the cleared-denominator indicators.
+- **What Lean 4 proves:** All **194** declarations across **18** modules in [`lean/beyond-ecdlp/`](lean/beyond-ecdlp/README.md) compile under Lean 4.34.1 (`3,295` jobs, zero warnings) with zero `sorry` and depend exclusively on `{propext, Classical.choice, Quot.sound}`. They certify the algebraic identities, clock inequalities, Stage-2 collapses (Theorem D, peak-$`B_{J^*}`$ vs. sequential 3-buffer RAM bounds, cyclotomic $`\Phi_R`$ annihilation, and v1.3 upgrades `U7`–`U9`), Exact $`A_2^{gd}`$ volume duality, 15 prime-curve barriers, streaming/DFS space bounds, Kummer/Coble gate counts, and 3-tier finite-$`(n,d)`$ comparisons.
+- **What remains external:** The upstream single-tape Turing-machine reductions of Zhang, Kiltz, and Burkett, deterministic zero-crossing certification for Tier-B hybrid homotopy at $`s \ge 16`$, and any speculative blind Stage-1 $`E^2`$ encoding (fenced out of v1.3 tables) remain outside the formalized Lean kernel. All subexponential comparisons on genus-1/2/3 curves are conditional on those upstream Stage-1 reductions holding for the cleared-denominator indicators.
 - *Provenance:* Daniyar Kuttymbek set the research objective, guided the cryptanalytic targets, and checked the headline claims. AI models contributed substantially to the algebraic derivations, Lean 4 formalization, C# experiments, and manuscript drafting. Independent review is welcome. See [`transcripts/`](transcripts/) for the redacted development log.
 
 ## Reproduction
@@ -92,8 +105,8 @@ Run `make list` on Linux/macOS or use the [reproduction guide](scripts/beyond-ec
 # Verify the Hexagon pdfLaTeX source bundle and SHA-256 checksums
 .\scripts\beyond-ecdlp\build_hexagon_zip.ps1 -Check
 
-# Compile and run Exp22 (gated v1.2 Theorem D + Cyclotomic R=210 ablation & Master Table)
-.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 22
+# Compile and run Exp23 (v1.3 upgrades U7-U9, GS12..22, 6 barriers, 30/30 keys, & 3-tier tables)
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 23
 ```
 
 To check the Lean 4 proofs (`leanprover/lean4:v4.34.1`):
