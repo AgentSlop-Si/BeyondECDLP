@@ -51,30 +51,31 @@ $g=3$ Cons ($d=6, s=18$) & 119.92 & 121.98 & 120.21 / 119.81 & 122.19 & 122.78 /
 }
 \end{table}
 
-\paragraph{BeyondECDLP v1.4 Unconditional Upgrades, \texttt{GS28\_SQ} ($s=28$), and Kiltz~$E^4$ ($A_2$, $289.9\times$/col) (\texttt{Exp24}).}
-In \texttt{Exp24} (\texttt{GlvNetFwht.V14UnconditionalUpgradesAndBarriers}), v1.4 integrates ten unconditional inner/outer improvements and fixes without speculative Stage-1 assumptions:
-(1)~\textbf{1-Sided Shifted Dyadic $[0,Y)$ \& Expected-Time Ordering ($U_{10}$):} Shifting $z_i' = z_i + \lfloor Y/2\rfloor \in [0, Y)$ covers $k^d$ dyadic cells ($k = \lceil\log_2 Y\rceil$), lowering $n=256, d=10$ worst-case interval overhead to $37.00\mathrm{b}$ ($-3.00\mathrm{b}$ vs.\ bare $40.00\mathrm{b}$; $-8.12\mathrm{b}$ vs.\ 1s-Kiltz $45.12\mathrm{b}$). Sorting cells by descending intersection probability (\texttt{dyadic\_ordering\_monotone\_expected\_rank}) further cuts random-key expected rank on $Y=7131, d=10$ from $33.22\mathrm{b}\to 17.92\mathrm{b}$ ($p_{50}=12.76\mathrm{b}$, truncated Las Vegas $9.44\mathrm{b}$) and on $[0, 2^{13}{-}1)^{10}$ / Kiltz Lemma~2.1 ($200$ offsets, $12.99$ avg pieces) from $37.00\mathrm{b}\to 21.77\mathrm{b}$ ($-15.23\mathrm{b}$; reported separately from worst-case tables).
+\paragraph{BeyondECDLP v1.4 / v1.4.1 Unconditional Upgrades, \texttt{GS28\_SQ} ($s=28$), and Kiltz~$E^4$ ($A_2$, $289.9\times$/col) (\texttt{Exp24}).}
+In \texttt{Exp24} (\texttt{GlvNetFwht.V14UnconditionalUpgradesAndBarriers}), v1.4 and v1.4.1 integrate seventeen unconditional inner/outer improvements and fixes (all backed by $212$ Lean~4 theorems) without speculative Stage-1 assumptions:
+(1)~\textbf{1-Sided Shifted Dyadic $[0,Y)$ \& Expected-Time Ordering ($U_{10}$):} Shifting $z_i' = z_i + \lfloor Y/2\rfloor \in [0, Y)$ covers $k^d$ dyadic cells ($k = \lceil\log_2 Y\rceil$), lowering $n=256, d=10$ worst-case interval overhead to $37.00\mathrm{b}$ ($-3.00\mathrm{b}$ vs.\ bare $40.00\mathrm{b}$; $-8.12\mathrm{b}$ vs.\ 1s-Kiltz $45.12\mathrm{b}$). Sorting spatial $[0,Y)^d$ cells by descending intersection probability (\texttt{dyadic\_ordering\_monotone\_expected\_rank}) further cuts random-key expected rank on $Y=7131, d=10$ from $33.22\mathrm{b}\to 17.92\mathrm{b}$ ($p_{50}=12.76\mathrm{b}$, truncated Las Vegas $9.44\mathrm{b}$) and on $[0, 2^{13}{-}1)^{10}$ ($200$ offsets, $12.99$ avg pieces) from $37.00\mathrm{b}\to 21.77\mathrm{b}$ ($-15.23\mathrm{b}$; reported separately from worst-case tables, and scoped to spatial shifted-dyadic partitions rather than telescoping Kiltz Appendix~C Gaussian edge-smoothing strips).
 (2)~\textbf{Exact $A_{2g}^{gd}$ Ball \& Optimal Poisson $\lambda=1.0$:} Sampling the exact hexagonal Voronoi ball removes the box-to-ball Stirling prefactor (\texttt{-2.89b} at $g=1, d=10$; \texttt{-3.22b} at $g=2$; \texttt{-4.65b} at $g=3$), while $\lambda = 1$ maximizes single-hit uniqueness $x e^{-x} \le e^{-1} = 36.79\%$ (\texttt{poisson\_uniqueness\_opt\_lambda\_one}; net $-2.45\mathrm{b}$, $-2.78\mathrm{b}$, $-4.21\mathrm{b}$).
 (3)~\textbf{Adaptive Primorials \& Adaptive $J \in \{0,4\}$:} Scaling $R=210 \to 2310$ ($9.625\times$, $\le 7.92\times 10^{-10}$ on $\ell=4621$) $\to 30030$ ($10.427\times$, verified via exact 3-prime NTT across all $120{,}120$ congruences mod~$120121$ in $0.345~\mathrm{s}$) removes prime-gap bloat, while adaptive $J=0$ wins $150/150$ 2D ($2^{19.81}$ vs.\ $J=4$ $2^{22.18}$) and $200/200$ 1D Siegel instances ($S_{ij}$ err $2.05\times 10^{-16}$).
 (4)~\textbf{Top-Level DC Split, Hub Negation Fix, \& \texttt{3-Eis-Square}:} Subtracting $\delta_{a=0}$ before XOR-convolution (\texttt{top\_level\_dc\_split\_xor\_identity}) retains $1.87\times 10^{-15}$ exact ($0.00$ FWHT $a=0$) accuracy where $(1+\tilde\theta_0)-1$ loses $100\%$ at $\tilde\theta_0 = 6.60\times 10^{-19}$; \texttt{hub\_negation\_fixes\_parity\_coset} confirms $z\mapsto -z$ fixes all $84/84$ parity cosets mod~$2$ while positive-definite \texttt{3-Eis-Square} restores $100\%$ PD Hermitian symmetry ($31/31$, $-1.39\mathrm{b}$).
-(5)~\textbf{Live \texttt{GS28\_SQ} ($s=28$) \& Kiltz~$E^4$ $A_2$ Map:} Exact $320$-bit \texttt{FixLllReduceGram} converges at $s=28$ in $5.85~\mathrm{s}$ ($\mathrm{gs}[0]=0.938$, $\mathrm{gs}[27]=0.191$, $\max d_0^2 = 1.927 < 3.327$, $\mathrm{MeasUB128}=75.38\mathrm{b}$), making all $18/18$ Optimistic rows measured~\texttt{M}; and an order-6 $A_2$ column map (\texttt{a2\_column\_order6\_isometry}) with zero-gap staircase ($B=13, H_{\min}=11$ vs.\ $676$, $2197/2197$ exact weight~$1$) + Hermitian $0.5\times$ cuts Kiltz~$E^4$ by $289.9\times$/col ($274.2\mathrm{b}\to 189.6\mathrm{b}$ at $n=256$; $153.1\mathrm{b}\to 140.3\mathrm{b}$ at $n=140$; still slower than GLV~$\rho$ and Kangaroo). Table~\ref{tab:exp24-waterfall} tracks the $n=256$ transition.
+(5)~\textbf{Live \texttt{GS28\_SQ} ($s=28$) \& Kiltz~$E^4$ $A_2$ Map:} Exact $320$-bit \texttt{FixLllReduceGram} converges at $s=28$ in $5.73~\mathrm{s}$ ($\mathrm{gs}[0]=0.938$, $\mathrm{gs}[27]=0.191$, $\max d_0^2 = 1.927 < 3.327$, $\mathrm{MeasUB128}=75.38\mathrm{b}$), making all $18/18$ Optimistic rows measured~\texttt{M}; and an order-6 $A_2$ column map (\texttt{a2\_column\_order6\_isometry}) with zero-gap staircase ($B=13, H_{\min}=11$ vs.\ $676$, $2197/2197$ exact weight~$1$) + Hermitian $0.5\times$ cuts Kiltz~$E^4$ by $289.9\times$/col ($274.2\mathrm{b}\to 189.6\mathrm{b}$ at $n=256$; $153.1\mathrm{b}\to 140.3\mathrm{b}$ at $n=140$; still slower than GLV~$\rho$ and Kangaroo).
+(6)~\textbf{v1.4.1 Unconditional Hidden-Work Reductions (\texttt{Exp24} Part~A.4 \& \texttt{V14UnconditionalUpgradesAndBarriers.lean}):} Removing four legacy overcharges and enabling three exact symmetries lowers strict P2 totals by $8.3$--$10.4\mathrm{b}$ at $n=256$ with zero new assumptions: (a)~exact $q_g$ Poisson-dual ball period $M_{\mathrm{fix}}$ (\texttt{Log2MFixOverY2}, $g=2, t=0.05$ err $1.95\times 10^{-10}$) plus Hermitian conjugate symmetry $0.5\times$ halving (\texttt{damped\_boxcar\_hermitian\_conjugate}, err $4.28\times 10^{-14}$), (b)~Lorentzian--Dirichlet adaptive precision ($C_L=1.570 \le 2.1$, geometric err $1.11\times 10^{-14}$), (c)~integer \texttt{effBdir}-sized Role-2 CRT counts (\texttt{k0\_moment\_crt\_modulus\_indep\_dB}), (d)~additive Stage-1 Hensel/NTT accounting (\texttt{S1A} vs.\ legacy \texttt{S1M}), (e)~$z=0$ self-square FWHT collapse (\texttt{z0\_self\_square\_fwht\_count}, err $5.00\times 10^{-16}$), (f)~$2\times$ half-coset central inversion (\texttt{half\_coset\_central\_inversion}, err $1.27\times 10^{-14}$), and (g)~half-integer union top bound (\texttt{ComputeChernoffDeltaBV141}) with monotonic Tier-B fallback $\min(\text{signOpsPrefixA}, \text{homOps})$ for $s > 14$. Table~\ref{tab:exp24-waterfall} tracks the $n=256$ transition.
 
 \begin{table}[htbp]
 \centering
-\caption{Step-by-step v1.3 $\to$ v1.4 waterfall at $n=256$ (\texttt{Exp24} Part~F.1), separating strict worst-case Stress-Test (P2 and 1s-Shifted) from average-case random-key expected dyadic ordering ($U_{10}$).}
+\caption{Step-by-step v1.3 $\to$ v1.4 $\to$ v1.4.1 waterfall at $n=256$ (\texttt{Exp24} Part~F.1), separating strict worst-case Stress-Test (\texttt{P2}, legacy Stage-1 \texttt{S1M}, additive \texttt{S1A}, and 1s-Shifted) from average-case random-key expected dyadic ordering ($U_{10}$, spatial $[0,Y)^d$ partition).}
 \label{tab:exp24-waterfall}
 \small
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Regime ($n=256$) & v1.3 P2 & v1.4 P2 ($A_2$-Ball, $\lambda=1$) B/A & $+1\mathrm{s}$-Shifted $[0,Y)$ & Rand-Key Expected ($U_{10}$) \\
+Regime ($n=256$) & v1.3 P2 & v1.4 P2 & v1.4.1 (\texttt{S1M}) & v1.4.1 (\texttt{S1A}) B/A & $+1\mathrm{s}$-Shifted & Rand-Key ($U_{10}$) \\
 \midrule
-$g=1$ Opt ($d=10, s=12$) & 145.05 & 142.60 / 143.35 & 134.49 & 119.25 \\
-$g=1$ Cons ($d=8, s=18$) & 156.27 & 154.32 / 154.51 & 148.72 & 133.70 \\
-$g=2$ Opt ($d=6, s=10$) & 118.33 & 115.55 / 116.28 & 110.08 & 101.27 \\
-$g=2$ Cons ($d=6, s=16$) & 125.92 & 123.14 / 123.03 & 117.67 & 108.86 \\
-$g=3$ Opt ($d=6, s=12$) & 114.44 & 109.72 / 110.50 & 103.14 &  96.60 \\
-$g=3$ Cons ($d=6, s=18$) & 122.78 & 118.06 / 117.78 & 111.48 & 104.94 \\
+$g=1$ Opt ($d=10, s=12$) & 145.05 & 142.60 & 137.25 & 132.68 / 132.98 & 124.57 & 109.34 \\
+$g=1$ Cons ($d=8, s=18$) & 156.27 & 154.32 & 148.20 & 144.03 / 144.22 & 138.43 & 123.41 \\
+$g=2$ Opt ($d=6, s=10$) & 118.33 & 115.55 & 111.25 & 106.41 / 106.66 & 100.95 &  92.14 \\
+$g=2$ Cons ($d=6, s=16$) & 125.92 & 123.14 & 117.81 & 112.97 / 113.08 & 107.51 &  98.70 \\
+$g=3$ Opt ($d=6, s=12$) & 114.44 & 109.72 & 107.29 & 101.51 / 101.82 &  94.92 &  88.39 \\
+$g=3$ Cons ($d=6, s=18$) & 122.78 & 118.06 & 113.96 & 108.18 / 108.34 & 101.59 &  95.05 \\
 \bottomrule
 \end{tabular}%
 }
@@ -104,35 +105,6 @@ Thm D + Cyclotomic & $R=210$ ($\Phi_{210}$), $s=2..12$; $3$ live curves & $(M_0,
 }
 \end{table}
 
-\paragraph{BeyondECDLP v1.4 Unconditional Upgrades, \texttt{GS28\_SQ} ($s=28$), and Kiltz~$E^4$ ($A_2$, $289.9\times$/col) (\texttt{Exp24}).}
-In \texttt{Exp24} (\texttt{GlvNetFwht.V14UnconditionalUpgradesAndBarriers}), v1.4 integrates ten unconditional inner/outer improvements and fixes without speculative Stage-1 assumptions:
-(1)~\textbf{1-Sided Shifted Dyadic $[0,Y)$ \& Expected-Time Ordering ($U_{10}$):} Shifting $z_i' = z_i + \lfloor Y/2\rfloor \in [0, Y)$ covers $k^d$ dyadic cells ($k = \lceil\log_2 Y\rceil$), lowering $n=256, d=10$ worst-case interval overhead to $37.00\mathrm{b}$ ($-3.00\mathrm{b}$ vs.\ bare $40.00\mathrm{b}$; $-8.12\mathrm{b}$ vs.\ 1s-Kiltz $45.12\mathrm{b}$). Sorting cells by descending intersection probability (\texttt{dyadic\_ordering\_monotone\_expected\_rank}) further cuts random-key expected rank on $Y=7131, d=10$ from $33.22\mathrm{b}\to 17.92\mathrm{b}$ ($p_{50}=12.76\mathrm{b}$, truncated Las Vegas $9.44\mathrm{b}$) and on $[0, 2^{13}{-}1)^{10}$ / Kiltz Lemma~2.1 ($200$ offsets, $12.99$ avg pieces) from $37.00\mathrm{b}\to 21.77\mathrm{b}$ ($-15.23\mathrm{b}$; reported separately from worst-case tables).
-(2)~\textbf{Exact $A_{2g}^{gd}$ Ball \& Optimal Poisson $\lambda=1.0$:} Sampling the exact hexagonal Voronoi ball removes the box-to-ball Stirling prefactor (\texttt{-2.89b} at $g=1, d=10$; \texttt{-3.22b} at $g=2$; \texttt{-4.65b} at $g=3$), while $\lambda = 1$ maximizes single-hit uniqueness $x e^{-x} \le e^{-1} = 36.79\%$ (\texttt{poisson\_uniqueness\_opt\_lambda\_one}; net $-2.45\mathrm{b}$, $-2.78\mathrm{b}$, $-4.21\mathrm{b}$).
-(3)~\textbf{Adaptive Primorials \& Adaptive $J \in \{0,4\}$:} Scaling $R=210 \to 2310$ ($9.625\times$, $\le 7.92\times 10^{-10}$ on $\ell=4621$) $\to 30030$ ($10.427\times$, verified via exact 3-prime NTT across all $120{,}120$ congruences mod~$120121$ in $0.345~\mathrm{s}$) removes prime-gap bloat, while adaptive $J=0$ wins $150/150$ 2D ($2^{19.81}$ vs.\ $J=4$ $2^{22.18}$) and $200/200$ 1D Siegel instances ($S_{ij}$ err $2.05\times 10^{-16}$).
-(4)~\textbf{Top-Level DC Split, Hub Negation Fix, \& \texttt{3-Eis-Square}:} Subtracting $\delta_{a=0}$ before XOR-convolution (\texttt{top\_level\_dc\_split\_xor\_identity}) retains $1.87\times 10^{-15}$ exact ($0.00$ FWHT $a=0$) accuracy where $(1+\tilde\theta_0)-1$ loses $100\%$ at $\tilde\theta_0 = 6.60\times 10^{-19}$; \texttt{hub\_negation\_fixes\_parity\_coset} confirms $z\mapsto -z$ fixes all $84/84$ parity cosets mod~$2$ while positive-definite \texttt{3-Eis-Square} restores $100\%$ PD Hermitian symmetry ($31/31$, $-1.39\mathrm{b}$).
-(5)~\textbf{Live \texttt{GS28\_SQ} ($s=28$) \& Kiltz~$E^4$ $A_2$ Map:} Exact $320$-bit \texttt{FixLllReduceGram} converges at $s=28$ in $5.85~\mathrm{s}$ ($\mathrm{gs}[0]=0.938$, $\mathrm{gs}[27]=0.191$, $\max d_0^2 = 1.927 < 3.327$, $\mathrm{MeasUB128}=75.38\mathrm{b}$), making all $18/18$ Optimistic rows measured~\texttt{M}; and an order-6 $A_2$ column map (\texttt{a2\_column\_order6\_isometry}) with zero-gap staircase ($B=13, H_{\min}=11$ vs.\ $676$, $2197/2197$ exact weight~$1$) + Hermitian $0.5\times$ cuts Kiltz~$E^4$ by $289.9\times$/col ($274.2\mathrm{b}\to 189.6\mathrm{b}$ at $n=256$; $153.1\mathrm{b}\to 140.3\mathrm{b}$ at $n=140$; still slower than GLV~$\rho$ and Kangaroo). Table~\ref{tab:exp24-waterfall} tracks the $n=256$ transition.
-
-\begin{table}[htbp]
-\centering
-\caption{Step-by-step v1.3 $\to$ v1.4 waterfall at $n=256$ (\texttt{Exp24} Part~F.1), separating strict worst-case Stress-Test (P2 and 1s-Shifted) from average-case random-key expected dyadic ordering ($U_{10}$).}
-\label{tab:exp24-waterfall}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Regime ($n=256$) & v1.3 P2 & v1.4 P2 ($A_2$-Ball, $\lambda=1$) B/A & $+1\mathrm{s}$-Shifted $[0,Y)$ & Rand-Key Expected ($U_{10}$) \\
-\midrule
-$g=1$ Opt ($d=10, s=12$) & 145.05 & 142.60 / 143.35 & 134.49 & 119.25 \\
-$g=1$ Cons ($d=8, s=18$) & 156.27 & 154.32 / 154.51 & 148.72 & 133.70 \\
-$g=2$ Opt ($d=6, s=10$) & 118.33 & 115.55 / 116.28 & 110.08 & 101.27 \\
-$g=2$ Cons ($d=6, s=16$) & 125.92 & 123.14 / 123.03 & 117.67 & 108.86 \\
-$g=3$ Opt ($d=6, s=12$) & 114.44 & 109.72 / 110.50 & 103.14 &  96.60 \\
-$g=3$ Cons ($d=6, s=18$) & 122.78 & 118.06 / 117.78 & 111.48 & 104.94 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
 \begin{table}[htbp]
 \centering
 \caption{One-by-one gated \texttt{Exp22} ablation at $n=256$: $U_0$ (\texttt{Exp21}), $+U_1$ ($R=210$), $+U_2$ (Dirichlet+Chernoff $\rho^*=1.50$), $+U_3/U_{4a}$ (rejected), $+U_5$ (ThmC+ $-0.69\mathrm{b}$), and $+U_6$ (ThmD Tier-A/Tier-B).}
@@ -149,35 +121,6 @@ $g=2$ Opt ($d=6, s=10$) & 118.54 & 116.07 & 114.29 & 0.00 (Rej) & 113.60 & 111.2
 $g=2$ Cons ($d=6, s=16$) & 131.17 & 128.70 & 126.65 & 0.00 (Rej) & 125.96 & 118.36 & 117.18 \\
 $g=3$ Opt ($d=6, s=12$) & 109.71 & 107.88 & 106.16 & 0.00 (Rej) & 105.47 & 100.96 & 100.22 \\
 $g=3$ Cons ($d=4, s=14$) & 119.74 & 117.91 & 115.97 & 0.00 (Rej) & 115.28 & 109.06 & 107.29 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\paragraph{BeyondECDLP v1.4 Unconditional Upgrades, \texttt{GS28\_SQ} ($s=28$), and Kiltz~$E^4$ ($A_2$, $289.9\times$/col) (\texttt{Exp24}).}
-In \texttt{Exp24} (\texttt{GlvNetFwht.V14UnconditionalUpgradesAndBarriers}), v1.4 integrates ten unconditional inner/outer improvements and fixes without speculative Stage-1 assumptions:
-(1)~\textbf{1-Sided Shifted Dyadic $[0,Y)$ \& Expected-Time Ordering ($U_{10}$):} Shifting $z_i' = z_i + \lfloor Y/2\rfloor \in [0, Y)$ covers $k^d$ dyadic cells ($k = \lceil\log_2 Y\rceil$), lowering $n=256, d=10$ worst-case interval overhead to $37.00\mathrm{b}$ ($-3.00\mathrm{b}$ vs.\ bare $40.00\mathrm{b}$; $-8.12\mathrm{b}$ vs.\ 1s-Kiltz $45.12\mathrm{b}$). Sorting cells by descending intersection probability (\texttt{dyadic\_ordering\_monotone\_expected\_rank}) further cuts random-key expected rank on $Y=7131, d=10$ from $33.22\mathrm{b}\to 17.92\mathrm{b}$ ($p_{50}=12.76\mathrm{b}$, truncated Las Vegas $9.44\mathrm{b}$) and on $[0, 2^{13}{-}1)^{10}$ / Kiltz Lemma~2.1 ($200$ offsets, $12.99$ avg pieces) from $37.00\mathrm{b}\to 21.77\mathrm{b}$ ($-15.23\mathrm{b}$; reported separately from worst-case tables).
-(2)~\textbf{Exact $A_{2g}^{gd}$ Ball \& Optimal Poisson $\lambda=1.0$:} Sampling the exact hexagonal Voronoi ball removes the box-to-ball Stirling prefactor (\texttt{-2.89b} at $g=1, d=10$; \texttt{-3.22b} at $g=2$; \texttt{-4.65b} at $g=3$), while $\lambda = 1$ maximizes single-hit uniqueness $x e^{-x} \le e^{-1} = 36.79\%$ (\texttt{poisson\_uniqueness\_opt\_lambda\_one}; net $-2.45\mathrm{b}$, $-2.78\mathrm{b}$, $-4.21\mathrm{b}$).
-(3)~\textbf{Adaptive Primorials \& Adaptive $J \in \{0,4\}$:} Scaling $R=210 \to 2310$ ($9.625\times$, $\le 7.92\times 10^{-10}$ on $\ell=4621$) $\to 30030$ ($10.427\times$, verified via exact 3-prime NTT across all $120{,}120$ congruences mod~$120121$ in $0.345~\mathrm{s}$) removes prime-gap bloat, while adaptive $J=0$ wins $150/150$ 2D ($2^{19.81}$ vs.\ $J=4$ $2^{22.18}$) and $200/200$ 1D Siegel instances ($S_{ij}$ err $2.05\times 10^{-16}$).
-(4)~\textbf{Top-Level DC Split, Hub Negation Fix, \& \texttt{3-Eis-Square}:} Subtracting $\delta_{a=0}$ before XOR-convolution (\texttt{top\_level\_dc\_split\_xor\_identity}) retains $1.87\times 10^{-15}$ exact ($0.00$ FWHT $a=0$) accuracy where $(1+\tilde\theta_0)-1$ loses $100\%$ at $\tilde\theta_0 = 6.60\times 10^{-19}$; \texttt{hub\_negation\_fixes\_parity\_coset} confirms $z\mapsto -z$ fixes all $84/84$ parity cosets mod~$2$ while positive-definite \texttt{3-Eis-Square} restores $100\%$ PD Hermitian symmetry ($31/31$, $-1.39\mathrm{b}$).
-(5)~\textbf{Live \texttt{GS28\_SQ} ($s=28$) \& Kiltz~$E^4$ $A_2$ Map:} Exact $320$-bit \texttt{FixLllReduceGram} converges at $s=28$ in $5.85~\mathrm{s}$ ($\mathrm{gs}[0]=0.938$, $\mathrm{gs}[27]=0.191$, $\max d_0^2 = 1.927 < 3.327$, $\mathrm{MeasUB128}=75.38\mathrm{b}$), making all $18/18$ Optimistic rows measured~\texttt{M}; and an order-6 $A_2$ column map (\texttt{a2\_column\_order6\_isometry}) with zero-gap staircase ($B=13, H_{\min}=11$ vs.\ $676$, $2197/2197$ exact weight~$1$) + Hermitian $0.5\times$ cuts Kiltz~$E^4$ by $289.9\times$/col ($274.2\mathrm{b}\to 189.6\mathrm{b}$ at $n=256$; $153.1\mathrm{b}\to 140.3\mathrm{b}$ at $n=140$; still slower than GLV~$\rho$ and Kangaroo). Table~\ref{tab:exp24-waterfall} tracks the $n=256$ transition.
-
-\begin{table}[htbp]
-\centering
-\caption{Step-by-step v1.3 $\to$ v1.4 waterfall at $n=256$ (\texttt{Exp24} Part~F.1), separating strict worst-case Stress-Test (P2 and 1s-Shifted) from average-case random-key expected dyadic ordering ($U_{10}$).}
-\label{tab:exp24-waterfall}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Regime ($n=256$) & v1.3 P2 & v1.4 P2 ($A_2$-Ball, $\lambda=1$) B/A & $+1\mathrm{s}$-Shifted $[0,Y)$ & Rand-Key Expected ($U_{10}$) \\
-\midrule
-$g=1$ Opt ($d=10, s=12$) & 145.05 & 142.60 / 143.35 & 134.49 & 119.25 \\
-$g=1$ Cons ($d=8, s=18$) & 156.27 & 154.32 / 154.51 & 148.72 & 133.70 \\
-$g=2$ Opt ($d=6, s=10$) & 118.33 & 115.55 / 116.28 & 110.08 & 101.27 \\
-$g=2$ Cons ($d=6, s=16$) & 125.92 & 123.14 / 123.03 & 117.67 & 108.86 \\
-$g=3$ Opt ($d=6, s=12$) & 114.44 & 109.72 / 110.50 & 103.14 &  96.60 \\
-$g=3$ Cons ($d=6, s=18$) & 122.78 & 118.06 / 117.78 & 111.48 & 104.94 \\
 \bottomrule
 \end{tabular}%
 }

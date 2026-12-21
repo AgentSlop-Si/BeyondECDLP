@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyondECDLP v1.4 — Interactive Itemized Cost &amp; Reviewer Sensitivity Guide</title>
+<title>BeyondECDLP v1.4.1 — Interactive Itemized Cost &amp; Reviewer Sensitivity Guide</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -147,20 +147,20 @@
 
   <div class="header-card">
     <div class="tag-row">
-      <span class="badge ok">BeyondECDLP v1.4 (Unconditional Only)</span>
+      <span class="badge ok">BeyondECDLP v1.4.1 (Unconditional Only)</span>
       <span class="badge info">Exp24 Parity &le; 0.01b</span>
-      <span class="badge ok">Lean 4.34.1: 208 Theorems / 19 Modules</span>
+      <span class="badge ok">Lean 4.34.1: 212 Theorems / 19 Modules</span>
       <span class="badge info">24 C# Suites / 45/45 Live Curve Keys</span>
     </div>
-    <h1>BeyondECDLP v1.4 — Itemized Cost Model &amp; Reviewer Sensitivity Guide</h1>
+    <h1>BeyondECDLP v1.4.1 — Itemized Cost Model &amp; Reviewer Sensitivity Guide</h1>
     <p>
       Interactive finite-size bit-operation and RAM analyzer synchronized verbatim with <code>Exp24_V14UnconditionalUpgradesAndBarriers.cs</code> and Lean 4 Module 19 (<code>V14UnconditionalUpgradesAndBarriers.lean</code>).
-      Incorporates measured Multi-<i>S<sub>I</sub></i> Gram&ndash;Schmidt vectors through <code>s = 28</code> (<code>GS12..28</code> — all 18 Optimistic rows measured <code>[M]</code>), exact <i>A</i><sub>2</sub><sup>gd</sup> Voronoi-ball Stirling elimination with optimal Poisson &lambda; = 1.0, adaptive primorial cyclotomic conductors &Phi;<sub>210</sub> / &Phi;<sub>2310</sub> / &Phi;<sub>30030</sub>, 1-sided shifted dyadic <code>[0, Y)</code>, optional random-key Expected-Time Dyadic ordering <code>U10</code>, and Upgraded Kiltz <i>E</i><sup>4</sup> (<i>A</i><sub>2</sub> column map, <code>290&times;/col</code>).
+      Combines v1.4 (measured Multi-<i>S<sub>I</sub></i> <code>GS12..28</code>, exact <i>A</i><sub>2</sub><sup>gd</sup> Voronoi-ball Stirling elimination with optimal Poisson &lambda; = 1.0, &Phi;<sub>210</sub>/&Phi;<sub>2310</sub>/&Phi;<sub>30030</sub>, 1-sided shifted dyadic <code>[0, Y)</code>, optional random-key <code>U10</code>, Upgraded Kiltz <i>E</i><sup>4</sup> <code>290&times;/col</code>) with v1.4.1's unconditional hidden-work reductions: exact <code>M<sub>fix</sub></code> radial period with Hermitian <code>0.5&times;</code> halving, Lorentzian-Dirichlet adaptive mode precision, <code>bDir</code>-sized Role-2 CRT, additive Stage-1 accounting, <code>z = 0</code> self-square collapse, <code>2&times;</code> central inversion on <code>(1/2 &Zopf;)<sup>s</sup></code>, and top-level DC split.
     </p>
     <div class="banner info">
-      <strong>Empirical vs. Analytic Boundary (Category A+B Only):</strong>
-      <strong>Measured Micro-Benchmarks</strong> cover Multi-<i>S<sub>I</sub></i> Siegel reduction (<code>s &le; 28</code>), <code>45/45</code> live key recoveries across <i>E</i>/&#x1D53D;<sub>43..3001</sub> (plus <code>5/5</code> negative controls), Gaudry/Coble gates, &Phi;<sub>30030</sub> 3-prime NTT in <code>0.345 s</code>, Kiltz <i>A</i><sub>2</sub> <code>B = 13</code> (<code>H<sub>min</sub> = 11</code> vs <code>676</code>), and 14 formalized v1.3+v1.4 barriers (plus 9 prior walls).
-      <strong>Finite-(<i>n, d</i>) Group Tables</strong> at <code>n = 140..2048</code> evaluate itemized Stage-1 + Stage-2 costs conditionally on Zhang's upstream Stage-1 quotient hypothesis, with worst-case bounds strictly separated from random-key expected-time <code>U10</code> estimates. Speculative unbuilt blind Stage-1 <i>E</i><sup>2</sup> directions remain strictly excluded.
+      <strong>Empirical vs. Analytic Boundary &amp; Kiltz Appendix C Caveat (Category A+B Only):</strong>
+      <strong>Measured Micro-Benchmarks</strong> cover Multi-<i>S<sub>I</sub></i> Siegel reduction (<code>s &le; 28</code>), <code>45/45</code> live key recoveries across <i>E</i>/&#x1D53D;<sub>43..3001</sub> (plus <code>5/5</code> negative controls), Gaudry/Coble gates, &Phi;<sub>30030</sub> 3-prime NTT in <code>0.345 s</code>, Kiltz <i>A</i><sub>2</sub> <code>B = 13</code> (<code>H<sub>min</sub> = 11</code> vs <code>676</code>), exact <i>q<sub>g</sub></i> Poisson-dual &amp; Hermitian/Lorentzian <code>C<sub>L</sub> = 1.570 &le; 2.1</code> checks, and 14 formalized v1.3+v1.4 barriers (plus 9 prior walls).
+      <strong>Finite-(<i>n, d</i>) Group Tables</strong> at <code>n = 140..2048</code> evaluate itemized Stage-1 + Stage-2 costs conditionally on Zhang's upstream Stage-1 quotient hypothesis, with worst-case bounds strictly separated from random-key <code>U10</code> estimates. Per Kiltz <code>2612.03048v1</code> Appendix C (Theorem C.1), <code>(1 + log2(2Y) + log2(n+2))^d</code> represents a telescoping sum of Gaussian edge-smoothing widths &sigma;<sub>j</sub> = <i>L<sub>i</sub></i>/2<sup>j</sup> rather than disjoint spatial sub-boxes, so <code>U10</code> applies only to spatial shifted-dyadic <code>[0, Y)</code> covers and cannot truncate Theorem C.1 smoothing scales.
     </div>
   </div>
 
@@ -168,9 +168,10 @@
   <div class="card">
     <h2>Interactive Cost &amp; Sensitivity Controls</h2>
     <div class="preset-bar" id="preset-bar">
-      <button class="btn" id="btn-p1" onclick="applyPreset('P1')">Preset 1: Paper Optimistic (v1.4)</button>
-      <button class="btn active" id="btn-p2" onclick="applyPreset('P2')">Preset 2: Reviewer Stress-Test [Default]</button>
+      <button class="btn" id="btn-p1" onclick="applyPreset('P1')">Preset 1: Paper Optimistic (v1.4.1)</button>
+      <button class="btn active" id="btn-p2" onclick="applyPreset('P2')">Preset 2: Reviewer Stress-Test (v1.4.1) [Default]</button>
       <button class="btn" id="btn-p3" onclick="applyPreset('P3')">Preset 3: Strict Upstream Audit</button>
+      <button class="btn" id="btn-v14" onclick="applyPreset('V14')">Legacy v1.4 (Exp24 Base)</button>
       <button class="btn" id="btn-v13" onclick="applyPreset('V13')">Legacy v1.3 (Exp23 Base)</button>
       <button class="btn" id="btn-v12" onclick="applyPreset('V12')">Legacy v1.2 (Exp22 Base)</button>
     </div>
@@ -273,6 +274,12 @@
           <option value="1">512 MB Workstation Cap (ThmD/U5/DFS)</option>
         </select>
       </label>
+      <label class="ctrl">Stage-1 Accounting
+        <select id="sel-s1" onchange="recomputeAll()">
+          <option value="0" selected>Additive LogAdd2 (v1.4.1 Default)</option>
+          <option value="1">Legacy Stage-1 Multiplier (v1.4 / P3)</option>
+        </select>
+      </label>
     </div>
 
     <!-- Live KPIs -->
@@ -308,8 +315,8 @@
       <div id="itemized-table-box"></div>
     </div>
     <div class="card">
-      <h3>Panel 1B: Exp24 Part F.1 v1.3 &rarr; v1.4 Waterfall at <i>n</i> = 256</h3>
-      <p class="small">Strict separation between worst-case v1.4 Stress-Test P2 (with/without 1-sided shifted dyadic <code>[0, Y)</code>) and average-case random-key <code>U10</code> expected dyadic ordering.</p>
+      <h3>Panel 1B: Exp24 Part F.1 v1.3 &rarr; v1.4 &rarr; v1.4.1 Waterfall at <i>n</i> = 256</h3>
+      <p class="small">Progression from v1.3 &rarr; v1.4 &rarr; v1.4.1 (<code>S1M</code> legacy Stage-1 mult &rarr; <code>S1A</code> additive Stage-1) &rarr; 1s-Shifted <code>[0, Y)</code> &rarr; random-key <code>U10</code>.</p>
       <div id="waterfall-box"></div>
     </div>
   </div>
@@ -318,22 +325,22 @@
   <div class="grid-2" style="margin-top: 16px;">
     <div class="card">
       <h3>Panel 2: Finite-<i>n</i> Scaling Chart (<i>n</i> = 140 .. 2048)</h3>
-      <p class="small">Active v1.4 configuration vs. classical baseline (GLV-&rho; / Pollard-&rho; / GTD / Kangaroo) across the selected genus <i>g</i>.</p>
+      <p class="small">Active configuration vs. classical baseline (GLV-&rho; / Pollard-&rho; / GTD / Kangaroo) across the selected genus <i>g</i>.</p>
       <div class="svg-box" id="scaling-svg-box"></div>
     </div>
     <div class="card">
-      <h3>Panel 6: Upstream Literature &amp; v1.4 Reconciliation (#G = 2^256)</h3>
-      <p class="small">Reconciles published &amp; external audits alongside Upgraded Kiltz <i>E</i><sup>4</sup> (<i>A</i><sub>2</sub> column map + ZeroGap + Hermitian) and v1.4 presets at 256-bit group order.</p>
+      <h3>Panel 6: Upstream Literature &amp; v1.4.1 Reconciliation (#G = 2^256)</h3>
+      <p class="small">Reconciles published &amp; external audits alongside Upgraded Kiltz <i>E</i><sup>4</sup> (<i>A</i><sub>2</sub> column map + ZeroGap + Hermitian) and v1.4.1 presets at 256-bit group order.</p>
       <div id="reconciliation-box"></div>
     </div>
   </div>
 
   <!-- Panel 3: Master 3-Tier Sensitivity Table -->
   <div class="card" style="margin-top: 16px;">
-    <h2>Panel 3: Master v1.4 Unconditional Worst-Case 3-Tier Table (<i>n</i> = 140 .. 2048, <i>g</i> = 1, 2, 3)</h2>
+    <h2>Panel 3: Master v1.4.1 Unconditional Worst-Case 3-Tier Table (<i>n</i> = 140 .. 2048, <i>g</i> = 1, 2, 3)</h2>
     <p class="small">
-      All <code>P1..P3</code> columns report <strong>strict worst-case</strong> bounds (no expected dyadic shortcut).
-      Measured Multi-<i>S<sub>I</sub></i> 320-bit Gram&ndash;Schmidt anchors now extend through <code>s = 28</code> (<code>GS12..28</code>), so <strong>all 18/18 Optimistic rows</strong> carry the measured badge <code>[M]</code> (and Conservative rows <code>s &le; 28</code> are also directly interpolated from measured profiles).
+      All <code>P1..P3</code> columns report <strong>strict worst-case</strong> bounds (no expected dyadic shortcut; <code>P1/P2</code> use v1.4.1 additive Stage-1, <code>P3</code> keeps legacy Stage-1 multiplier &amp; <code>M<sub>box</sub></code>).
+      Measured Multi-<i>S<sub>I</sub></i> 320-bit Gram&ndash;Schmidt anchors extend through <code>s = 28</code> (<code>GS12..28</code>), so <strong>all 18/18 Optimistic rows</strong> carry <code>[M]</code>.
     </p>
     <div class="table-scroll" id="master-table-box"></div>
   </div>
@@ -581,6 +588,76 @@ function computeChernoffDeltaB(copies, logMbox, rho, tailBitsReq, exactA2) {
   return hi / Math.LN2;
 }
 
+function log2MFixOverY2(g, d) {
+  var p = 2 * g + 1;
+  var gd = g * d;
+  var sumLogFact = 0.0;
+  for (var m = 2; m <= gd; m++) sumLogFact += log2(m);
+  var logDet = (p - 2) * log2(p) - (p - 1);
+  return (sumLogFact - gd * log2(Math.PI) + 0.5 * d * logDet) / gd;
+}
+
+function computeChernoffDeltaBV141(g, d, logMfix, Rp, tailBitsReq) {
+  var p = 2 * g + 1;
+  var logDet = (p - 2) * log2(p) - (p - 1);
+  var sHi = Rp / (1.0 + Rp);
+  var ss = [];
+  for (var i = 0; i < 19; i++) ss.push(sHi * (i + 1) / 20.0);
+  var lo = 1e-6, hi = 200.0;
+  function evalTail(u) {
+    var best = 1e9;
+    for (var i = 0; i < 19; i++) {
+      var sVal = ss[i];
+      var decay = u * (1.0 - sVal) * Rp;
+      if (decay < 0.02) continue;
+      var logT = log2(sVal * u / Math.PI) - logMfix;
+      var logTheta;
+      if (g === 1) {
+        if (logT > -35.0) logTheta = log2(thetaA2Real(Math.pow(2.0, logT)));
+        else logTheta = log2(2.0 / Math.sqrt(3.0)) - logT;
+      } else {
+        var arg2 = 2.0 / (p * Math.pow(2.0, logT));
+        var th3 = (logT <= -8.0) ? 1.0 : theta3Real(arg2);
+        logTheta = -0.5 * logDet - g * logT + 2.0 * g * log2(th3);
+      }
+      var val = u * (sVal - (1.0 - sVal) * Rp) / Math.LN2 - log2(1.0 - Math.exp(-decay)) + d * logTheta;
+      if (val < best) best = val;
+    }
+    return best;
+  }
+  while (evalTail(hi) > -tailBitsReq) hi *= 2.0;
+  for (var it = 0; it < 44; it++) {
+    var mid = 0.5 * (lo + hi);
+    if (evalTail(mid) <= -tailBitsReq) hi = mid;
+    else lo = mid;
+  }
+  return hi / Math.LN2;
+}
+
+function effectiveLorentzianBAcc(bAcc, dB, logMfix, Rp) {
+  var u = Math.max(1e-6, dB * Math.LN2);
+  var logPHalf = log2(0.5 * (1.0 + Rp)) + logMfix;
+  var logXi0 = log2((1.0 + Rp) * u / (2.0 * Math.PI));
+  var targetWork = 0.0;
+  for (var i = 0; i < 64; i++) {
+    var t = (i + 0.5) / 64.0;
+    var logRatio = log2(t) + logPHalf - logXi0;
+    var drop = (logRatio > 20.0) ? logRatio : 0.5 * log2(1.0 + Math.pow(2.0, 2.0 * logRatio));
+    var bXi = Math.max(64.0, bAcc - drop);
+    targetWork += bXi * log2(bXi);
+  }
+  targetWork /= 64.0;
+  var minWork = 64.0 * log2(64.0);
+  if (targetWork <= minWork) return 64.0;
+  var lo = 64.0, hi = bAcc;
+  for (var it = 0; it < 24; it++) {
+    var mid = 0.5 * (lo + hi);
+    if (mid * log2(mid) >= targetWork) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
 function chernoffThetaUBScaledV14(gsProf, scaleY, bReq) {
   var s = gsProf.length;
   var bestBits = 1e9;
@@ -623,22 +700,31 @@ function evalV14Budget(g, n, d, isCons, cfg) {
   var tailBits = cfg.fullTail ? Math.max(64.0, 0.50 * n) : Math.max(48.0, 0.26 * n);
   var chernCopies = cfg.useExactA2Chernoff ? (g * d) : d;
   var logMbox = log2(0.5 * chernCopies) + 2.0 * logY;
+  var logMfixOverY2 = cfg.useV141Upgrades
+    ? (cfg.useExactBallLambda1 ? log2MFixOverY2(g, d) : log2(0.5 * g * d))
+    : log2(0.5 * g * d);
+  var logMfix = logMfixOverY2 + 2.0 * logY;
 
-  var rhoGrid = cfg.useV13Inner ? [1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 3.00, 3.50, 4.00, 5.00] : [1.50];
+  var rhoGrid = cfg.useV141Upgrades
+    ? [0.35, 0.50, 0.75, 1.00, 1.25, 1.50, 2.00, 3.00]
+    : (cfg.useV13Inner ? [1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 3.00, 3.50, 4.00, 5.00] : [1.50]);
   var rScale = cfg.useV13Inner ? 1.0 : Math.pow(0.96, Math.max(0, s - 12));
   var ub14Cache = {};
-  function getUb14(k) {
-    if (ub14Cache[k] === undefined) {
-      ub14Cache[k] = chernoffThetaUBScaledV14(gsProf, Math.pow(2.0, k) * rScale, 14.0);
+  function getUb14(kArg) {
+    if (ub14Cache[kArg] === undefined) {
+      ub14Cache[kArg] = chernoffThetaUBScaledV14(gsProf, Math.pow(2.0, kArg) * rScale, 14.0);
     }
-    return ub14Cache[k];
+    return ub14Cache[kArg];
   }
   var best = { total: 1e9 };
 
   for (var ri = 0; ri < rhoGrid.length; ri++) {
     var rho = rhoGrid[ri];
-    var dB = computeChernoffDeltaB(chernCopies, logMbox, rho, tailBits, cfg.useExactA2Chernoff);
+    var dB = cfg.useV141Upgrades
+      ? computeChernoffDeltaBV141(g, d, logMfix, rho, tailBits)
+      : computeChernoffDeltaB(chernCopies, logMbox, rho, tailBits, cfg.useExactA2Chernoff);
     var bAcc = effBdir + dB;
+    var bAccWork = cfg.useV141Upgrades ? effectiveLorentzianBAcc(bAcc, dB, logMfix, rho) : bAcc;
 
     var primR = 210, minPrimeBits = 21.4;
     if (cfg.useAdaptivePrimorial) {
@@ -646,7 +732,9 @@ function evalV14Budget(g, n, d, isCons, cfg) {
       else if (2.0 * logY >= 36.0) { primR = 2310; minPrimeBits = 25.0; }
     }
     var primeBits = Math.max(minPrimeBits, 2.0 * logY + 0.01);
-    var nRns = Math.max(3, Math.ceil(bAcc / primeBits));
+    var nRns = cfg.useV141Upgrades
+      ? Math.max(3, Math.ceil((effBdir + 2.0) / primeBits))
+      : Math.max(3, Math.ceil(bAcc / primeBits));
     var primeGapBits = Math.max(0.0, primeBits - 2.0 * logY);
 
     var intBare = 0.5 * d * log2(n);
@@ -664,7 +752,10 @@ function evalV14Budget(g, n, d, isCons, cfg) {
     var cycSave = -log2(2.0 * primR / phiPrim(primR));
     var yPow = (cfg.useY6 ? 6.0 : 4.0) * logY;
     var radRhoShift = log2(rho / 4.0);
-    var outerCore = yPow + intervalBits + log2(2.0 * d) + cycSave + radRhoShift;
+    var radTerm = cfg.useV141Upgrades
+      ? (log2(0.5 * (1.0 + rho)) + logMfixOverY2)
+      : (log2(2.0 * d) + radRhoShift);
+    var outerCore = yPow + intervalBits + cycSave + radTerm;
 
     var radixSlack = 0.0;
     if (cfg.radixMode > 0) {
@@ -688,50 +779,80 @@ function evalV14Budget(g, n, d, isCons, cfg) {
     var stirlBits = cfg.useExactBallLambda1 ? 0.0 : (0.5 * d * log2(2.0 * Math.PI * Math.E / 12.0) + log2(boxRatio));
     var crtBits = log2(nRns) + primeGapBits;
     var logNnodes = 2.0 * logY;
-    var nttPadBits = Math.ceil(logNnodes + 1.0) - logNnodes;
-    var eLift = Math.ceil(bAcc / pBits);
-    var liftBits = 2.0 * log2(eLift + 1.0) + 1.0;
+    var nttPadStage1 = Math.ceil(logNnodes + 1.0) - logNnodes;
+    var eLift = Math.ceil((cfg.useV141Upgrades ? effBdir : bAcc) / pBits);
+    var liftBitsFull = 2.0 * log2(eLift + 1.0) + 1.0;
+    var nttPadBits = (cfg.useV141Upgrades && !cfg.legacyStage1Mult) ? 0.0 : nttPadStage1;
+    var liftBits = (cfg.useV141Upgrades && !cfg.legacyStage1Mult) ? 1.0 : liftBitsFull;
+    var stage1Bits = (cfg.useV141Upgrades && !cfg.legacyStage1Mult)
+      ? (logNnodes + log2(Math.max(1.0, logNnodes) * 64.0) + 2.0 * log2(eLift + 1.0) + nttPadStage1)
+      : -1000.0;
     var legOC = (g === 1 ? 0.2660 : (g === 2 ? 0.2663 : 0.2760));
     var itemizedExtra = cfg.keepLegacyOuterC
       ? (2.0 * legOC * Math.sqrt(n) - 3.129 + log2(nRns) - log2(g === 1 ? 9.0 : (g === 2 ? 6.0 : 3.0)) - cycSave)
       : (stirlBits + crtBits + nttPadBits + liftBits + radixSlack);
 
-    var fwhtsPerLevel = 4 + 2 * kBatches;
-    var cpxMulsPerLevel = 2 + kBatches;
+    var fwhtsPerLevel = cfg.useV141Upgrades ? (2 + 2 * kBatches) : (4 + 2 * kBatches);
+    var cpxMulsPerLevel = cfg.useV141Upgrades ? (1 + kBatches) : (2 + kBatches);
+    var effMaxD0Sq = cfg.useV141Upgrades
+      ? Math.max(0.25, maxD0Sq - 0.25 * gsProf[gsProf.length - 1])
+      : maxD0Sq;
     var mskCnt = Math.pow(2.0, s);
     var JMax = Math.max(16, Math.ceil(log2(bAcc)) + 4);
+    var JStart = cfg.useV141Upgrades ? 4 : 5;
 
-    var bestThmD = 1e9, bestPk = bAcc, bestJ = 5;
+    var bestThmD = 1e9, bestPk = bAcc, bestJ = JStart;
     var fwhtOps = 0.0, signOpsPrefixA = 0.0;
 
-    for (var k0 = 0; k0 < 5; k0++) {
-      var Bk0 = bAcc + 0.75 * Math.pow(2.0, k0 + 1) * maxD0Sq * Math.PI / Math.LN2;
+    for (var k0 = 0; k0 < JStart; k0++) {
+      var Bk0 = bAccWork + 0.75 * Math.pow(2.0, k0 + 1) * effMaxD0Sq * Math.PI / Math.LN2;
       var fwhtAct0 = (cfg.useV13Inner && k0 === 0) ? 0.0 : fwhtsPerLevel;
       var rAdd0 = fwhtAct0 * 2.0 * s + (cfg.useV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
-      var rMul0 = cfg.useV13Inner ? (2.0 + 3.0 * Math.max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel);
+      var rMul0 = cfg.useV141Upgrades
+        ? (2.0 + 3.0 * kBatches)
+        : (cfg.useV13Inner ? (2.0 + 3.0 * Math.max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel));
       fwhtOps += mskCnt * (rAdd0 * Bk0 + rMul0 * Bk0 * log2(Bk0));
       if (k0 >= 1) {
-        var ub0 = getUb14(k0);
-        signOpsPrefixA += mskCnt * Math.pow(2.0, Math.max(0.0, ub0 + 0.5)) * 64.0;
+        if (cfg.useV141Upgrades) {
+          var ubHalfK0 = getUb14(k0 - 2);
+          signOpsPrefixA += Math.pow(2.0, Math.max(s, ubHalfK0 - 1.0)) * 64.0;
+        } else {
+          var ub0 = getUb14(k0);
+          signOpsPrefixA += mskCnt * Math.pow(2.0, Math.max(0.0, ub0 + 0.5)) * 64.0;
+        }
       }
     }
-    for (var J = 5; J <= JMax; J++) {
-      if (J > 5) {
+    for (var J = JStart; J <= JMax; J++) {
+      if (J > JStart) {
         var km = J - 1;
-        var Bk = bAcc + 0.75 * Math.pow(2.0, km + 1) * maxD0Sq * Math.PI / Math.LN2;
+        var Bk = bAccWork + 0.75 * Math.pow(2.0, km + 1) * effMaxD0Sq * Math.PI / Math.LN2;
         var rAdd = fwhtsPerLevel * 2.0 * s + (cfg.useV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
-        var rMul = cfg.useV13Inner ? (2.0 + 3.0 * Math.max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel);
+        var rMul = cfg.useV141Upgrades
+          ? (2.0 + 3.0 * kBatches)
+          : (cfg.useV13Inner ? (2.0 + 3.0 * Math.max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel));
         fwhtOps += mskCnt * (rAdd * Bk + rMul * Bk * log2(Bk));
-        var ubLogPts = getUb14(km);
-        signOpsPrefixA += mskCnt * Math.pow(2.0, Math.max(0.0, ubLogPts + 0.5)) * 64.0;
+        if (cfg.useV141Upgrades) {
+          var ubHalfK = getUb14(km - 2);
+          signOpsPrefixA += Math.pow(2.0, Math.max(s, ubHalfK - 1.0)) * 64.0;
+        } else {
+          var ubLogPts = getUb14(km);
+          signOpsPrefixA += mskCnt * Math.pow(2.0, Math.max(0.0, ubLogPts + 0.5)) * 64.0;
+        }
       }
-      var chernTopLogPts = chernoffThetaUBScaledV14(gsProf, Math.pow(2.0, J) * rScale, bAcc + 12.0);
-      var logPTopA = log2(1.5) + s + Math.max(1.0, chernTopLogPts + 2.0);
-      var logPTop = (cfg.mode === 0) ? logPTopA : Math.min(logPTopA, log2(1.5) + s + Math.max(1.0, chernTopLogPts - 3.5));
-      var BJ = bAcc + Math.pow(2.0, J) * maxD0Sq * Math.PI / Math.LN2;
+      var logPTopA, logPTop;
+      if (cfg.useV141Upgrades) {
+        var halfUnionTop = chernoffThetaUBScaledV14(gsProf, Math.pow(2.0, J - 2) * rScale, bAcc + 12.0);
+        logPTopA = log2(1.5) + Math.max(s, halfUnionTop - 1.0);
+        logPTop = (cfg.mode === 0) ? logPTopA : Math.min(logPTopA, log2(1.5) + Math.max(s, halfUnionTop - 4.5));
+      } else {
+        var chernTopLogPts = chernoffThetaUBScaledV14(gsProf, Math.pow(2.0, J) * rScale, bAcc + 12.0);
+        logPTopA = log2(1.5) + s + Math.max(1.0, chernTopLogPts + 2.0);
+        logPTop = (cfg.mode === 0) ? logPTopA : Math.min(logPTopA, log2(1.5) + s + Math.max(1.0, chernTopLogPts - 3.5));
+      }
+      var BJ = bAcc + Math.pow(2.0, J) * effMaxD0Sq * Math.PI / Math.LN2;
       var logTopOps;
       if (cfg.useV13Inner) {
-        var bShellMean = Math.max(64.0, (2.0 / (s + 2.0)) * (bAcc + 12.0) + 32.0);
+        var bShellMean = Math.max(64.0, (2.0 / (s + 2.0)) * (bAccWork + 12.0) + 32.0);
         logTopOps = logPTop + log2(6.0 * bShellMean + 3.0 * bShellMean * log2(bShellMean));
       } else {
         logTopOps = logPTop + log2(10.0 * BJ + 4.0 * BJ * log2(BJ));
@@ -746,7 +867,9 @@ function evalV14Budget(g, n, d, isCons, cfg) {
       } else {
         var mHom = 16.0 + 4.0 * (s - 12);
         var homOps = mHom * 2.0 * mskCnt * (fwhtsPerLevel * 2.0 * s * 96.0 + 3.0 * cpxMulsPerLevel * 96.0 * log2(96.0));
-        logSignOps = log2(homOps);
+        logSignOps = cfg.useV141Upgrades
+          ? Math.min(log2(Math.max(1.0, signOpsA)), log2(homOps))
+          : log2(homOps);
       }
       var totIn = logAdd2(logAdd2(log2(fwhtOps), logTopOps), logSignOps);
       if (totIn < bestThmD) { bestThmD = totIn; bestJ = J; bestPk = BJ; }
@@ -755,18 +878,21 @@ function evalV14Budget(g, n, d, isCons, cfg) {
     var isoBits = cfg.useExactBallLambda1
       ? log2((g === 1 ? 1.0 : (g === 2 ? 6.0 : 12.0)) * Math.E)
       : log2(g === 1 ? 2.0 : (g === 2 ? 12.0 : 24.0));
-    var nativeTot = outerCore + itemizedExtra + bestThmD + isoBits;
+    var stage2Native = outerCore + itemizedExtra + bestThmD + isoBits;
+    var nativeTot = (cfg.useV141Upgrades && !cfg.legacyStage1Mult) ? logAdd2(stage1Bits, stage2Native) : stage2Native;
 
     var seqPeakBytes = 3.0 * mskCnt * 2.0 * (bestPk / 8.0);
-    var simPeakBytes = (2.0 + kBatches) * mskCnt * 2.0 * (bestPk / 8.0);
+    var simPeakBytes = (cfg.useV141Upgrades ? (1.0 + kBatches) : (2.0 + kBatches)) * mskCnt * 2.0 * (bestPk / 8.0);
     var u5Bytes = 4.0 * mskCnt * 2.0 * (bAcc / 8.0);
     var dfsBytes = (4.0 * s * s + 12.0 * s) * (bAcc / 8.0);
 
     var innerCPlus = log2(s + 1) + 2.0 * s;
     var momIsoCPlus = log2(1.0 + totalCoords) + isoBits;
-    var bflyU2 = log2(2.0 * bAcc + 3.0 * bAcc * log2(bAcc) / (2.0 * s));
-    var u5Tot = outerCore + itemizedExtra + (innerCPlus - 0.69) + momIsoCPlus + bflyU2;
-    var dfsTot = outerCore + itemizedExtra + innerCPlus + momIsoCPlus + bflyU2;
+    var bflyU2 = log2(2.0 * bAccWork + 3.0 * bAccWork * log2(bAccWork) / (2.0 * s));
+    var u5Stage2 = outerCore + itemizedExtra + (innerCPlus - 0.69) + momIsoCPlus + bflyU2;
+    var dfsStage2 = outerCore + itemizedExtra + innerCPlus + momIsoCPlus + bflyU2;
+    var u5Tot = (cfg.useV141Upgrades && !cfg.legacyStage1Mult) ? logAdd2(stage1Bits, u5Stage2) : u5Stage2;
+    var dfsTot = (cfg.useV141Upgrades && !cfg.legacyStage1Mult) ? logAdd2(stage1Bits, dfsStage2) : dfsStage2;
 
     var total = nativeTot, activeRam = seqPeakBytes, activeMode = "ThmD";
     if (cfg.ramCap) {
@@ -780,12 +906,12 @@ function evalV14Budget(g, n, d, isCons, cfg) {
     if (total < best.total) {
       best = {
         d: d, s: s, logY: logY, bestJ: bestJ, nRns: nRns, kBatches: kBatches, primR: primR,
-        yPow: yPow, cycSave: cycSave, radRhoShift: radRhoShift, outerCore: outerCore,
+        yPow: yPow, cycSave: cycSave, radRhoShift: radRhoShift, radTermBits: radTerm, outerCore: outerCore,
         intervalBits: intervalBits, stirlBits: stirlBits, crtBits: crtBits, nttPadBits: nttPadBits,
-        liftBits: liftBits, radixSlackBits: radixSlack, itemizedExtraBits: itemizedExtra,
+        liftBits: liftBits, stage1Bits: stage1Bits, radixSlackBits: radixSlack, itemizedExtraBits: itemizedExtra,
         innerBits: bestThmD + isoBits, bestThmD: bestThmD, isoBits: isoBits,
         total: total, nativeTotal: nativeTot, peakPrec: bestPk, rhoStar: rho,
-        bAcc: bAcc, effBdir: effBdir, dB: dB,
+        bAcc: bAcc, bAccWork: bAccWork, effBdir: effBdir, dB: dB,
         seqPeakBytes: seqPeakBytes, simPeakBytes: simPeakBytes, u5Bytes: u5Bytes, dfsBytes: dfsBytes,
         activeRam: activeRam, activeMode: activeMode, profileMeasured: profMeas
       };
@@ -827,13 +953,15 @@ function fmtBytes(b) {
 
 function setSel(id, v) { document.getElementById(id).value = String(v); }
 var activePreset = "P2";
-var activeVersion = "V14";
+var activeVersion = "V141";
 
 function getCfgFromUI() {
   return {
     useV13Inner: activeVersion !== "V12",
-    useGS28: activeVersion === "V14",
-    useAdaptivePrimorial: activeVersion === "V14",
+    useGS28: activeVersion === "V14" || activeVersion === "V141",
+    useAdaptivePrimorial: activeVersion === "V14" || activeVersion === "V141",
+    useV141Upgrades: activeVersion === "V141",
+    legacyStage1Mult: document.getElementById("sel-s1").value === "1",
     useExactBallLambda1: document.getElementById("sel-ball").value === "1",
     mode: parseInt(document.getElementById("sel-mode").value, 10),
     useExactA2Chernoff: document.getElementById("sel-a2").value === "1",
@@ -850,30 +978,34 @@ function getCfgFromUI() {
 
 function applyPreset(name) {
   activePreset = name;
-  var btns = ["p1", "p2", "p3", "v13", "v12"];
+  var btns = ["p1", "p2", "p3", "v14", "v13", "v12"];
   for (var i = 0; i < btns.length; i++) {
     document.getElementById("btn-" + btns[i]).className = "btn" + (btns[i].toUpperCase() === name ? " active" : "");
   }
   if (name === "P1") {
-    activeVersion = "V14";
+    activeVersion = "V141";
     setSel("sel-mode", 1); setSel("sel-a2", 0); setSel("sel-tail", 0); setSel("sel-ball", 1);
-    setSel("sel-int", 0); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0);
+    setSel("sel-int", 0); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0); setSel("sel-s1", 0);
   } else if (name === "P2") {
+    activeVersion = "V141";
+    setSel("sel-mode", 1); setSel("sel-a2", 1); setSel("sel-tail", 1); setSel("sel-ball", 1);
+    setSel("sel-int", 1); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0); setSel("sel-s1", 0);
+  } else if (name === "P3") {
+    activeVersion = "V141";
+    setSel("sel-mode", 0); setSel("sel-a2", 1); setSel("sel-tail", 1); setSel("sel-ball", 0);
+    setSel("sel-int", 2); setSel("sel-expdy", 0); setSel("sel-breq", 100); setSel("sel-y6", 1); setSel("sel-rad", 2); setSel("sel-s1", 1);
+  } else if (name === "V14") {
     activeVersion = "V14";
     setSel("sel-mode", 1); setSel("sel-a2", 1); setSel("sel-tail", 1); setSel("sel-ball", 1);
-    setSel("sel-int", 1); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0);
-  } else if (name === "P3") {
-    activeVersion = "V14";
-    setSel("sel-mode", 0); setSel("sel-a2", 1); setSel("sel-tail", 1); setSel("sel-ball", 0);
-    setSel("sel-int", 2); setSel("sel-expdy", 0); setSel("sel-breq", 100); setSel("sel-y6", 1); setSel("sel-rad", 2);
+    setSel("sel-int", 1); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0); setSel("sel-s1", 1);
   } else if (name === "V13") {
     activeVersion = "V13";
     setSel("sel-mode", 1); setSel("sel-a2", 1); setSel("sel-tail", 1); setSel("sel-ball", 0);
-    setSel("sel-int", 1); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0);
+    setSel("sel-int", 1); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0); setSel("sel-s1", 1);
   } else if (name === "V12") {
     activeVersion = "V12";
     setSel("sel-mode", 1); setSel("sel-a2", 0); setSel("sel-tail", 0); setSel("sel-ball", 0);
-    setSel("sel-int", 0); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0);
+    setSel("sel-int", 0); setSel("sel-expdy", 0); setSel("sel-breq", 1); setSel("sel-y6", 0); setSel("sel-rad", 0); setSel("sel-s1", 1);
   }
   recomputeAll();
 }
@@ -890,16 +1022,28 @@ function renderItemizedPanel(res, cfg) {
   var rows = [
     ["Stage-1 Y-Power (" + (cfg.useY6 ? "Y^6" : "Y^4") + ")", res.yPow.toFixed(2) + "b"],
     ["Outer Interval (" + intModeLabel(cfg) + ")", res.intervalBits.toFixed(2) + "b"],
-    ["Block Search log2(2d)", log2(2 * res.d).toFixed(2) + "b"],
     ["Adaptive Primorial Cut (R=" + res.primR + ")", res.cycSave.toFixed(2) + "b"],
-    ["Radial Window Shift log2(rho*/4) [rho*=" + res.rhoStar.toFixed(2) + "]", res.radRhoShift.toFixed(2) + "b"],
+    [cfg.useV141Upgrades
+      ? ("Radial Period log2((1+Rp)/2 * M_fix/Y^2) [Herm 0.5x, Rp=" + res.rhoStar.toFixed(2) + "]")
+      : ("Block Search + Window log2(2d * rho*/4) [rho*=" + res.rhoStar.toFixed(2) + "]"),
+      (cfg.useV141Upgrades ? res.radTermBits : (log2(2 * res.d) + res.radRhoShift)).toFixed(2) + "b"],
     ["Prefactor: " + (cfg.useExactBallLambda1 ? "Exact A2-Ball (No Stirling)" : "Stirling Box/Ball Ratio"), res.stirlBits.toFixed(2) + "b"],
-    ["Prefactor: RNS Primes log2(nRns)+gap [nRns=" + res.nRns + "]", res.crtBits.toFixed(2) + "b"],
-    ["Prefactor: NTT Pow2 Padding & Lift Tree", (res.nttPadBits + res.liftBits).toFixed(2) + "b"],
+    [cfg.useV141Upgrades
+      ? ("Role-2 CRT Primes (bDir-sized) [nRns=" + res.nRns + "]")
+      : ("Prefactor: RNS Primes log2(nRns)+gap [nRns=" + res.nRns + "]"),
+      res.crtBits.toFixed(2) + "b"],
+    [(cfg.useV141Upgrades && !cfg.legacyStage1Mult)
+      ? "Prefactor: Smooth-Prime Margin (Stage-1 Additive)"
+      : "Prefactor: NTT Pow2 Padding & Lift Tree",
+      (res.nttPadBits + res.liftBits).toFixed(2) + "b"],
     ["Prefactor: Discrete Radix Slack", res.radixSlackBits.toFixed(2) + "b"],
+    ["Effective Lorentzian bAcc_work / Worst bAcc", res.bAccWork.toFixed(0) + "b / " + res.bAcc.toFixed(0) + "b"],
     ["Stage-2 Theorem D (+U7+U8 k=" + res.kBatches + ", J*=" + res.bestJ + ")", res.bestThmD.toFixed(2) + "b"],
     ["Isolation Factor (" + (cfg.useExactBallLambda1 ? "Optimal lambda=1.0" : "Legacy lambda=0.5") + ")", res.isoBits.toFixed(2) + "b"]
   ];
+  if (cfg.useV141Upgrades && !cfg.legacyStage1Mult) {
+    rows.push(["Stage-1 Additive Cost (combined via LogAdd2)", res.stage1Bits.toFixed(2) + "b"]);
+  }
   var h = "<table><thead><tr><th class='left'>Budget Component</th><th>Cost (bits)</th></tr></thead><tbody>";
   for (var i = 0; i < rows.length; i++) {
     h += "<tr><td class='left'>" + rows[i][0] + "</td><td>" + rows[i][1] + "</td></tr>";
@@ -917,21 +1061,25 @@ function renderWaterfallPanel() {
     [3, 6, false, "g=3 Opt (d=6, s=12)"],
     [3, 6, true, "g=3 Cons (d=6, s=18)"]
   ];
-  var cV13P2B = { useV13Inner: true, useGS28: false, useAdaptivePrimorial: false, useExactBallLambda1: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var cV14P2B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var cV14P2A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var cShiftB  = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var cExpB    = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: true,  bReqMult: 1, useY6: false, radixMode: 0 };
+  var cV13P2B = { useV13Inner: true, useGS28: false, useAdaptivePrimorial: false, useExactBallLambda1: false, useV141Upgrades: false, legacyStage1Mult: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cV14P2B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: false, legacyStage1Mult: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cV141S1M = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cV141B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cV141A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cShiftB = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var cExpB   = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: true,  bReqMult: 1, useY6: false, radixMode: 0 };
 
-  var h = "<div class='table-scroll'><table><thead><tr><th class='left'>Case (n=256)</th><th>v1.3 P2</th><th>v1.4 P2 B/A</th><th>+1s-Shifted</th><th>Rand Expected</th></tr></thead><tbody>";
+  var h = "<div class='table-scroll'><table><thead><tr><th class='left'>Case (n=256)</th><th>v1.3</th><th>v1.4</th><th>v1.4.1 S1M</th><th>v1.4.1 S1A B/A</th><th>+1s-Shifted</th><th>Rand U10</th></tr></thead><tbody>";
   for (var i = 0; i < setups.length; i++) {
     var g = setups[i][0], d = setups[i][1], isC = setups[i][2], lbl = setups[i][3];
     var r13  = evalV14Budget(g, 256, d, isC, cV13P2B);
-    var r14B = evalV14Budget(g, 256, d, isC, cV14P2B);
-    var r14A = evalV14Budget(g, 256, d, isC, cV14P2A);
+    var r14  = evalV14Budget(g, 256, d, isC, cV14P2B);
+    var r141M = evalV14Budget(g, 256, d, isC, cV141S1M);
+    var r141B = evalV14Budget(g, 256, d, isC, cV141B);
+    var r141A = evalV14Budget(g, 256, d, isC, cV141A);
     var rSh  = evalV14Budget(g, 256, d, isC, cShiftB);
     var rEx  = evalV14Budget(g, 256, d, isC, cExpB);
-    h += "<tr><td class='left'>" + lbl + "</td><td>" + r13.total.toFixed(2) + "b</td><td><strong>" + r14B.total.toFixed(2) + "/" + r14A.total.toFixed(2) + "</strong></td><td>" + rSh.total.toFixed(2) + "b</td><td>" + rEx.total.toFixed(2) + "b</td></tr>";
+    h += "<tr><td class='left'>" + lbl + "</td><td>" + r13.total.toFixed(2) + "</td><td>" + r14.total.toFixed(2) + "</td><td>" + r141M.total.toFixed(2) + "</td><td><strong>" + r141B.total.toFixed(2) + "/" + r141A.total.toFixed(2) + "</strong></td><td>" + rSh.total.toFixed(2) + "b</td><td>" + rEx.total.toFixed(2) + "b</td></tr>";
   }
   h += "</tbody></table></div>";
   document.getElementById("waterfall-box").innerHTML = h;
@@ -970,7 +1118,7 @@ function renderScalingChart(g, isCons, cfg) {
     svg += "<text x='" + xS(i) + "' y='" + (H - 12) + "' fill='#cbd8f5' font-size='10.5' text-anchor='middle'>" + ns[i] + "</text>";
     svg += "<text x='" + xS(i) + "' y='" + (yS(ptsV[i]) - 8) + "' fill='#9fc6ff' font-size='9.5' text-anchor='middle'>" + ptsV[i].toFixed(0) + "b</text>";
   }
-  svg += "<rect x='56' y='6' width='12' height='4' fill='#5ea1ff'/><text x='72' y='11' fill='#e6ecf8' font-size='10'>Active v1.4 Config</text>";
+  svg += "<rect x='56' y='6' width='12' height='4' fill='#5ea1ff'/><text x='72' y='11' fill='#e6ecf8' font-size='10'>Active Config</text>";
   svg += "<rect x='190' y='6' width='12' height='4' fill='#f5b952'/><text x='206' y='11' fill='#f5b952' font-size='10'>" + getClassicalBaseline(g, 256).label + "</text>";
   svg += "</svg>";
   document.getElementById("scaling-svg-box").innerHTML = svg;
@@ -982,15 +1130,15 @@ function renderReconciliationPanel() {
     ["Kiltz E^4 baseline (Exp24 Part B.3, comp-sum 228.1b)", 274.2, "#ff6b7d"],
     ["Burkett formal E[eps] binom(D+80,80) audit", 267.5, "#ff6b7d"],
     ["Chai-Fan / bare Zhang Y^6 + (1+log)^d", 234.0, "#ff6b7d"],
-    ["BeyondECDLP v1.4 Strict Upstream P3 (Cons)", 219.6, "#f5b952"],
-    ["BeyondECDLP v1.4 Strict Upstream P3 (Opt)", 211.0, "#f5b952"],
+    ["BeyondECDLP v1.4.1 Strict Upstream P3 (Cons)", 217.7, "#f5b952"],
+    ["BeyondECDLP v1.4.1 Strict Upstream P3 (Opt)", 209.2, "#f5b952"],
     ["Kiltz E^4 + A2 ColMap + ZeroGap + Herm (290x/col)", 189.6, "#f5b952"],
-    ["BeyondECDLP v1.4 Reviewer Stress P2 (Cons)", 154.5, "#f5b952"],
-    ["BeyondECDLP v1.4 Reviewer Stress P2 (Opt)", 143.3, "#5ea1ff"],
+    ["BeyondECDLP v1.4.1 Reviewer Stress P2 (Cons)", 143.9, "#f5b952"],
     ["Actual 6-Fold GLV Pollard Rho (secp256k1)", 141.6, "#ffffff"],
-    ["BeyondECDLP v1.4 Optimistic P1 (C=0, Opt)", 137.3, "#4ce39c"],
-    ["Genus-2 (y^2=x^5+a) v1.4 P2 Stress (Cons)", 123.0, "#4ce39c"],
-    ["Genus-3 (y^2=x^7+1) v1.4 P2 Stress (Cons)", 112.3, "#4ce39c"]
+    ["BeyondECDLP v1.4.1 Reviewer Stress P2 (Opt, Tier-A / B=132.7)", 133.0, "#5ea1ff"],
+    ["BeyondECDLP v1.4.1 Optimistic P1 (C=0, Opt)", 127.7, "#4ce39c"],
+    ["Genus-2 (y^2=x^5+a) v1.4.1 P2 Stress (Cons)", 113.1, "#4ce39c"],
+    ["Genus-3 (y^2=x^7+1) v1.4.1 P2 Stress (Cons)", 103.6, "#4ce39c"]
   ];
   var h = "<table><thead><tr><th class='left'>#G = 2^256 Model / Audit</th><th>Bit-Ops</th><th style='width:34%'>Relative Scale</th></tr></thead><tbody>";
   for (var i = 0; i < items.length; i++) {
@@ -1003,13 +1151,13 @@ function renderReconciliationPanel() {
 
 function renderMasterTable() {
   var ns = [140, 256, 384, 521, 1024, 2048];
-  var p1B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: false, fullTail: false, intervalMode: 0, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var p1A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 0, useExactA2Chernoff: false, fullTail: false, intervalMode: 0, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var p2B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var p2A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var p2Sh = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
-  var p2C = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0, ramCap: true };
-  var p3A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: false, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 2, expectedDyadicOrdering: false, bReqMult: 100, useY6: true, radixMode: 2 };
+  var p1B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: false, fullTail: false, intervalMode: 0, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var p1A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 0, useExactA2Chernoff: false, fullTail: false, intervalMode: 0, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var p2B = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var p2A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var p2Sh = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 3, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0 };
+  var p2C = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: true, useV141Upgrades: true, legacyStage1Mult: false, mode: 1, useExactA2Chernoff: true, fullTail: true, intervalMode: 1, expectedDyadicOrdering: false, bReqMult: 1, useY6: false, radixMode: 0, ramCap: true };
+  var p3A = { useV13Inner: true, useGS28: true, useAdaptivePrimorial: true, useExactBallLambda1: false, useV141Upgrades: true, legacyStage1Mult: true, mode: 0, useExactA2Chernoff: true, fullTail: true, intervalMode: 2, expectedDyadicOrdering: false, bReqMult: 100, useY6: true, radixMode: 2 };
 
   var h = "<table><thead><tr><th>n</th><th>g</th><th>P1 Opt (B/A, d*)</th><th>P1 Cons (B/A, d*)</th><th>P2 Stress Opt (B/A, GS)</th><th>P2 Stress Cons (B/A)</th><th>P2+Shift (O)</th><th>P2 &le; 512MB (O/C)</th><th>P3 Upst (O/C)</th><th>Baseline</th></tr></thead><tbody>";
   for (var ni = 0; ni < ns.length; ni++) {
@@ -1063,7 +1211,7 @@ function recomputeAll() {
     ? "<span class='badge ok'>Measured GS (s &le; " + gsMaxS + ")</span>"
     : "<span class='badge warn'>Extrapolated GS (s &gt; " + gsMaxS + ")</span>";
 
-  document.getElementById("kpi-bacc").innerHTML = res.bAcc.toFixed(0) + "b (dB=" + res.dB.toFixed(0) + "b)";
+  document.getElementById("kpi-bacc").innerHTML = res.bAccWork.toFixed(0) + "b eff (" + res.bAcc.toFixed(0) + "b peak)";
   document.getElementById("kpi-rns").innerHTML = "Phi_" + res.primR + " | " + res.nRns + " RNS | k=" + res.kBatches + " | J*=" + res.bestJ;
 
   document.getElementById("kpi-ram").innerHTML = res.activeMode + ": " + fmtBytes(res.activeRam);

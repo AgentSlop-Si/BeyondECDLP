@@ -253,3 +253,7 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.poincare_linear_ratio_forces_quad_height
 #print axioms GlvNetFwht.glv_140_minkowski_and_carry_ball_obstruction
 #print axioms GlvNetFwht.blind_stage1_dft_and_v14_thresholds
+#print axioms GlvNetFwht.half_coset_central_inversion
+#print axioms GlvNetFwht.z0_self_square_fwht_count
+#print axioms GlvNetFwht.damped_boxcar_hermitian_conjugate
+#print axioms GlvNetFwht.k0_moment_crt_modulus_indep_dB

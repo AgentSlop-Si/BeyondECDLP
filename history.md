@@ -2,6 +2,22 @@
 
 ## 21 December 2026
 
+### BeyondECDLP, version 1.4.1 (Unconditional Hidden-Work Reductions, `gaussian.tex` Deduplication, & 4 Lean Theorems — Local Save)
+
+- **Experimental Suite #24 ([`Exp24_V14UnconditionalUpgradesAndBarriers.cs`](experiments/beyond-ecdlp/Exp24_V14UnconditionalUpgradesAndBarriers.cs), `22/22 checks PASSED in 46.90 s`):**
+  - **Seven Unconditional Category A+B Hidden-Work Reductions (`[A.4]` & `EvalV14Budget`):**
+    1. Exact $`q_g`$ Poisson-dual ball period `Log2MFixOverY2` (`g=2, t=0.05 err=1.95E-010`) + exact Hermitian conjugate radial DFT `0.5x` halving (`Herm err=4.28E-014`).
+    2. Lorentzian–Dirichlet adaptive precision (`EffectiveLorentzianBAcc`: `64` bins, `24` bisections, $`C_L=1.570 \le 2.1`$, geometric err `1.11E-014`).
+    3. Integer `effBdir`-sized Role-2 CRT counts (`k0_moment_crt_modulus_indep_dB`).
+    4. Additive Stage-1 Hensel/NTT accounting (`S1A` vs. legacy multiplicative `S1M`).
+    5. $`z=0`$ self-square FWHT collapse (`z0_self_square_fwht_count`, err `5.00E-016`).
+    6. $`2\times`$ half-coset central inversion (`half_coset_central_inversion`, err `1.27E-014`).
+    7. Half-integer union top bound (`ComputeChernoffDeltaBV141`) with monotonic Tier-B fallback `min(signOpsPrefixA, homOps)` for $`s > 14`$.
+  - **Measured `GS28_SQ` (`Part D`) & Kiltz $`E^4 + A_2`$ Preservation:** `GS28_SQ` converged in `5.73 s` (`gs[0]=0.938`, `gs[27]=0.191`, `maxD0^2=1.927 < 3.327`, `MeasUB128=75.38b`). Upgraded Kiltz $`E^4 + A_2`$ (`Part B`: `189.6b` at `n=256`, `140.3b` at `n=140`) was intentionally kept untouched, and Kiltz Appendix C's telescoping edge-smoothing caveat is documented on `U10`.
+  - **Updated v1.4.1 Strict Worst-Case 3-Tier Audit (`F.1`–`F.3`):** At $`n=256`$, P2 Conservative (`s=18/10`) `secp256k1` stands at `143.8/143.9b` (`P3`: `209.2/217.7b`) vs. GLV $`\rho`$ `141.6b`, while additive Stage-1 brings conditional P2 Opt (`s=12`) to `132.7/133.0b` (`137.25b` legacy S1M) and P1 Opt to `127.4/127.7b` (unbreakable); all $`140`$-bit $`g=1`$ tiers stay `>= 96.7b > 82.1b` Kangaroo. Genus-2 P2 reaches `106.4b` Opt / `113.1b` Cons (`-29.5b` vs. $`\rho`$) and Genus-3 P2 reaches `98.8b` Opt / `103.6b` Cons (`-26.0b` vs. GTD `129.6b`) across `n = 256..2048`.
+- **Lean 4 Module #19 ([`V14UnconditionalUpgradesAndBarriers.lean`](lean/beyond-ecdlp/GlvNetFwht/V14UnconditionalUpgradesAndBarriers.lean)):** Appended **4** zero-`sorry`, zero-warning theorems (`half_coset_central_inversion`, `z0_self_square_fwht_count`, `damped_boxcar_hermitian_conjugate`, `k0_moment_crt_modulus_indep_dB`), bringing `GlvNetFwht` to **212 theorems across 19 modules** (`3,296` jobs, `{propext, Classical.choice, Quot.sound}` only).
+- **Bugfix, [`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html), TeX, & Local Packaging:** Fixed the `\label{tab:exp24-waterfall}` triplication bug in `build/gaussian.tex`, fixed TeX markup typos in `abstract.tex` / `scope.tex`, upgraded `cost-guide.html` (`cscript //nologo` parity: `F1_maxDiff=0.004933b`, `F2_maxDiff=0.049458b`, exit `0`), synced all `.tex`/`.md` files, and rebuilt `hexagon-source.zip` + SHA-256 checksums locally (`paper.pdf` remains v1.2 CI artifact until next push).
+
 ### BeyondECDLP, version 1.4 (Unconditional Upgrades, `GS28`, Kiltz $`A_2`$, Expected Dyadic $`U_{10}`$, Eight Barriers, & Lean Module #19 — Local Save)
 
 - **Experimental Suite #24 ([`Exp24_V14UnconditionalUpgradesAndBarriers.cs`](experiments/beyond-ecdlp/Exp24_V14UnconditionalUpgradesAndBarriers.cs), `21/21 checks PASSED in 97.32 s`):**

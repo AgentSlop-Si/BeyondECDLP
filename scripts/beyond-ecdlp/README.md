@@ -13,8 +13,8 @@ From the repository root:
 # Regenerate hexagon-source.zip, hexagon-source.sha256, and SHA256SUMS.txt after TeX edits
 .\scripts\beyond-ecdlp\build_hexagon_zip.ps1
 
-# Compile and run Exp22 (or pass -All to run Exp1..Exp22)
-.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 22
+# Compile and run Exp24 (or pass -All to run Exp1..Exp24)
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 24
 ```
 
 ## Linux / macOS / GNU Make

@@ -338,4 +338,116 @@ theorem blind_stage1_dft_and_v14_thresholds :
      (2135 : ℚ) / 10 < 2751 / 10 ∧ (2945 : ℚ) / 10 < 5276 / 10 ∧ (4167 : ℚ) / 10 < 10406 / 10) := by
   norm_num
 
+/-! ## v1.4.1 Unconditional Hidden-Work Reductions (`209`–`212`) -/
+
+/-- **Theorem 15 (v1.4.1 `A.4`: Exact `2x` Central Inversion on `(1/2)ℤ^s` at `z = 0`).**
+Negating `v i = n i + (a i)/2` sends `n i ↦ -n i - a i`, preserving the characteristic coset `a`
+while leaving the quadratic form `v ⬝ᵥ Ω.mulVec v` invariant identically. -/
+theorem half_coset_central_inversion {s : ℕ} (n : Fin s → ℤ) (a : Fin s → Fin 2)
+    (Ω : Matrix (Fin s) (Fin s) ℝ) :
+    let v : Fin s → ℝ := fun i => (n i : ℝ) + ((a i : ℕ) : ℝ) / 2
+    let n' : Fin s → ℤ := fun i => -n i - ((a i : ℕ) : ℤ)
+    (∀ i, (n' i : ℝ) + ((a i : ℕ) : ℝ) / 2 = -v i) ∧
+    ((-v) ⬝ᵥ Ω.mulVec (-v) = v ⬝ᵥ Ω.mulVec v) := by
+  intro v n'
+  constructor
+  · intro i
+    simp [v, n']
+    ring
+  · rw [Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg]
+
+/-- **Theorem 16 (v1.4.1 `A.4`: `z = 0` Self-Square Collapse in Theorem D).**
+At `z = 0`, `θ_a(Ω, 0)² = ∑ d, θ_{a+d}(2Ω, 0) * θ_d(2Ω, 0)` reduces to one self-square
+XOR-convolution (`1` forward FWHT + squaring + inverse FWHT), cutting `(4 + 2k)` FWHTs and
+`(2 + k)` complex products to `(2 + 2k)` FWHTs and `(1 + k)` products per level. -/
+theorem z0_self_square_fwht_count {s : ℕ} (hs : 1 ≤ s) (k : ℕ)
+    (Z : (Fin s → ZMod 2) → ℂ) (a : Fin s → ZMod 2) :
+    (4 + 2 * k) - (2 + 2 * k) = 2 ∧
+    (2 + k) - (1 + k) = 1 ∧
+    2 + 2 * k < 4 + 2 * k ∧
+    1 + k < 2 + k ∧
+    (∑ b : Fin s → ZMod 2, Z (a + b) * Z b =
+      (((2 : ℝ) ^ s : ℝ)⁻¹ : ℂ) *
+        ∑ ξ : Fin s → ZMod 2,
+          ((-1 : ℂ) ^ (dotZMod2 a ξ)) * (whtComplex Z ξ) ^ 2) := by
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  simpa [sq] using (riemann_2s_duplication_xor_conv hs Z Z a).1
+
+/-- **Theorem 17 (v1.4.1 `A.4`: Hermitian Conjugate Halving for Real Damped-Boxcar Filters).**
+For any real radial weight `f : Fin P → ℝ` (`P > 0`) and frequency `ξ ≤ P`, conjugating the DFT
+at `ξ` equals evaluating the DFT at `P - ξ`, unconditionally halving radial Stage-2 evaluations. -/
+theorem damped_boxcar_hermitian_conjugate {P : ℕ} (hP : 0 < P)
+    (f : Fin P → ℝ) {ξ : ℕ} (hξ : ξ ≤ P) :
+    starRingEnd ℂ
+        (∑ r : Fin P, (f r : ℂ) *
+          Complex.exp (-2 * Real.pi * Complex.I * ((ξ * r.val : ℕ) : ℂ) / (P : ℂ))) =
+      ∑ r : Fin P, (f r : ℂ) *
+        Complex.exp (-2 * Real.pi * Complex.I * (((P - ξ) * r.val : ℕ) : ℂ) / (P : ℂ)) := by
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  have hPne : (P : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hP.ne'
+  rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
+  congr 1
+  have hsub : (((P - ξ) * r.val : ℕ) : ℂ) = ((P : ℂ) - (ξ : ℂ)) * (r.val : ℂ) := by
+    rw [Nat.cast_mul, Nat.cast_sub hξ]
+  have hconj :
+      starRingEnd ℂ (-2 * ↑Real.pi * Complex.I * ((ξ * r.val : ℕ) : ℂ) / (P : ℂ)) =
+        2 * ↑Real.pi * Complex.I * ((ξ : ℂ) * (r.val : ℂ)) / (P : ℂ) := by
+    simp [Nat.cast_mul, map_ofNat, mul_comm, mul_left_comm, mul_assoc]
+  have hexp_split :
+      -2 * ↑Real.pi * Complex.I * (((P - ξ) * r.val : ℕ) : ℂ) / (P : ℂ) =
+        -((r.val : ℂ) * (2 * ↑Real.pi * Complex.I)) +
+          2 * ↑Real.pi * Complex.I * ((ξ : ℂ) * (r.val : ℂ)) / (P : ℂ) := by
+    rw [hsub]
+    field_simp [hPne]
+    ring
+  rw [hconj, hexp_split, Complex.exp_add]
+  have hper : Complex.exp (-((r.val : ℂ) * (2 * ↑Real.pi * Complex.I))) = 1 := by
+    have hmul : -((r.val : ℂ) * (2 * ↑Real.pi * Complex.I)) = ((-r.val : ℤ) : ℂ) * (2 * ↑Real.pi * Complex.I) := by
+      push_cast
+      ring
+    rw [hmul, Complex.exp_int_mul_two_pi_mul_I]
+  rw [hper, one_mul]
+
+/-- **Theorem 18 (v1.4.1 `A.4`: `K = 0` Integer Moment CRT Uniqueness Independent of `dB`).**
+With exact weight `1` (`K = 0`) and wraparound `< 1/4`, rounding recovers `M_true` exactly, and
+`2 * 2^bDir ≤ Q` uniquely lifts `M_true` mod `Q` independently of internal float damping `dB`. -/
+theorem k0_moment_crt_modulus_indep_dB (bDir dB : ℕ) (Q M_true M_round M_mod : ℤ)
+    (approx : ℝ)
+    (herr : |approx - (M_true : ℝ)| < (1 : ℝ) / 4)
+    (hround : |(M_round : ℝ) - approx| ≤ (1 : ℝ) / 2)
+    (hb_true : |M_true| < (2 : ℤ) ^ bDir)
+    (hb_mod : |M_mod| < (2 : ℤ) ^ bDir)
+    (hQ : 2 * (2 : ℤ) ^ bDir ≤ Q)
+    (hmod : Q ∣ (M_mod - M_true)) :
+    M_round = M_true ∧ M_mod = M_true ∧ (2 : ℤ) ^ bDir ≤ (2 : ℤ) ^ (bDir + dB) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have htri : |((M_round - M_true : ℤ) : ℝ)| < 1 := by
+      have hid : ((M_round - M_true : ℤ) : ℝ) = ((M_round : ℝ) - approx) + (approx - (M_true : ℝ)) := by
+        push_cast; ring
+      rw [hid]
+      have hle := abs_add_le ((M_round : ℝ) - approx) (approx - (M_true : ℝ))
+      linarith
+    have hint : |M_round - M_true| < 1 := by
+      have hcast : ((|M_round - M_true| : ℤ) : ℝ) < (1 : ℤ) := by
+        simpa [Int.cast_abs] using htri
+      exact_mod_cast hcast
+    exact sub_eq_zero.mp (Int.abs_lt_one_iff.mp hint)
+  · rcases hmod with ⟨t, ht⟩
+    have hdiff : |M_mod - M_true| < Q := by
+      have htri : |M_mod - M_true| ≤ |M_mod| + |M_true| := by
+        simpa [sub_eq_add_neg, abs_neg] using abs_add_le M_mod (-M_true)
+      linarith
+    have hpowpos : (0 : ℤ) < (2 : ℤ) ^ bDir := by positivity
+    have hQpos : 0 < Q := by linarith
+    have habsQ : |M_mod - M_true| = Q * |t| := by
+      rw [ht, abs_mul, abs_of_pos hQpos]
+    have ht0 : t = 0 := by
+      by_contra hne
+      have ht1 : 1 ≤ |t| := Int.one_le_abs hne
+      nlinarith
+    rw [ht0, mul_zero] at ht
+    omega
+  · exact pow_le_pow_right₀ (by norm_num) (Nat.le_add_right bDir dB)
+
 end GlvNetFwht

@@ -35,7 +35,7 @@ Beyond Table~\ref{tab:barriers}, \texttt{Exp23} Part~E verifies six v1.3 obstruc
 (2)~\emph{Case~1 vs.\ Case~2 lift-noise rationality:} while exact integer CRT combinations cancel arbitrary $p\cdot k_j$ multiples ($10/10$), irrational Poisson--Gaussian weights scramble non-zero quadratic $p\cdot k_j$ noise ($10/10$ fail at $p=1009$);
 (3)~\emph{Exhaustive Diophantine separation:} $\min_{1\le h < \ell} S(h)Y^2 \ge 0.9922$ at $\ell=1009, 10007$ ($d=2..5$);
 (4)~\emph{Witt-index $E^2$ root bound:} $1+x_0^2\equiv 0 \pmod{\ell}$ admits strictly $2$ roots, locking complete sums onto $E^4$ ($\delta = 6144^s$);
-(5)~\emph{140-bit Puzzle~\#140 floor:} generic Kangaroo stays at $82.1\mathrm{b}$ vs.\ $\ge 106.6\mathrm{b}$ ($g=1$, v1.4) and $\ge 88.4\mathrm{b}$ ($g=3$, \texttt{P2+Shift}); and
+(5)~\emph{140-bit Puzzle~\#140 floor:} generic Kangaroo stays at $82.1\mathrm{b}$ vs.\ $\ge 96.7\mathrm{b}$ ($g=1$, v1.4.1 \texttt{P2+Shift}) and $\ge 80.5\mathrm{b}$ ($g=3$ hyperelliptic, \texttt{P2+Shift}); and
 (6)~\emph{EDS quadratic height:} division polynomials on $y^2=x^3+17, P=(-2,3)$ grow as $\log_2|\psi_{14}|/14^2 = 1.044$ ($204.5\mathrm{b} = \Theta(m^2)$).
 
 In \texttt{Exp24} Part~E (\texttt{V14UnconditionalUpgradesAndBarriers}), v1.4 formalizes eight additional obstructions closing further escape routes:
@@ -44,14 +44,14 @@ In \texttt{Exp24} Part~E (\texttt{V14UnconditionalUpgradesAndBarriers}), v1.4 fo
 (3)~\emph{Full 4-line Cauchy--Schwarz Diophantine LB:} unconditional $\min S(h)/\mathrm{bound} = 1.0001\times \ge 1.00$ across all $h\not\equiv 0 \pmod{\ell}$ for $\ell\in\{1009,10007\}, d=2..6$ (\texttt{cauchy\_schwarz\_diophantine\_lb});
 (4)~\emph{Rational-exp denominator \& Chebyshev/Remez $(4/b)^K$ blowup:} $(a/3)^{256}$ incurs $405.8\mathrm{b}$ denominators while Chebyshev degree $K_{\deg}=114..378$ forces $\log_2|c_K| = 1049\mathrm{b}..1697\mathrm{b}$ across $\alpha\in\{1..10\}$;
 (5)~\emph{Poincar\'e cube smooth-lift $\Theta(n^2)$ height:} on $E/\Z: y^2=x^3+9408, P=(1,97)$ (a smooth mod-3 lift of $E/\F_{79}: y^2=x^3+7, (1,18)$), exact EDS iteration hits $\log_2|W_{18}| = 817.4\mathrm{b} = 2.523\cdot n^2$ with $\gcd(W_{17},W_{18})=1$ (\texttt{poincare\_linear\_ratio\_forces\_quad\_height});
-(6)~\emph{Higher-$k$ orbits, carry-coupled $B=25$, & odd-cycle $B=601$:} circular orbits drop $(5,3,2)$ at $B=17, k=2,4,8$; carry-coupled $B=25$ ($13$ orbits) fails $d=2$ for $R\le 25$; $B=601, h=1$ needs $H=271 > H_{\min}=223$ ($+48$ shells) for odd $D_w^*$;
+(6)~\emph{Higher-$k$ orbits, carry-coupled $B=25$, \& odd-cycle $B=601$:} circular orbits drop $(5,3,2)$ at $B=17, k=2,4,8$; carry-coupled $B=25$ ($13$ orbits) fails $d=2$ for $R\le 25$; $B=601, h=1$ needs $H=271 > H_{\min}=223$ ($+48$ shells) for odd $D_w^*$;
 (7)~\emph{140-bit GLV Minkowski wall:} \texttt{secp256k1} GLV basis vectors satisfy $|v_1|=127.87\mathrm{b}, |v_2|=128.13\mathrm{b}$ ($\det = \ell$), locking all 140-bit Babai coordinates above $125.7\mathrm{b} > 120\mathrm{b}$ (\texttt{glv\_140\_minkowski\_and\_carry\_ball\_obstruction}); and
 (8)~\emph{Blind Stage-1 $49\times 49$ DFT flatness:} an unassisted 2D indicator $C_{\mathrm{real}}(L,R)$ on $E/\F_{1009}: y^2=x^3+11$ ($N=967$, $3$ hits) has $2401/2401$ ($100.0\%$) nonzero 2D DFT modes, while 140b multipoint requires $81.76\mathrm{b}$ $\F_p$-muls + $2^{70}$ space.
-Table~\ref{tab:reconcile} reconciles published, upgraded Kiltz, and external 256-bit audits directly against our v1.4 presets.
+Table~\ref{tab:reconcile} reconciles published, upgraded Kiltz, and external 256-bit audits directly against our v1.4.1 presets.
 
 \begin{table}[htbp]
 \centering
-\caption{Upstream literature \& v1.4 audit reconciliation at $\#G = 2^{256}$ (\texttt{Exp24} Part~F.3). Speculative unbuilt blind Stage-1 $E^2$ linear-in-$z_j$ Kummer directions remain strictly fenced outside v1.4 models, reinforced by the $100.0\%$ flat 2D DFT negative result in \texttt{Exp24} Part~E.8.}
+\caption{Upstream literature \& v1.4.1 audit reconciliation at $\#G = 2^{256}$ (\texttt{Exp24} Part~F.3). Speculative unbuilt blind Stage-1 $E^2$ linear-in-$z_j$ Kummer directions remain strictly fenced outside v1.4.1 models, reinforced by the $100.0\%$ flat 2D DFT negative result in \texttt{Exp24} Part~E.8.}
 \label{tab:reconcile}
 \small
 \resizebox{\textwidth}{!}{%
@@ -63,13 +63,14 @@ Cypher Stack external strict Zhang audit & Bare Zhang, no Thm~D / C+ / $R=210$ /
 Kiltz $E^4$ baseline (\texttt{Exp24} Part~B.3; comp-sum $228.1\mathrm{b}$) & $\delta=6144$, $b=256$ & $274.2\mathrm{b}$ \\
 Burkett formal $E[\varepsilon_{1..4}]$ audit (\texttt{Exp19}) & $\binom{D+80}{80}$ complete sum & $>267.5\mathrm{b}$ \\
 Chai--Fan / bare Zhang strict bound & $Y^6 + (1+\log)^d$ & $\sim 234.0\mathrm{b}$ \\
-BeyondECDLP v1.4 Strict Upstream Audit (P3) & Tier-A + $A_2$ + $Y^6$ + $100{\times}\,b_{\mathrm{req}}$ + 2s-Kiltz + $B^g$ & $211.0\mathrm{b}$ Opt / $219.6\mathrm{b}$ Cons \\
+BeyondECDLP v1.4.1 Strict Upstream Audit (P3) & Tier-A + $A_2$ + $Y^6$ + $100{\times}\,b_{\mathrm{req}}$ + 2s-Kiltz + $B^g$ & $209.2\mathrm{b}$ Opt / $217.7\mathrm{b}$ Cons \\
 Kiltz $E^4 + A_2$ Column Map + ZeroGap + Herm (\texttt{Exp24} B.3) & $289.9\times$/col cut on $E^4$ ($d=10, g=2$) & $189.6\mathrm{b}$ \\
-BeyondECDLP v1.4 Reviewer Stress-Test (P2) & Exact $A_2^{gd}$ + $0.50n$ tail + $A_2$-ball $\lambda=1$ + 1s-Kiltz + \texttt{GS12..28} & $143.3\mathrm{b}$ Opt ($142.6\mathrm{b}$ B) / $154.5\mathrm{b}$ Cons \\
+BeyondECDLP v1.4.1 Reviewer Stress-Test (P2, Cons) & Exact $A_2^{gd}$ + $0.50n$ tail + $A_2$-ball $\lambda=1$ + 1s-Kiltz + \texttt{S1A} & $143.9\mathrm{b}$ Cons ($143.8\mathrm{b}$ B) \\
 Actual 6-Fold GLV Pollard~$\rho$ (\texttt{secp256k1}) & Proven unconditional generic baseline & $\mathbf{141.6\mathrm{b}}$ \\
-BeyondECDLP v1.4 Paper Optimistic (P1) & Itemized Stage-1 ($C=0$), $U_7$--$U_9$, $A_2$-ball, Tier-A & $137.3\mathrm{b}$ ($136.5\mathrm{b}$ Tier-B) \\
-Genus-2 ($y^2=x^5+a$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons; Opt $115.5\mathrm{b}$) & $123.0\mathrm{b}$ ($-19.6\mathrm{b}$ vs.\ $\rho$) \\
-Genus-3 ($y^2=x^7+1$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons; Opt $106.9\mathrm{b}$) & $112.3\mathrm{b}$ ($-17.3\mathrm{b}$ vs.\ GTD $129.6\mathrm{b}$) \\
+BeyondECDLP v1.4.1 Reviewer Stress-Test (P2, Opt) & Itemized P2 + \texttt{GS12..28} + additive \texttt{S1A} ($s=12$) & $133.0\mathrm{b}$ ($132.7\mathrm{b}$ Tier-B) \\
+BeyondECDLP v1.4.1 Paper Optimistic (P1, Opt) & Itemized Stage-1 ($C=0$), $U_7$--$U_9$, $A_2$-ball, \texttt{S1A} & $127.7\mathrm{b}$ ($127.4\mathrm{b}$ Tier-B) \\
+Genus-2 ($y^2=x^5+a$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons; Opt $106.4\mathrm{b}$) & $113.1\mathrm{b}$ ($-29.5\mathrm{b}$ vs.\ $\rho$) \\
+Genus-3 ($y^2=x^7+1$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons; Opt $98.8\mathrm{b}$) & $103.6\mathrm{b}$ ($-26.0\mathrm{b}$ vs.\ GTD $129.6\mathrm{b}$) \\
 \bottomrule
 \end{tabular}%
 }
