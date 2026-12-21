@@ -237,3 +237,19 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.witt_e2_obstruction_and_eds_quadratic_height
 #print axioms GlvNetFwht.bitcoin_140_kangaroo_floor_and_subexp_crossover
 #print axioms GlvNetFwht.v13_itemized_waterfall_and_literature_reconciliation
+
+-- GlvNetFwht.V14UnconditionalUpgradesAndBarriers
+#print axioms GlvNetFwht.dyadic_ordering_monotone_expected_rank
+#print axioms GlvNetFwht.a2_column_order6_isometry
+#print axioms GlvNetFwht.poisson_uniqueness_opt_lambda_one
+#print axioms GlvNetFwht.shifted_dyadic_cover_and_primorial_ratios
+#print axioms GlvNetFwht.top_level_dc_split_xor_identity
+#print axioms GlvNetFwht.hub_negation_fixes_parity_coset
+#print axioms GlvNetFwht.xedni_bsd_height_obstruction
+#print axioms GlvNetFwht.k_step_staircase_conservation
+#print axioms GlvNetFwht.cauchy_schwarz_diophantine_lb
+#print axioms GlvNetFwht.rational_exp_denom_tail_obstruction
+#print axioms GlvNetFwht.chebyshev_remez_radial_coeff_blowup
+#print axioms GlvNetFwht.poincare_linear_ratio_forces_quad_height
+#print axioms GlvNetFwht.glv_140_minkowski_and_carry_ball_obstruction
+#print axioms GlvNetFwht.blind_stage1_dft_and_v14_thresholds

@@ -1,43 +1,43 @@
 \section{Introduction and Summary of Contributions}
 \label{sec:intro}
 
-In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions. Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their actual relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
+In late 2026, Zhang~\cite{zhang2026} proposed a deterministic $L_q[1/2, \sqrt{12}]$ elliptic-curve discrete logarithm algorithm built from Stange elliptic nets~\cite{stange2008}, Tate degeneration, congruence theta shells, late $p$-adic interpolation, and rank-$2s$ Gaussian sums (explicitly carrying the provenance notice that the $\sqrt{12}$ proof awaits human review), while concurrent preprints by Kiltz~\cite{kiltz2026} and Burkett~\cite{burkett2026} introduced $L_q[1/2, 2]$ two-complete-sum and prime-field formal theta-doubling constructions (and recent BSD/height preprints~\cite{openai2026bsd} raised transfer questions we audit directly in Section~\ref{sec:barriers}). Because subexponential $L[1/2, c]$ runtimes carry large hidden polynomial and exponential prefactors, their relevance to concrete bit sizes ($n \in \{256, 384, 521\}$ or 140-bit interval challenges) hinges on whether internal exponential bottlenecks collapse under algebraic structure or mask unavoidable overhead.
 
-Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, Theorem~D length-$2^s$ Riemann doubling, cyclotomic $\Phi_{210}$ character annihilation, and v1.3 inner/outer upgrades ($U_7$--$U_9$, measured $320$-bit Multi-$S_I$ profiles \texttt{GS12..22}, and exact $A_2^{gd}$ Chernoff tails), we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by \textbf{194 machine-checked theorems} in Lean~4.34.1 (\texttt{GlvNetFwht}, 18 modules) and \textbf{23 self-contained C\# suites} (\texttt{Exp1}--\texttt{Exp23}, including $45/45$ end-to-end live key recoveries across $E/\F_{43..3001}$ and $5/5$ negative controls). Table~\ref{tab:master} separates \emph{measured micro-benchmarks} from \emph{analytic finite-$(n,d)$ 3-tier sensitivity projections} across $n \in \{140, 256, 384, 521, 1024, 2048\}$: opaque v1.2 multiplier approximations ($2\cdot\mathrm{outerC}\sqrt{n}$) are retired in favor of itemized prefactors. Under \textbf{Preset~1} (Paper Optimistic), 256-bit \texttt{secp256k1} reaches $139.0\mathrm{b}$ Tier-B / $139.7\mathrm{b}$ Tier-A, whereas \textbf{Preset~2} (Reviewer Stress-Test: exact $A_2^{gd}$ + $0.50n$ tail + 1-sided Kiltz) places $g=1$ at $145.1$--$145.8\mathrm{b}$ Opt / $156.3$--$156.5\mathrm{b}$ Cons and \textbf{Preset~3} (Strict Upstream Audit) at $211.0$--$219.6\mathrm{b}$ vs.\ GLV~$\rho$ ($141.6\mathrm{b}$); on Puzzle~\#140 ($n=140$), all tiers remain $>82.1\mathrm{b}$ Kangaroo. Meanwhile, genus-2 ($y^2=x^5+a$) and genus-3 ($y^2=x^7+1$) clear Pollard~$\rho$ and $N^{4/9}$ GTD across all sizes $n \ge 256$ under both Preset~1 and Preset~2 (conditional on~\cite{zhang2026}'s Stage-1 assumption).
+Integrating linear-time Word-RAM transforms and multi-prime RNS--CRT arithmetic~\cite{kuttymbek2026qrr} with Kummer/Coble geometry~\cite{gaudry2007}, Theorem~D length-$2^s$ Riemann doubling, adaptive primorial conductors ($\Phi_{210}, \Phi_{2310}, \Phi_{30030}$), exact $A_{2g}^{gd}$ Voronoi-ball Stirling removal with optimal Poisson $\lambda=1.0$, 1-sided shifted dyadic ordering, and measured $320$-bit Multi-$S_I$ profiles through $s=28$ (\texttt{GS12..28}), we obtain a complete complexity-and-barrier classification across genus $g \in \{1, 2, 3\}$, backed by \textbf{208 machine-checked theorems} in Lean~4.34.1 (\texttt{GlvNetFwht}, 19 modules) and \textbf{24 self-contained C\# suites} (\texttt{Exp1}--\texttt{Exp24}, including $45/45$ end-to-end live key recoveries across $E/\F_{43..3001}$ and $5/5$ negative controls). Table~\ref{tab:master} separates \emph{measured micro-benchmarks} from \emph{analytic finite-$(n,d)$ strict worst-case 3-tier projections} across $n \in \{140, 256, 384, 521, 1024, 2048\}$: all $18/18$ Optimistic rows now use measured GS profiles ($s \le 28$, retiring v1.2's $0.96^{s-12}$ extrapolation through $s=28$; we also reconcile \texttt{Exp22}'s Part~B $d$-dimensional $\Z^d$ box calibration vs.\ Part~C's unpacked $2d$-GLV box via \texttt{Exp23}--\texttt{Exp24}'s exact $2gd$-dimensional hexagonal $A_2^{gd}$ Chernoff model). Under \textbf{Preset~2} (Reviewer Stress-Test: exact $A_2^{gd} + 0.50n$ tail + 1s-Kiltz + $A_2$-ball $\lambda=1.0$), 256-bit \texttt{secp256k1} stands at $142.6$--$143.3\mathrm{b}$ Opt / $154.3$--$154.5\mathrm{b}$ Cons and \textbf{Preset~3} (Strict Upstream Audit) at $211.0$--$219.6\mathrm{b}$ vs.\ 6-fold GLV~$\rho$ ($141.6\mathrm{b}$), while Conditional \textbf{Preset~1} Opt sits at $136.5$--$137.3\mathrm{b}$ (physically unbreakable), and all $140$-bit worst-case tiers remain above $82.1\mathrm{b}$ Kangaroo. Meanwhile, genus-2 ($y^2=x^5+a$) and genus-3 ($y^2=x^7+1$) beat Pollard~$\rho$ and $N^{4/9}$ GTD across all sizes $n \ge 256$ under both Preset~1 and Preset~2 (conditional on~\cite{zhang2026}'s Stage-1 assumption).
 
 \begin{table}[htbp]
 \centering
-\caption{Reconciled v1.3 itemized 3-tier sensitivity table across $n \in \{140..2048\}$ (\texttt{Exp23} Part~F.2), replacing opaque \texttt{outerC} with itemized Stirling, RNS, NTT-pad, and lift-tree prefactors. Tags \texttt{M}/\texttt{E} mark measured Multi-$S_I$ (\texttt{GS12..22}, $s \le 22$) vs.\ extrapolated ($s > 22$) Tier-B profiles.}
+\caption{Reconciled v1.4 itemized strict worst-case 3-tier sensitivity table across $n \in \{140..2048\}$ (\texttt{Exp24} Part~F.2). All $18/18$ Optimistic rows carry measured $320$-bit Multi-$S_I$ profiles (\texttt{M}: $s \le 28$ via \texttt{GS12..28}). \texttt{P2+Shift(O)} substitutes 1-sided shifted dyadic $[0, Y)$ (still strict worst-case, excluding $U_{10}$ random-key expected savings).}
 \label{tab:master}
 \small
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}rrccccccc@{}}
+\begin{tabular}{@{}rrcccccccc@{}}
 \toprule
-$n$ & $g$ & P1 Opt (B/A, $d^*$) & P1 Cons (B/A, $d^*$) & P2 Stress Opt (B/A) & P2 Stress Cons (B/A) & P2 $\le 512\mathrm{MB}$ (O/C) & P3 Strict Upst (O/C) & Baseline ($\rho$ / GTD) \\
+$n$ & $g$ & P1 Opt (B/A, $d^*$) & P1 Cons (B/A, $d^*$) & P2 Stress Opt (B/A) & P2 Stress Cons (B/A) & P2+Shift (O) & P2 $\le 512\mathrm{MB}$ (O/C) & P3 Strict Upst (O/C) & Baseline ($\rho$ / GTD) \\
 \midrule
-140 & 1 & 108.4 / 109.4 (6) & 115.6 / 116.3 (6) & 114.0 / 115.0 (6\texttt{M}) & 121.2 / 121.9 (6) & 114.0 / 121.2 & 170.3 / 176.9b & 82.1b (Kang) \\
-140 & 2 &  95.5 /  96.5 (4) & 100.2 / 101.0 (4) &  99.6 / 100.4 (4\texttt{M}) & 104.1 / 104.9 (4) &  99.6 / 104.1 & 145.7 / 152.1b & 83.7b ($\rho$) \\
-140 & 3 &  94.5 /  95.5 (4) &  99.6 / 100.3 (4) &  97.9 /  99.0 (4\texttt{M}) & 102.9 / 103.6 (4) &  97.9 / 102.9 & 137.7 / 142.0b & 76.3b (GTD) \\
+140 & 1 & 106.9 / 107.9 (6) & 114.2 / 114.8 (6) & 112.6 / 113.6 (6\texttt{M}) & 119.8 / 120.5 (6) & 106.6b & 112.6 / 119.8 & 170.3 / 176.9b & 82.1b (Kang) \\
+140 & 2 &  93.2 /  94.2 (4) &  97.9 /  98.7 (4) &  97.4 /  98.2 (4\texttt{M}) & 101.8 / 102.7 (4) &  93.0b &  97.4 / 101.8 & 145.7 / 152.1b & 83.7b ($\rho$) \\
+140 & 3 &  90.3 /  91.3 (4) &  95.4 /  96.1 (4) &  93.7 /  94.8 (4\texttt{M}) &  98.7 /  99.4 (4) &  88.4b &  93.7 /  98.7 & 137.7 / 142.0b & 76.3b (GTD) \\
 \midrule
-256 & 1 & 139.0 / 139.7 (10) & 149.7 / 149.9 (8) & 145.1 / 145.8 (10\texttt{M}) & 156.3 / 156.5 (8) & 145.1 / 156.6 & 211.0 / 219.6b & 141.6b (GLV-$\rho$) \\
-256 & 2 & 114.0 / 114.8 (6) & 121.9 / 121.6 (6) & 118.3 / 119.1 (6\texttt{M}) & 125.9 / 125.8 (6) & 118.3 / 125.9 & 169.4 / 178.2b & 142.6b ($\rho$) \\
-256 & 3 & 107.4 / 108.2 (4) & 112.2 / 112.9 (4) & 111.1 / 111.9 (4\texttt{M}) & 115.8 / 116.5 (4) & 111.1 / 115.8 & 160.9 / 167.5b & 129.6b (GTD) \\
+256 & 1 & 136.5 / 137.3 (10) & 147.8 / 148.0 (8) & 142.6 / 143.3 (10\texttt{M}) & 154.3 / 154.5 (8) & 133.7b & 142.6 / 154.7 & 211.0 / 219.6b & 141.6b (GLV-$\rho$) \\
+256 & 2 & 111.2 / 112.0 (6) & 119.1 / 118.9 (6) & 115.5 / 116.3 (6\texttt{M}) & 123.1 / 123.0 (6) & 109.9b & 115.5 / 123.1 & 169.4 / 178.2b & 142.6b ($\rho$) \\
+256 & 3 & 103.2 / 104.0 (4) & 108.0 / 108.7 (4) & 106.9 / 107.6 (4\texttt{M}) & 111.6 / 112.3 (4) & 103.1b & 106.9 / 111.6 & 160.9 / 167.5b & 129.6b (GTD) \\
 \midrule
-384 & 1 & 166.9 / 167.7 (12) & 180.1 / 181.1 (10) & 173.1 / 173.9 (12\texttt{M}) & 187.0 / 188.1 (12) & 173.1 / 206.0\texttt{DFS} & 241.5 / 259.1b & 206.2b (GLV-$\rho$) \\
-384 & 2 & 133.1 / 133.8 (8) & 143.3 / 143.5 (8) & 136.7 / 137.4 (8\texttt{M}) & 146.7 / 147.0 (8) & 136.7 / 149.1 & 191.2 / 200.2b & 207.2b ($\rho$) \\
-384 & 3 & 121.6 / 122.4 (6) & 129.8 / 129.5 (6) & 124.6 / 125.2 (6\texttt{M}) & 132.4 / 132.2 (6) & 124.6 / 132.4 & 179.6 / 186.1b & 187.7b (GTD) \\
+384 & 1 & 163.9 / 164.7 (12) & 177.6 / 178.5 (10) & 170.2 / 170.9 (12\texttt{M}) & 184.1 / 185.5 (12) & 160.4b & 170.2 / 203.4\texttt{DFS} & 241.5 / 260.1b & 206.2b (GLV-$\rho$) \\
+384 & 2 & 129.8 / 130.5 (8) & 140.0 / 140.2 (8) & 133.4 / 134.1 (8\texttt{M}) & 143.4 / 143.8 (8) & 126.1b & 133.4 / 146.3 & 191.2 / 200.2b & 207.2b ($\rho$) \\
+384 & 3 & 116.9 / 117.7 (6) & 125.1 / 124.8 (6) & 119.9 / 120.5 (6\texttt{M}) & 127.6 / 127.5 (6) & 114.2b & 119.9 / 127.6 & 179.6 / 186.1b & 187.7b (GTD) \\
 \midrule
-521 & 1 & 193.3 / 193.9 (12) & 207.1 / 208.8 (12) & 200.0 / 200.3 (14\texttt{M}) & 214.3 / 216.0 (12) & 200.0 / 237.3\texttt{DFS} & 279.3 / 296.6b & 275.1b (GLV-$\rho$) \\
-521 & 2 & 152.8 / 153.5 (8) & 162.7 / 163.1 (8) & 155.8 / 156.4 (10\texttt{M}) & 166.7 / 167.0 (8) & 155.8 / 174.5 & 226.8 / 235.6b & 276.1b ($\rho$) \\
-521 & 3 & 136.4 / 137.1 (8) & 145.8 / 145.7 (6) & 138.1 / 138.8 (8\texttt{M}) & 147.9 / 148.7 (8) & 138.1 / 148.8 & 212.3 / 218.9b & 249.4b (GTD) \\
+521 & 1 & 190.0 / 190.2 (14) & 204.0 / 206.4 (12) & 196.4 / 196.7 (14\texttt{M}) & 211.2 / 213.5 (12) & 186.4b & 196.4 / 234.2\texttt{DFS} & 279.3 / 297.6b & 275.1b (GLV-$\rho$) \\
+521 & 2 & 149.1 / 149.9 (10) & 159.4 / 159.8 (8) & 152.0 / 152.6 (10\texttt{M}) & 163.4 / 163.7 (8) & 141.3b & 152.0 / 171.6 & 226.8 / 235.6b & 276.1b ($\rho$) \\
+521 & 3 & 131.1 / 131.8 (8) & 141.1 / 140.9 (6) & 132.9 / 133.6 (8\texttt{M}) & 142.7 / 143.5 (8) & 125.0b & 132.9 / 144.1 & 212.3 / 218.9b & 249.4b (GTD) \\
 \midrule
-1024 & 1 & 266.3 / 266.8 (18) & 284.8 / 288.2 (16) & 273.4 / 274.0 (18\texttt{M}) & 293.0 / 296.5 (18) & 282.8 / 324.4\texttt{DFS} & 378.3 / 395.6b & 527.6b (GLV-$\rho$) \\
-1024 & 2 & 204.9 / 205.2 (12) & 218.2 / 220.2 (12) & 206.4 / 206.7 (14\texttt{M}) & 220.4 / 222.4 (12) & 207.2 / 246.1\texttt{DFS} & 322.3 / 333.0b & 528.6b ($\rho$) \\
-1024 & 3 & 180.5 / 180.6 (10) & 191.8 / 193.2 (10) & 180.9 / 181.1 (12\texttt{M}) & 192.6 / 194.0 (10) & 181.3 / 216.2\texttt{DFS} & 306.4 / 317.3b & 474.9b (GTD) \\
+1024 & 1 & 261.6 / 262.0 (18) & 280.6 / 286.2 (16) & 268.7 / 269.3 (18\texttt{M}) & 288.3 / 294.5 (18) & 258.1b & 279.1 / 320.1\texttt{DFS} & 378.0 / 395.9b & 527.6b (GLV-$\rho$) \\
+1024 & 2 & 200.5 / 200.8 (12) & 213.7 / 217.3 (12) & 201.5 / 201.8 (14\texttt{M}) & 215.9 / 219.6 (12) & 189.9b & 202.7 / 241.6\texttt{DFS} & 322.0 / 332.8b & 528.6b ($\rho$) \\
+1024 & 3 & 174.7 / 174.9 (10) & 186.2 / 188.2 (10) & 174.6 / 174.9 (12\texttt{M}) & 186.9 / 188.9 (10) & 164.7b & 175.5 / 210.5\texttt{DFS} & 306.4 / 317.5b & 474.9b (GTD) \\
 \midrule
-2048 & 1 & 375.4 / 376.6 (24) & 400.5 / 409.5 (22) & 382.4 / 383.6 (26\texttt{E}) & 409.2 / 419.2 (24) & 408.0\texttt{DFS} / 453.8\texttt{DFS} & 584.2 / 601.4b & 1040.6b (GLV-$\rho$) \\
-2048 & 2 & 282.2 / 283.0 (18) & 300.0 / 303.7 (16) & 281.5 / 282.2 (18\texttt{M}) & 301.2 / 305.1 (18) & 302.3\texttt{DFS} / 335.1\texttt{DFS} & 507.5 / 520.4b & 1041.6b ($\rho$) \\
-2048 & 3 & 243.4 / 243.8 (14) & 258.6 / 260.6 (12) & 241.3 / 242.0 (16\texttt{M}) & 257.1 / 260.2 (14) & 257.4 / 287.3\texttt{DFS} & 476.5 / 487.3b & 932.1b (GTD) \\
+2048 & 1 & 368.8 / 370.7 (26) & 394.7 / 407.1 (24) & 375.6 / 378.0 (26\texttt{M}) & 403.0 / 416.7 (24) & 364.5b & 401.8\texttt{DFS} / 448.3\texttt{DFS} & 584.0 / 601.4b & 1040.6b (GLV-$\rho$) \\
+2048 & 2 & 276.2 / 276.9 (18) & 294.4 / 300.5 (16) & 275.4 / 276.1 (18\texttt{M}) & 295.1 / 301.9 (18) & 264.4b & 296.2\texttt{DFS} / 329.5\texttt{DFS} & 507.2 / 520.3b & 1041.6b ($\rho$) \\
+2048 & 3 & 236.5 / 236.9 (14) & 251.8 / 255.8 (14) & 233.9 / 234.6 (16\texttt{M}) & 250.3 / 255.5 (14) & 221.7b & 251.4 / 280.8\texttt{DFS} & 476.2 / 487.2b & 932.1b (GTD) \\
 \bottomrule
 \end{tabular}%
 }

@@ -1,4 +1,4 @@
-# Experimental Suites (`Exp1`–`Exp23`)
+# Experimental Suites (`Exp1`–`Exp24`)
 
 [Main overview](../../README.md) · [Preprint](../../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Lean 4 proofs](../../lean/beyond-ecdlp/README.md) · [Full logged results (`RESULTS.md`)](RESULTS.md)
 
@@ -31,25 +31,26 @@ Every `Exp*.cs` file is a standalone single-file C# test suite requiring only th
 - [`Exp16_BlockArrowAndNodeBatch.cs`](Exp16_BlockArrowAndNodeBatch.cs) — Tate $`\Theta(m^2)`$ node degree, Block-Arrow Partial Siegel star decoupling ($`0`$ cross-branch fill-in), and `Primal` crossovers.
 - [`Exp17_GenuineHubAndSeparableRank4.cs`](Exp17_GenuineHubAndSeparableRank4.cs) — Genuine Tate matrix hub-coset audits, zero-omission `secp256k1` budgets, quartic incidence $`\Omega(p^{1/3})`$ wall, and genus-2 $`\zeta_5`$ rank-4 $`m^2`$ scaling.
 
-### 5. First-Moment Extraction, Kiltz/Burkett Audits, Genus-2/3 Solvers, & Gated v1.2–v1.3 Upgrades (`Exp18`–`Exp23`)
+### 5. First-Moment Extraction, Kiltz/Burkett Audits, Genus-2/3 Solvers, & Gated v1.2–v1.4 Upgrades (`Exp18`–`Exp24`)
 - [`Exp18_ShellElimAndGenus2Net.cs`](Exp18_ShellElimAndGenus2Net.cs) — `l_nu` / $`g=0`$ macro shrink, shell-elimination dichotomy, and live genus-2 cleared 4-chain Kummer indicators.
-- [`Exp19_FirstMomentMultiSIAndGenus23.cs`](Exp19_FirstMomentMultiSIAndGenus23.cs) — Single-pass symplectic first-moment gradient extraction (25/25 solved), Multi-$`S_I`$ ellipsoid boosts, codimension-2 $`\Theta`$-isolation (12/12 genus-2 DLP), and Kiltz/Burkett audits.
-- [`Exp20_Genus23MacroCobleAndSpace.cs`](Exp20_Genus23MacroCobleAndSpace.cs) — Exact $`S_{\mathrm{macro}}`$ dichotomy and live genus-3 Mumford/Coble 6-chain indicator + codimension-3 $`\Theta`$-isolation (10/10 6D genus-3 DLP).
+- [`Exp19_FirstMomentMultiSIAndGenus23.cs`](Exp19_FirstMomentMultiSIAndGenus23.cs) — Single-pass symplectic first-moment gradient extraction (`25/25` solved), Multi-$`S_I`$ ellipsoid boosts, codimension-2 $`\Theta`$-isolation (`12/12` genus-2 DLP), and Kiltz/Burkett audits.
+- [`Exp20_Genus23MacroCobleAndSpace.cs`](Exp20_Genus23MacroCobleAndSpace.cs) — Exact $`S_{\mathrm{macro}}`$ dichotomy and live genus-3 Mumford/Coble 6-chain indicator + codimension-3 $`\Theta`$-isolation (`10/10` 6D genus-3 DLP).
 - [`Exp21_KummerCobleGatesAndDOpt.cs`](Exp21_KummerCobleGatesAndDOpt.cs) — Instrumented Gaudry $`\mathbb{P}^3`$ ($`H_4`$) & Coble $`\mathbb{P}^7`$ ($`H_8`$) op counts, itemized $`g=0`$ $`\mathrm{outerC}_{\mathrm{exact}}`$, and unified finite-$`(n,d)`$ Master Table (`7/7 checks PASSED in 0.06 s`).
-- [`Exp22_Riemann2sAndCyclotomic.cs`](Exp22_Riemann2sAndCyclotomic.cs) — One-by-one gated ablation of $`\Phi_{210}`$ character annihilation (`8.75×`), Dirichlet/Chernoff $`\rho^*=1.50`$ add-only FWHT, rejected odd-$`Y^*`$ & post-HKZ controls, Cayley-optimal Reused-FWHT, Theorem D length-$`2^s`$ Riemann convolution/gradient duplication, Peak-$`B_{J^*}`$ RAM + `512 MB` cap audit, & `15/15` end-to-end live key recoveries (`16/16 checks PASSED in 4.59 s`).
-- [`Exp23_V13InnerUpgradesAndBarriers.cs`](Exp23_V13InnerUpgradesAndBarriers.cs) — Full v1.3 suite (`18/18 checks PASSED in 124.72 s`): `U7a`/`U7b` (one-shot $\mathrm{Sp}_{2s}(\mathbb{Z})$ `7.67e-20`, quad-deriv `[a;b]`, `4`-fold folding `3.57x`, `k=0` cut, `TopRec`, `2/(s+2)` shell adaptive precision + mantissa-only breakdown), Exact Hexagonal $`A_2^{gd}`$ Chernoff (`0.50n` tail) & `320`-bit $`LDL^{\mathsf T}`$ Multi-$`S_I`$ GS profiles (`s = 12, 16, 18, 22`), `U8` Mod-$`p`$-safe Packed-Moment (`k=2,3,4`), `U9` Mixed-Radix (`+13.56b -> +0.59b`), **`30/30` live keys** (`20x` 2D + `10x` 4D) on $`E/\mathbb{F}_{1009}`$ & $`E/\mathbb{F}_{3001}`$ + `2/2` neg controls, 6 verified cryptanalytic barriers, & itemized 3-tier sensitivity + Upstream Reconciliation (`n = 140..2048`).
+- [`Exp22_Riemann2sAndCyclotomic.cs`](Exp22_Riemann2sAndCyclotomic.cs) — One-by-one gated ablation of $`\Phi_{210}`$ character annihilation (`8.75x`), Dirichlet/Chernoff $`\rho^*=1.50`$ add-only FWHT, rejected odd-$`Y^*`$ & post-HKZ controls, Cayley-optimal Reused-FWHT, Theorem D length-$`2^s`$ Riemann convolution/gradient duplication, Peak-$`B_{J^*}`$ RAM + `512 MB` cap audit, & `15/15` end-to-end live key recoveries (`16/16 checks PASSED in 4.59 s`).
+- [`Exp23_V13InnerUpgradesAndBarriers.cs`](Exp23_V13InnerUpgradesAndBarriers.cs) — Full v1.3 suite (`18/18 checks PASSED in 124.72 s`): `U7a`/`U7b`, Exact Hexagonal $`A_2^{gd}`$ Chernoff (`0.50n` tail) & `320`-bit Multi-$`S_I`$ (`GS12..22`), `U8` Mod-$`p`$-safe Packed-Moment, `U9` Mixed-Radix, **`30/30` live keys** on $`E/\mathbb{F}_{1009}`$ & $`E/\mathbb{F}_{3001}`$ + `2/2` neg controls, 6 verified barriers, & itemized 3-tier sensitivity.
+- [`Exp24_V14UnconditionalUpgradesAndBarriers.cs`](Exp24_V14UnconditionalUpgradesAndBarriers.cs) — Full v1.4 suite (`21/21 checks PASSED in 97.32 s`, strictly Category A+B): 1-sided shifted dyadic $`[0, Y)`$ & `U10` expected-time dyadic ordering (`33.22b -> 17.92b`, truncated Las Vegas `9.44b`), Kiltz $`E^4 + A_2`$ order-6 column map (`289.9x/col`, `274.2b -> 189.6b`), exact $`A_{2g}^{gd}`$ ball Stirling removal + optimal Poisson $`\lambda=1.0`$, adaptive primorial $`\Phi_{2310}`$ (`9.625x`) & $`\Phi_{30030}`$ (`10.427x`, `0.345 s` 3-prime NTT), adaptive $`J \in \{0,4\}`$ (`150/150` 2D, `200/200` 1D), top-level DC split (`1.87e-15`), hub negation invariance + `3-Eis-Square` (`-1.39b`), live `320`-bit `GS28_SQ` (`s=28`, `maxD0^2=1.927`, `MeasUB128=75.38b`), 8 verified barriers (`E.1`–`E.8`), & v1.4 strict worst-case 3-tier tables (`18/18` Opt rows `[M]`).
 
 ## Running any experiment (Windows / .NET Framework)
 
-From the repository root, run `Exp23` (or any experiment `1`..`23`, or `-All`) via the runner script:
+From the repository root, run `Exp24` (or any experiment `1`..`24`, or `-All`) via the runner script:
 
 ```powershell
-.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 23
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 24
 ```
 
 Or compile and run manually inside this directory:
 
 ```powershell
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:Exp23.exe Exp23_V13InnerUpgradesAndBarriers.cs
-.\Exp23.exe
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:Exp24.exe Exp24_V14UnconditionalUpgradesAndBarriers.cs
+.\Exp24.exe
 ```

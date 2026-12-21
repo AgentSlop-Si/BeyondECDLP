@@ -20,6 +20,6 @@ check-lean:
 	(cd "$(PROJECT_LEAN)" && lake build GlvNetFwht && lake env lean audit_glvnet_axioms.lean)
 
 examples:
-	$(CSC) /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:dist_Exp23.exe "$(PROJECT_EXPERIMENTS)/Exp23_V13InnerUpgradesAndBarriers.cs" && ./dist_Exp23.exe && rm -f dist_Exp23.exe
+	$(CSC) /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:dist_Exp24.exe "$(PROJECT_EXPERIMENTS)/Exp24_V14UnconditionalUpgradesAndBarriers.cs" && ./dist_Exp24.exe && rm -f dist_Exp24.exe
 
 verify: check-source check-lean examples
