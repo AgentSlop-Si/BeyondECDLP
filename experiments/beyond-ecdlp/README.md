@@ -1,4 +1,4 @@
-# Experimental Suites (`Exp1`–`Exp24`)
+# Experimental Suites (`Exp1`–`Exp25`)
 
 [Main overview](../../README.md) · [Preprint](../../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Lean 4 proofs](../../lean/beyond-ecdlp/README.md) · [Full logged results (`RESULTS.md`)](RESULTS.md)
 
@@ -31,7 +31,7 @@ Every `Exp*.cs` file is a standalone single-file C# test suite requiring only th
 - [`Exp16_BlockArrowAndNodeBatch.cs`](Exp16_BlockArrowAndNodeBatch.cs) — Tate $`\Theta(m^2)`$ node degree, Block-Arrow Partial Siegel star decoupling ($`0`$ cross-branch fill-in), and `Primal` crossovers.
 - [`Exp17_GenuineHubAndSeparableRank4.cs`](Exp17_GenuineHubAndSeparableRank4.cs) — Genuine Tate matrix hub-coset audits, zero-omission `secp256k1` budgets, quartic incidence $`\Omega(p^{1/3})`$ wall, and genus-2 $`\zeta_5`$ rank-4 $`m^2`$ scaling.
 
-### 5. First-Moment Extraction, Kiltz/Burkett Audits, Genus-2/3 Solvers, & Gated v1.2–v1.4.3 Upgrades (`Exp18`–`Exp24`)
+### 5. First-Moment Extraction, Kiltz/Burkett Audits, Genus-2/3 Solvers, Gated v1.2–v1.4.3 Upgrades, & Blind Stage-1+Stage-2 Fusion (`Exp18`–`Exp25`)
 - [`Exp18_ShellElimAndGenus2Net.cs`](Exp18_ShellElimAndGenus2Net.cs) — `l_nu` / $`g=0`$ macro shrink, shell-elimination dichotomy, and live genus-2 cleared 4-chain Kummer indicators.
 - [`Exp19_FirstMomentMultiSIAndGenus23.cs`](Exp19_FirstMomentMultiSIAndGenus23.cs) — Single-pass symplectic first-moment gradient extraction (`25/25` solved), Multi-$`S_I`$ ellipsoid boosts, codimension-2 $`\Theta`$-isolation (`12/12` genus-2 DLP), and Kiltz/Burkett audits.
 - [`Exp20_Genus23MacroCobleAndSpace.cs`](Exp20_Genus23MacroCobleAndSpace.cs) — Exact $`S_{\mathrm{macro}}`$ dichotomy and live genus-3 Mumford/Coble 6-chain indicator + codimension-3 $`\Theta`$-isolation (`10/10` 6D genus-3 DLP).
@@ -39,18 +39,19 @@ Every `Exp*.cs` file is a standalone single-file C# test suite requiring only th
 - [`Exp22_Riemann2sAndCyclotomic.cs`](Exp22_Riemann2sAndCyclotomic.cs) — One-by-one gated ablation of $`\Phi_{210}`$ character annihilation (`8.75x`), Dirichlet/Chernoff $`\rho^*=1.50`$ add-only FWHT, rejected odd-$`Y^*`$ & post-HKZ controls, Cayley-optimal Reused-FWHT, Theorem D length-$`2^s`$ Riemann convolution/gradient duplication, Peak-$`B_{J^*}`$ RAM + `512 MB` cap audit, & `15/15` end-to-end live key recoveries (`16/16 checks PASSED in 4.59 s`).
 - [`Exp23_V13InnerUpgradesAndBarriers.cs`](Exp23_V13InnerUpgradesAndBarriers.cs) — Full v1.3 suite (`18/18 checks PASSED in 124.72 s`): `U7a`/`U7b`, Exact Hexagonal $`A_2^{gd}`$ Chernoff (`0.50n` tail) & `320`-bit Multi-$`S_I`$ (`GS12..22`), `U8` Mod-$`p`$-safe Packed-Moment, `U9` Mixed-Radix, **`30/30` live keys** on $`E/\mathbb{F}_{1009}`$ & $`E/\mathbb{F}_{3001}`$ + `2/2` neg controls, 6 verified barriers, & itemized 3-tier sensitivity.
 - [`Exp24_V14UnconditionalUpgradesAndBarriers.cs`](Exp24_V14UnconditionalUpgradesAndBarriers.cs) — Full v1.4 / v1.4.1 / v1.4.2 / v1.4.3 suite (`31/31 checks PASSED in 26.66 s`, strictly Category A+B): adds `[A.6]` v1.4.3 full-pipeline reductions (exact `1.00x` complex DC-split retiring the `0.75` heuristic on both $`\theta`$ and $`G`$, shared forward-NTT reuse cutting transforms to $`\frac{4}{3}(1+k_B)`$, single linear-combo + `y^2=x^7+1` `(-1,0)` 2-torsion collapsing `isoFactor` to `3`, signed-balanced `Y+1` packing + optimal `c*` Kangaroo balancing + `U8` packed-moment fix, live `GS20_SQ`/`GS30_SQ` + $`\lambda_1^2`$ anchors across `GS12..30` in `18.57 s` + `1`/`2`-buffer RAM collapse + RAM-aware $`J^*`$, and `31#/37#` primorials + expanded $`\rho^*`$ grid) alongside `[A.5]` v1.4.2, `[A.4]` v1.4.1, 1-sided shifted dyadic $`[0, Y)`$, `U10` expected ordering, Kiltz $`E^4 + A_2`$ (`289.9x/col`, `274.2b -> 189.6b`), exact $`A_{2g}^{gd}`$ ball + $`\lambda=1.0`$, $`\Phi_{2310..7420738134810}`$, DC split, hub negation + `3-Eis-Square`, 8 barriers (`E.1`–`E.8`), & v1.4.3 strict worst-case 3-tier tables (`18/18` Opt rows `[M]` $`s \le 30`$).
+- [`Exp25_Stage1EndToEndFused.cs`](Exp25_Stage1EndToEndFused.cs) — Full v1.5.0 blind zero-black-box Stage-1 + Stage-2 suite (`20/20 checks PASSED in 4.52 s`, CPU-portable for reviewers; local RTX 4060 Ti PTX GPU verification passed `10/10` in `2.91 s`): blind Wu (`2612.03842v1`) Rank-4 CM $`E_S`$ Stage-1 (`0/2401` on $`E/\mathbb{F}_{73}`$, `0/200` on $`E/\mathbb{F}_{1693}`$, `5/5` Eq.(7) Tate derivatives, `5/5` nodal polynomiality), `2/2` live fused Nodal-Tate $`E_S \to`$ Cyclotomic CRT + Theorem D $`2^s`$ FWHT $`\to S=1`$, `5/5` blind 2-prime CRT key recoveries on $`E/\mathbb{F}_{1693}`$ (+ neg controls), Zhang unit-step $\Omega_3/\Omega_5$ Galois traces (`deg_S=22 / 137`), independent Bulgaru (`2612.02875v1`) Thm 3.2/3.3/5.3 & Sec 7.2 audit, Track A Zero-Black-Box scoreboard (`310.48b` ops / `319.08b` bit-ops @ `49.0 GB` on `secp256k1`, crossovers `1840b / 1872b / 2384b`), and Track A vs. Track B $`2^{256}`$ reconciliation.
 
 ## Running any experiment (Windows / .NET Framework)
 
-From the repository root, run `Exp24` (or any experiment `1`..`24`, or `-All`) via the runner script:
+From the repository root, run `Exp25` (or any experiment `1`..`25`, or `-All`) via the runner script:
 
 ```powershell
-.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 24
+.\scripts\beyond-ecdlp\run_experiments.ps1 -Exp 25
 ```
 
 Or compile and run manually inside this directory:
 
 ```powershell
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:Exp24.exe Exp24_V14UnconditionalUpgradesAndBarriers.cs
-.\Exp24.exe
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ /warnaserror+ /reference:System.Numerics.dll /out:Exp25.exe Exp25_Stage1EndToEndFused.cs
+.\Exp25.exe
 ```

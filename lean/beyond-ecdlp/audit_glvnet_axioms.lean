@@ -264,3 +264,11 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.shared_ntt_complex_mul_reuse_count
 #print axioms GlvNetFwht.single_channel_combo_and_weierstrass_2torsion
 #print axioms GlvNetFwht.signed_balanced_packing_bound_and_ram_buf_collapse
+
+-- GlvNetFwht.Stage1WuWeierstrassAndAudit
+#print axioms GlvNetFwht.wu_cm_j0_isotropic_cross_cancel
+#print axioms GlvNetFwht.wu_weierstrass_rank4_factorization
+#print axioms GlvNetFwht.wu_galois_projector_specialization
+#print axioms GlvNetFwht.bulgaru_g1_e0_degree4_identity
+#print axioms GlvNetFwht.bulgaru_box_isolation_H_ge_4Y6
+#print axioms GlvNetFwht.fused_wu_beyond_strict_dominance

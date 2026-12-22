@@ -47,30 +47,62 @@ In \texttt{Exp24} Part~E (\texttt{V14UnconditionalUpgradesAndBarriers}), v1.4 fo
 (6)~\emph{Higher-$k$ orbits, carry-coupled $B=25$, \& odd-cycle $B=601$:} circular orbits drop $(5,3,2)$ at $B=17, k=2,4,8$; carry-coupled $B=25$ ($13$ orbits) fails $d=2$ for $R\le 25$; $B=601, h=1$ needs $H=271 > H_{\min}=223$ ($+48$ shells) for odd $D_w^*$;
 (7)~\emph{140-bit GLV Minkowski wall:} \texttt{secp256k1} GLV basis vectors satisfy $|v_1|=127.87\mathrm{b}, |v_2|=128.13\mathrm{b}$ ($\det = \ell$), locking all 140-bit Babai coordinates above $125.7\mathrm{b} > 120\mathrm{b}$ (\texttt{glv\_140\_minkowski\_and\_carry\_ball\_obstruction}); and
 (8)~\emph{Blind Stage-1 $49\times 49$ DFT flatness:} an unassisted 2D indicator $C_{\mathrm{real}}(L,R)$ on $E/\F_{1009}: y^2=x^3+11$ ($N=967$, $3$ hits) has $2401/2401$ ($100.0\%$) nonzero 2D DFT modes, while 140b multipoint requires $81.76\mathrm{b}$ $\F_p$-muls + $2^{70}$ space.
-Table~\ref{tab:reconcile} reconciles published, upgraded Kiltz, and external 256-bit audits directly against our v1.4.3 presets.
+Table~\ref{tab:reconcile} reconciles published, external, and v1.5.0 Track~A/Track~B 256-bit audits, and Table~\ref{tab:fused-v15} details the Track~A Zero-Black-Box End-to-End Fused scaling.
+
+\paragraph{Blind Zero-Black-Box Stage-1 + Stage-2 Fusion and External Audits (\texttt{Exp25}).}
+In \texttt{Exp25}, we remove every external Stage-1 black-box assumption on prime-field $j=0$ curves by implementing Wu's~\cite{wu2026} Rank-4 CM Weierstrass Stage-1 separation on 1D~$E_S$ blindly from $(p, \beta, P, Q, \ell, T_r, r)$ (zero secret $x^*$ inside the solver) and fusing it with BeyondECDLP Theorem~D ($2^s$ Riemann XOR-convolution) Stage-2. Across ALL $7^4 = 2{,}401$ probes on $E/\F_{73}: y^2=x^3+5$ ($\ell=13, r=7$) and $200$ probes on $E/\F_{1693}: y^2=x^3+7$ ($\ell=19, r=7,13$), the 1D decoupled $E_S$ evaluator matches the 2D Kiltz double sum with $0$ mismatches; Wu Eq.~(7) Tate derivatives pass $5/5$ mod $t^{16}$; nodal $E_S$ polynomials satisfy $\deg_S \le \lfloor m^2/2 \rfloor$ ($5/5$); fused Nodal-Tate $E_S \to$ Cyclotomic CRT + Theorem~D $2^s$ FWHT $\to$ Lagrange $S=1$ agrees with direct evaluation on $2/2$ off-hyperplane probes ($0$ errors); and blind Pl\"ucker sphere CRT recovers $5/5$ unique keys $x^* \in \{2,5,7,11,16\}$ on $E/\F_{1693}$ (plus negative controls and RTX~4060~Ti PTX GPU verification across $923{,}521$ probes on $E/\F_{220939}: y^2=x^3+7$, $\ell=61$, recovering $5/5$ blind 2-prime CRT keys in $16.43~\mathrm{ms}$/grid at $103.8\times$ CPU speedup). Auditing Zhang's unit-step division-chain telescoping $\Omega_\ell(v; S)$ via exact $2^K$ QR-branch Galois traces finds superlinear $S$-degree growth ($E/\F_{439}$ $\ell=3, K=4$: $\deg_S(G)=22$, $\sim 193.1\mathrm{b}$; $E/\F_{1259}$ $\ell=5, K=3$: $\deg_S(G)=137$, $\sim 1410.8\mathrm{b}$), and independent \texttt{BigInteger} audits confirm Bulgaru's~\cite{bulgaru2026} Thm~3.2 Chai--Fan fix ($1911.64\mathrm{b}$, $1878.08\mathrm{b}$ at $h_0=9$), Thm~3.3 4-parameter seesaw floors ($570.69974\mathrm{b}$ Voronoi / $234.72784\mathrm{b}$ $\kappa=1$ on \texttt{secp256k1}), and Thm~5.3 box-isolation bound $H \ge 4Y^6$. Calibrating Wu's Full-$B$ Rank-4 CM Stage-1 model ($330.42\mathrm{b}$ vs.\ Wu Table~2 $329.49\mathrm{b}$ at $n=256$; $421.60\mathrm{b}$ vs.\ $422.61\mathrm{b}$ at $n=408$) and fusing Theorem~D Stage-2 gives Table~\ref{tab:fused-v15}: deterministic crossover vs.\ Pollard~$\rho$ drops from $2{,}400\mathrm{b}$ to $1{,}840\mathrm{b}$ bit-ops / $1{,}872\mathrm{b}$ ops ($2{,}384\mathrm{b}$ at $512~\mathrm{MB}$ RAM cap), while \texttt{secp256k1} at $n=256$ sits at $310.48\mathrm{b}$ ops / $319.08\mathrm{b}$ bit-ops ($49.0~\mathrm{GB}$ RAM).
 
 \begin{table}[htbp]
 \centering
-\caption{Upstream literature \& v1.4.3 audit reconciliation at $\#G = 2^{256}$ (\texttt{Exp24} Part~F.3). Speculative unbuilt blind Stage-1 $E^2$ linear-in-$z_j$ Kummer directions remain strictly fenced outside v1.4.3 models, reinforced by the $100.0\%$ flat 2D DFT negative result in \texttt{Exp24} Part~E.8.}
+\caption{\textbf{Track~A (Zero-Black-Box End-to-End Fused, 100\% Deterministic):} Calibrated Wu Rank-4 CM Stage-1 + BeyondECDLP v1.5 Theorem~D Stage-2 (\texttt{Exp25} Part~C.2). Deterministic crossovers vs.\ Pollard~$\rho$: Fused Ops ($32~\mathrm{PiB}$ / Unlim vs.\ $2^{n/2}$) $= 1{,}872\mathrm{b} / 1{,}680\mathrm{b}$ (vs.\ Wu Det $2{,}400\mathrm{b}$, LV $1{,}920\mathrm{b}$); Fused BitOps ($32~\mathrm{PiB}$ / Unlim vs.\ GLV-$\rho$) $= 1{,}840\mathrm{b} / 1{,}664\mathrm{b}$; $512~\mathrm{MB}$ Desktop vs.\ GLV-$\rho = 2{,}384\mathrm{b}$.}
+\label{tab:fused-v15}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n$ & Wu $16^s$ Det & Wu $4^s$ LV & Fused Ops (Det) & Fused BitOps (Det) & $512~\mathrm{MB}$ Cap & GLV-$\rho$ & RAM (cap) & $(d^*, s^*, J^*, p)$ \\
+\midrule
+ 140 &  280.62b & 241.78b & \textbf{226.59b} & \textbf{234.53b} & 234.53b &  82.75b & 496.0 MB & (9, 22, 4, 0) \\
+ 256 &  379.27b & 330.42b & \textbf{310.48b} & \textbf{319.08b} & 330.77b & 141.62b &  49.0 GB & (12, 28, 4, 0) \\
+ 384 &  465.46b & 408.32b & \textbf{384.05b} & \textbf{393.11b} & 421.75b & 206.20b &   1.0 TB & (14, 32, 4, 0) \\
+ 521 &  543.31b & 479.18b & \textbf{451.45b} & \textbf{460.88b} & 502.91b & 275.15b &  21.8 TB & (16, 36, 5, 0) \\
+ 768 &  662.64b & 587.70b & \textbf{554.26b} & \textbf{564.17b} & 628.63b & 399.20b &   1.9 PB & (19, 42, 5, 0) \\
+1024 &  768.35b & 683.93b & \textbf{647.29b} & \textbf{657.58b} & 744.85b & 527.62b &   9.8 PB & (20, 44, 5, 0) \\
+1536 &  947.40b & 847.30b & \textbf{821.63b} & \textbf{832.45b} & 937.38b & 784.20b &  28.3 PB & (21, 46, 5, 1) \\
+2048 & 1099.77b & 986.55b & \textbf{986.51b} & \textbf{997.71b} & 1107.57b & 1040.62b &  18.4 PB & (24, 52, 6, 8) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Master 256-bit \texttt{secp256k1} ($\#G = 2^{256}$) reconciliation separating Zero-Black-Box Track~A from Fenced Stage-1-Oracle-Conditional Track~B (\texttt{Exp25} Part~C.3). Genus-2/3 figures remain conditional on resolving Bulgaru~\cite{bulgaru2026} Sec.~7.2's three-nodal Siegel-theta obstruction.}
 \label{tab:reconcile}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llr@{}}
 \toprule
-Model / External Audit ($\#G = 2^{256}$) & Scope / Assumptions & Bit-Ops \\
+Model / External Audit ($\#G = 2^{256}$) & Scope / Assumptions & Bit-Ops / Ops \\
 \midrule
-Cypher Stack external strict Zhang audit & Bare Zhang, no Thm~D / C+ / $R=210$ / GLV & $\sim 577.0\mathrm{b}$ \\
-Kiltz $E^4$ baseline (\texttt{Exp24} Part~B.3; comp-sum $228.1\mathrm{b}$) & $\delta=6144$, $b=256$ & $274.2\mathrm{b}$ \\
-Burkett formal $E[\varepsilon_{1..4}]$ audit (\texttt{Exp19}) & $\binom{D+80}{80}$ complete sum & $>267.5\mathrm{b}$ \\
-Chai--Fan / bare Zhang strict bound & $Y^6 + (1+\log)^d$ & $\sim 234.0\mathrm{b}$ \\
-BeyondECDLP v1.4.3 Strict Upstream Audit (P3) & Tier-A + $A_2$ + $Y^6$ + $100{\times}\,b_{\mathrm{req}}$ + 2s-Kiltz + $B^g$ & $205.8\mathrm{b}$ Opt / $214.5\mathrm{b}$ Cons \\
+\multicolumn{3}{@{}l}{\emph{A. Zero-Black-Box End-to-End Algorithms (No External Stage-1 Oracle)}} \\
+Unmodified Kiltz $E^4$ (Khandaker~\cite{khandaker2026}) & $|\mathcal{U}|>2^{2267}, m_0>2^{63}, \delta=6144$ & $6997.2\mathrm{b}$ ops \\
+Bulgaru Corrected Chai--Fan (\cite{bulgaru2026} Thm~3.2) & $g=1$ deg-4 $e_0$, $A=2{,}592{,}225$ ($h_0=9$: $1878.1\mathrm{b}$) & $1911.6\mathrm{b}$ ops \\
+Cypher Stack / Zhang Audit~\cite{cypherstack2026} & \texttt{ecdlp-golf} Table~1 ($701.2\mathrm{b}$ char-2) & $709.15\mathrm{b}$ ops \\
+Bulgaru Seesaw Barrier Floor (\cite{bulgaru2026} Thm~3.3) & Exhaustive 4-param sweep ($\kappa=1$: $\ge 234.73\mathrm{b}$) & $\ge 570.70\mathrm{b}$ \\
+Wu~\cite{wu2026} Rank-4 CM on $E_S$ (Det $16^s$ / LV $4^s$) & $6.9~\mathrm{TB}$ RAM, blind $E_S$ Stage-1 & $379.27\mathrm{b}$ / $329.49\mathrm{b}$ ops \\
+\textbf{Fused Wu Stage-1 + BeyondECDLP v1.5 Thm-D Stage-2} & \textbf{100\% Det, $49.0~\mathrm{GB}$ RAM ($330.77\mathrm{b}$ @ $512~\mathrm{MB}$)} & \textbf{$310.48\mathrm{b}$ ops / $319.08\mathrm{b}$ bit-ops} \\
+Actual 6-Fold GLV Pollard~$\rho$ (\texttt{secp256k1}) & Proven unconditional generic baseline & $128.0\mathrm{b}$ ops / $\mathbf{141.62\mathrm{b}}$ \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{B. Fenced Stage-1-Oracle-Conditional Reference (Hypothetical $1\times$-prec $Y^4$ Oracle)}} \\
+BeyondECDLP Strict Upstream Audit (P3) & Tier-A + $A_2$ + $Y^6$ + $100{\times}\,b_{\mathrm{req}}$ + 2s-Kiltz + $B^g$ & $205.8\mathrm{b}$ Opt / $214.5\mathrm{b}$ Cons \\
 Kiltz $E^4 + A_2$ Column Map + ZeroGap + Herm (\texttt{Exp24} B.3) & $289.9\times$/col cut on $E^4$ ($d=10, g=2$) & $189.6\mathrm{b}$ \\
-Actual 6-Fold GLV Pollard~$\rho$ (\texttt{secp256k1}) & Proven unconditional generic baseline & $\mathbf{141.6\mathrm{b}}$ \\
-BeyondECDLP v1.4.3 Reviewer Stress-Test (P2, Cons) & Exact $A_2^{gd} + 0.50n$ + $A_2$-ball $\lambda=1$ + 1s-Kiltz + \texttt{S1A} + v1.4.3 ($d=9,s=20$) & $140.0\mathrm{b}$ Cons ($139.7\mathrm{b}$ B) \\
-BeyondECDLP v1.4.3 Reviewer Stress-Test (P2, Opt) & Itemized P2 + \texttt{GS12..30} + additive \texttt{S1A} + v1.4.3 ($d=10, s=12$) & $129.8\mathrm{b}$ ($129.4\mathrm{b}$ Tier-B) \\
-BeyondECDLP v1.4.3 Paper Optimistic (P1, Opt) & Itemized Stage-1 ($C=0$), $U_7$--$U_9$, $A_2$-ball, $k_B=0$ spatial & $123.3\mathrm{b}$ ($123.0\mathrm{b}$ Tier-B) \\
-Genus-2 ($y^2=x^5+a$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 (Cons; Opt $101.5\mathrm{b}$) & $109.1\mathrm{b}$ ($-33.5\mathrm{b}$ vs.\ $\rho$) \\
-Genus-3 ($y^2=x^7+1$) Reviewer Stress-Test (P2) & Conditional on Zhang Stage-1 ($96.4\mathrm{b}$ B; Opt $90.5\mathrm{b}$) & $96.6\mathrm{b}$ ($-33.0\mathrm{b}$ vs.\ GTD $129.6\mathrm{b}$) \\
+BeyondECDLP Reviewer Stress-Test (P2, Cons) & Exact $A_2^{gd} + 0.50n$ + \texttt{S1A} + v1.4.3 ($d=9,s=20$) & $140.0\mathrm{b}$ Cons ($139.7\mathrm{b}$ B) \\
+BeyondECDLP Reviewer Stress-Test (P2, Opt) & Itemized P2 + \texttt{GS12..30} + \texttt{S1A} + v1.4.3 ($d=10, s=12$) & $129.8\mathrm{b}$ ($129.4\mathrm{b}$ Tier-B) \\
+BeyondECDLP Paper Optimistic (P1, Opt) & Itemized Stage-1 ($C=0$), $U_7$--$U_9$, $A_2$-ball, $k_B=0$ spatial & $123.3\mathrm{b}$ ($123.0\mathrm{b}$ Tier-B) \\
+Khandaker~\cite{khandaker2026} Table~3 Zero-Stage-1 Oracle & $c_s=0, \beta_0=0$ idealized Stage-2 baseline & $112.20\mathrm{b}$ ops \\
+Genus-2 ($y^2=x^5+a$) P2 Stress-Test & Conditional on Zhang Stage-1 + Bulgaru~\cite{bulgaru2026} Sec.~7.2 & $109.1\mathrm{b}$ (Opt $101.5\mathrm{b}$) \\
+Genus-3 ($y^2=x^7+1$) P2 Stress-Test & Conditional on Zhang Stage-1 + Bulgaru~\cite{bulgaru2026} Sec.~7.2 & $96.6\mathrm{b}$ ($96.4\mathrm{b}$ B; Opt $90.5\mathrm{b}$) \\
 \bottomrule
 \end{tabular}%
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BeyondECDLP v1.4.3 — Interactive Itemized Cost &amp; Reviewer Sensitivity Guide</title>
+<title>BeyondECDLP v1.5.0 — Interactive Itemized Cost &amp; Reviewer Sensitivity Guide</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -147,26 +147,41 @@
 
   <div class="header-card">
     <div class="tag-row">
-      <span class="badge ok">BeyondECDLP v1.4.3 (Unconditional Only)</span>
-      <span class="badge info">Exp24 Parity &le; 0.01b</span>
-      <span class="badge ok">Lean 4.34.1: 219 Theorems / 19 Modules</span>
-      <span class="badge info">24 C# Suites / 45/45 Live Curve Keys</span>
+      <span class="badge ok">BeyondECDLP v1.5.0 (Zero-Black-Box + Fenced Oracle)</span>
+      <span class="badge info">Exp25 20/20 + Exp24 31/31 Parity &le; 0.00b</span>
+      <span class="badge ok">Lean 4.34.1: 225 Theorems / 20 Modules</span>
+      <span class="badge info">25 C# Suites / 50/50 Live Keys</span>
     </div>
-    <h1>BeyondECDLP v1.4.3 — Itemized Cost Model &amp; Reviewer Sensitivity Guide</h1>
+    <h1>BeyondECDLP v1.5.0 — Zero-Black-Box Fused Cost &amp; Sensitivity Guide</h1>
     <p>
-      Interactive finite-size bit-operation and RAM analyzer synchronized verbatim with <code>Exp24_V14UnconditionalUpgradesAndBarriers.cs</code> and Lean 4 Module 19 (<code>V14UnconditionalUpgradesAndBarriers.lean</code>).
-      Combines v1.4–v1.4.2 (measured Multi-<i>S<sub>I</sub></i> <code>GS12..30</code>, exact <i>A</i><sub>2</sub><sup>gd</sup> ball &lambda; = 1.0, 1-sided shifted dyadic <code>[0, Y)</code>, Upgraded Kiltz <i>E</i><sup>4</sup> <code>290&times;/col</code>, Sussman 3/4 WHT, <i>k</i> = 0,1 collapse, exact Dirichlet primorials) with <strong>v1.4.3's six unconditional Category A+B upgrades</strong>: (1) exact <code>1.00&times;</code> complex DC-split retiring the unproved <code>0.75</code> heuristic, (2) shared forward-NTT reuse cutting transforms to <code>(4/3)(1 + k<sub>B</sub>)</code>, (3) single linear-combo + <code>y<sup>2</sup> = x<sup>7</sup> + 1</code> 2-torsion <code>(-1, 0)</code> collapsing <code>isoFactor</code> to <code>3</code>, (4) signed-balanced packing <code>P<sub>pack</sub> = Y + 1</code> + optimal <code>c*</code> Kangaroo balancing + <code>U8</code> packed-moment fix, (5) live <code>GS20<sub>SQ</sub></code>/<code>GS30<sub>SQ</sub></code> &amp; <code>&lambda;<sub>1</sub><sup>2</sup></code> anchors (<code>18/18 [M]</code>), <code>bufCnt</code> RAM collapse &amp; RAM-aware <code>J*</code>, and (6) extended primorials <code>31#/37#</code> + expanded <code>&rho;*</code> grid.
+      Interactive analyzer synchronized verbatim with <code>Exp25_Stage1EndToEndFused.cs</code> (<strong>Track A: Zero-Black-Box End-to-End Fused</strong>), <code>Exp24_V14UnconditionalUpgradesAndBarriers.cs</code> (<strong>Track B: Fenced Stage-1-Oracle-Conditional Reference</strong>), and Lean 4 Modules 19–20 (<code>Stage1WuWeierstrassAndAudit.lean</code>).
+      <strong>Track A</strong> fuses Wu (<code>2612.03842v1</code>) Rank-4 CM Weierstrass Stage-1 on 1D <i>E<sub>S</sub></i> directly with BeyondECDLP v1.5 Theorem D (2<sup><i>s</i></sup> Riemann XOR-convolution, measured <code>&lambda;<sub>1</sub><sup>2</sup></code> anchors, Sussman <code>3/4</code> WHT, <code>1.00&times;</code> DC-split, shared NTT, <code>bufCnt = 2</code>) Stage-2 — 100% deterministic with zero Stage-1 black boxes and zero CLT (plus GPU PTX verification on RTX 4060 Ti up to 2<sup>22</sup> cosets and 923,521 <i>E</i>/&#x1D53D;<sub>220939</sub> probes).
+      <strong>Track B</strong> evaluates itemized 3-tier finite-(<i>n, d</i>) sensitivity conditionally on a hypothetical 1&times;-precision <i>Y</i><sup>4</sup>/<i>Y</i><sup>6</sup> Stage-1 oracle across genus <i>g</i> = 1, 2, 3.
     </p>
     <div class="banner info">
-      <strong>Empirical vs. Analytic Boundary &amp; Kiltz Appendix C Caveat (Category A+B Only):</strong>
-      <strong>Measured Micro-Benchmarks</strong> cover Multi-<i>S<sub>I</sub></i> Siegel reduction (<code>s &le; 28</code>), <code>45/45</code> live key recoveries across <i>E</i>/&#x1D53D;<sub>43..3001</sub> (plus <code>5/5</code> negative controls), Gaudry/Coble gates, &Phi;<sub>30030</sub> 3-prime NTT in <code>0.345 s</code>, Kiltz <i>A</i><sub>2</sub> <code>B = 13</code> (<code>H<sub>min</sub> = 11</code> vs <code>676</code>), exact <i>q<sub>g</sub></i> Poisson-dual &amp; Hermitian/Lorentzian <code>C<sub>L</sub> = 1.570 &le; 2.1</code> checks, and 14 formalized v1.3+v1.4 barriers (plus 9 prior walls).
-      <strong>Finite-(<i>n, d</i>) Group Tables</strong> at <code>n = 140..2048</code> evaluate itemized Stage-1 + Stage-2 costs conditionally on Zhang's upstream Stage-1 quotient hypothesis, with worst-case bounds strictly separated from random-key <code>U10</code> estimates. Per Kiltz <code>2612.03048v1</code> Appendix C (Theorem C.1), <code>(1 + log2(2Y) + log2(n+2))^d</code> represents a telescoping sum of Gaussian edge-smoothing widths &sigma;<sub>j</sub> = <i>L<sub>i</sub></i>/2<sup>j</sup> rather than disjoint spatial sub-boxes, so <code>U10</code> applies only to spatial shifted-dyadic <code>[0, Y)</code> covers and cannot truncate Theorem C.1 smoothing scales.
+      <strong>Two-Track Boundary &amp; Independent Literature Reconciliation (<code>Exp25</code>):</strong>
+      <strong>Track A (Zero-Black-Box End-to-End)</strong> removes every unbuilt oracle and achieves <code>310.48b</code> ops / <code>319.08b</code> bit-ops at 49.0 GB RAM on <code>secp256k1</code> (<code>330.77b</code> @ 512 MB Desktop Cap), strictly beating Wu Det 16<sup><i>s</i></sup> (<code>379.27b</code>) and Wu LV 4<sup><i>s</i></sup> (<code>329.49b</code>) and lowering the deterministic crossover vs. Pollard &rho; from <code>2,400b</code> to <code>1,840b</code> bit-ops / <code>1,872b</code> ops (<code>2,384b</code> @ 512 MB), while leaving <code>secp256k1</code> &gt; 177b slower than GLV-&rho; (<code>141.62b</code>).
+      <strong>Track B (Stage-1-Oracle-Conditional Reference `P1/P2/P3`)</strong> audits what Stage-2 + outer reductions achieve <em>if</em> a 1&times;-precision <i>Y</i><sup>4</sup> oracle existed; on genus 2/3, smooth-curve 4/6-chain indicators and &Theta;-isolation are live-verified (<code>Exp18</code>–<code>Exp20</code>), while Bulgaru (<code>2612.02875v1</code> Sec 7.2) identifies a three-nodal Siegel-&theta; obstruction on maximally degenerate genus-2 curves. Per Kiltz <code>2612.03048v1</code> Appendix C, <code>U10</code> applies only to spatial shifted-dyadic <code>[0, Y)</code> covers.
     </div>
+  </div>
+
+  <!-- Panel 0: Zero-Black-Box End-to-End Fused Scoreboard (Exp25 Part C) -->
+  <div class="card" style="margin-bottom: 16px;">
+    <div class="tag-row">
+      <span class="badge ok">Track A: 100% Zero-Black-Box End-to-End</span>
+      <span class="badge info">Wu Rank-4 CM Stage-1 + Theorem D Stage-2</span>
+    </div>
+    <h2>Panel 0: Zero-Black-Box End-to-End Fused Scoreboard (<code>Exp25</code> Part C.2, 100% Deterministic)</h2>
+    <p class="small">
+      End-to-end deterministic bit-operations combining Wu Rank-4 CM Stage-1 on 1D <i>E<sub>S</sub></i> with BeyondECDLP v1.5 Theorem D Stage-2 (no CLT, no Stage-1 oracle assumptions), compared against Wu Det 16<sup><i>s</i></sup>, Wu LV 4<sup><i>s</i></sup>, and 6-fold GLV Pollard &rho;.
+    </p>
+    <div id="fused-v15-box"></div>
   </div>
 
   <!-- Interactive Controls -->
   <div class="card">
-    <h2>Interactive Cost &amp; Sensitivity Controls</h2>
+    <h2>Track B: Fenced Stage-1-Oracle-Conditional Cost &amp; Sensitivity Controls (<code>Exp24</code>)</h2>
+    <p class="small">Evaluates hypothetical 1&times;-precision <i>Y</i><sup>4</sup>/<i>Y</i><sup>6</sup> Stage-1-oracle-conditional sensitivity models (see Panel 0 above for 100% zero-black-box end-to-end fused bit-op budgets).</p>
     <div class="preset-bar" id="preset-bar">
       <button class="btn" id="btn-p1" onclick="applyPreset('P1')">Preset 1: Paper Optimistic (v1.4.3)</button>
       <button class="btn active" id="btn-p2" onclick="applyPreset('P2')">Preset 2: Reviewer Stress-Test (v1.4.3) [Default]</button>
@@ -335,18 +350,18 @@
       <div class="svg-box" id="scaling-svg-box"></div>
     </div>
     <div class="card">
-      <h3>Panel 6: Upstream Literature &amp; v1.4.3 Reconciliation (#G = 2^256)</h3>
-      <p class="small">Reconciles published &amp; external audits alongside Upgraded Kiltz <i>E</i><sup>4</sup> (<i>A</i><sub>2</sub> column map + ZeroGap + Hermitian, untouched at <code>189.6b</code>) and v1.4.3 presets at 256-bit group order.</p>
+      <h3>Panel 6: Master 256-Bit <code>secp256k1</code> Reconciliation (#G = 2^256, Track A vs. Track B)</h3>
+      <p class="small">Reconciles published &amp; external audits (Khandaker <code>2612.03686v1</code>, Bulgaru <code>2612.02875v1</code>, Cypher Stack, Wu <code>2612.03842v1</code>, Upgraded Kiltz <i>E</i><sup>4</sup>) with Zero-Black-Box Fused (<code>310.48b</code> ops / <code>319.08b</code> bit-ops) and Fenced Stage-1-Oracle Reference tiers (<code>log<sub>2</sub></code> scaled bar).</p>
       <div id="reconciliation-box"></div>
     </div>
   </div>
 
   <!-- Panel 3: Master 3-Tier Sensitivity Table -->
   <div class="card" style="margin-top: 16px;">
-    <h2>Panel 3: Master v1.4.3 Unconditional Worst-Case 3-Tier Table (<i>n</i> = 140 .. 2048, <i>g</i> = 1, 2, 3)</h2>
+    <h2>Panel 3: Track B Fenced Stage-1-Oracle-Conditional 3-Tier Reference Table (<i>n</i> = 140 .. 2048, <i>g</i> = 1, 2, 3)</h2>
     <p class="small">
-      All <code>P1..P3</code> columns report <strong>strict worst-case</strong> bounds (no expected dyadic shortcut; <code>P1/P2</code> use v1.4.3 unconditional reductions, <code>P3</code> keeps <i>Y</i><sup>6</sup>, 100&times; <i>b</i><sub>req</sub>, 2s-Kiltz, uniform <i>B<sup>g</sup></i>, &amp; legacy Stage-1 mult). Note: <code>n = 140</code> models a 140-bit prime curve; actual Bitcoin Puzzle #140 (<code>p = 256b</code>, 1D <i>r</i> = 1 via GLV Minkowski wall) sits at <code>~133.4b</code> (&gt;&gt; Kangaroo <code>82.1b</code>).
-      Measured Multi-<i>S<sub>I</sub></i> 320-bit Gram&ndash;Schmidt anchors extend through <code>s = 30</code> (<code>GS12..30</code>), so <strong>all 18/18 Optimistic rows</strong> carry <code>[M]</code>.
+      <strong>Track B conditional reference (hypothetical 1&times;-precision <i>Y</i><sup>4</sup> Stage-1 oracle):</strong> all <code>P1..P3</code> columns report <strong>strict worst-case</strong> bounds (no expected dyadic shortcut; <code>P1/P2</code> use v1.4.3 unconditional reductions, <code>P3</code> keeps <i>Y</i><sup>6</sup>, 100&times; <i>b</i><sub>req</sub>, 2s-Kiltz, uniform <i>B<sup>g</sup></i>, &amp; legacy Stage-1 mult). Note: <code>n = 140</code> models a 140-bit prime curve; actual Bitcoin Puzzle #140 (<code>p = 256b</code>, 1D <i>r</i> = 1 via GLV Minkowski wall) sits at <code>~133.4b</code> (&gt;&gt; Kangaroo <code>82.1b</code>). Measured Multi-<i>S<sub>I</sub></i> 320-bit Gram&ndash;Schmidt anchors extend through <code>s = 30</code> (<code>GS12..30</code>), so <strong>all 18/18 Optimistic rows</strong> carry <code>[M]</code>.<br>
+      <strong>Genus-2/3 Stage-1 Boundary (Bulgaru <code>2612.02875v1</code> Sec 7.2):</strong> Smooth-curve 4-chain/6-chain indicators and &Theta;-isolation are live-verified (<code>Exp18</code>–<code>Exp20</code>), while Bulgaru Sec 7.2 identifies a three-nodal Siegel-&theta; obstruction on maximally degenerate genus-2 curves; thus genus-2/3 figures remain conditional on resolving multi-nodal Stage-1 lifting.
     </p>
     <div class="table-scroll" id="master-table-box"></div>
   </div>
@@ -354,26 +369,26 @@
   <!-- Panel 4 & 5 -->
   <div class="grid-2" style="margin-top: 16px;">
     <div class="card">
-      <h3>Panel 4: Measured v1.3&ndash;v1.4.3 Micro-Benchmarks (Hardware-Executed Receipts)</h3>
+      <h3>Panel 4: Measured v1.3&ndash;v1.5.0 Micro-Benchmarks &amp; GPU PTX Receipts</h3>
       <ul style="padding-left: 18px; margin-top: 8px;">
+        <li><strong>Blind Stage-1 + Stage-2 Fusion &amp; Wu Rank-4 Verification (<code>Exp25</code>, 20/20 PASS in 4.52 s):</strong> Exact <code>0/2401</code> &amp; <code>0/200</code> 1D-vs-2D Kiltz parity on <i>E</i>/&#x1D53D;<sub>73</sub> and <i>E</i>/&#x1D53D;<sub>1693</sub>; <code>5/5</code> Wu Eq.(7) mod <i>t</i><sup>16</sup> &amp; <code>5/5</code> nodal <i>E<sub>S</sub></i> polynomiality (<code>deg<sub>S</sub> &le; &lfloor;m<sup>2</sup>/2&rfloor;</code>); <code>2/2</code> fused Nodal-Tate <i>E<sub>S</sub></i> &rarr; Theorem D 2<sup><i>s</i></sup> FWHT &rarr; Lagrange <i>S</i>=1 exact probes; <code>5/5</code> blind 2-prime CRT keys recovered on <i>E</i>/&#x1D53D;<sub>1693</sub> (zero <i>x*</i> inside solver, + neg control).</li>
+        <li><strong>RTX 4060 Ti PTX GPU Verification (<code>Exp25_GpuPtxVerify.cs</code>, 10/10 PASS in 2.91 s):</strong> Theorem D complex <code>f64</code> &amp; 64-bit RNS-mod-<i>P</i> FWHT up to <code>s=22</code> (<code>4,194,304</code> cosets = <code>n=140</code> dim: <code>60.34 ms / 10.96 ms</code>, <code>relErr=1.27e-16</code>, <code>0</code> RNS mismatches); exhaustive <code>28,561</code> probes on <i>E</i>/&#x1D53D;<sub>1693</sub> (<code>0.28 ms</code>, <code>73.6&times;</code>) and <code>923,521</code> probes on <i>E</i>/&#x1D53D;<sub>220939</sub> (<code>17.51 ms</code>, <code>103.8&times;</code>, <code>0/1000</code> 1D &amp; <code>0/8</code> 2D mismatches, <code>5/5</code> blind 2-prime CRT keys purely from GPU grids).</li>
         <li><strong>Multi-<i>S<sub>I</sub></i> <code>GS12..30</code> &amp; <code>&lambda;<sub>1</sub><sup>2</sup></code> (<code>Exp23</code> + <code>Exp24</code> Part D):</strong> Exact 320-bit <i>LDL</i><sup>&#x22A4;</sup> Siegel + Schnorr&ndash;Euchner reduction converged through <code>s = 20, 28, 30</code> in <code>18.57 s</code> (<code>s=30: gs[0]=0.993, gs[29]=0.180, maxD0^2=1.972 &lt; Babai=3.397, &lambda;<sub>1</sub><sup>2</sup>=0.846</code>; <code>s=20: maxD0^2=1.730, &lambda;<sub>1</sub><sup>2</sup>=0.904</code>; <code>s=28: MeasUB128=75.38b</code>; plus <code>s=12,16,18,22</code>).</li>
-        <li><strong>Primorial Cyclotomic &amp; Kiltz <i>A</i><sub>2</sub> (<code>Exp24</code> Parts B, C, &amp; A.5c):</strong> &Phi;<sub>2310</sub> (<code>9.625&times;</code>, <code>&le; 7.92e-10</code>); &Phi;<sub>30030</sub> 3-prime NTT verified on all <code>120,120</code> mod-120121 congruences in <code>0.345 s</code> (<code>10.427&times;</code>); explicit Role-2 primorial primes (<code>2310..9699690</code>, zero <code>+1.00b</code> gap): <code>maxAvgGap=+0.0382b</code>, <code>maxWorst=+0.0717b</code>; Kiltz <i>A</i><sub>2</sub> <code>B=13</code> cuts <code>676 &rarr; 11</code> (<code>289.9&times;/col</code>, 256b <code>274.2b &rarr; 189.6b</code>).</li>
-        <li><strong>Sussman WHT, 2-Step Collapse, <code>U10</code>, Adaptive <i>J</i>, &amp; DC Split:</strong> Sussman <code>(3/4)N log<sub>2</sub> N + N/4</code> shift-adder WHT (<code>s=2..12</code>): exact <code>0</code> err, <code>s=12</code> ratio <code>0.7708</code>, <code>maxGuard=+0.14b</code>; 2-step parity collapse (<code>k=0,1</code> skipped): 2D err <code>&le; 3.31e-16</code>, live 3D ladder err <code>&le; 4.02e-15</code>; <code>U10</code> (<code>Y=7131, d=10</code>) cuts <code>33.22b &rarr; 17.92b</code> expected, 1s-Shifted <code>37.00b &rarr; 21.77b</code>; Adaptive <code>J=0</code> wins <code>150/150</code> 2D &amp; <code>200/200</code> 1D; DC Split preserves <code>1.87e-15</code>.</li>
-        <li><strong><code>1.00&times;</code> DC-Split, Shared NTT, <code>(-1, 0)</code> 2-Torsion, Packing, &amp; Primorials (<code>Exp24</code> Part A.6):</strong> <code>1600b</code> complex DC-split passes both <code>&theta;</code> (<code>-269.6b</code>) &amp; <code>G</code> (<code>-268.2b</code>) at <code>297b</code> while <code>0.75</code> fails (<code>-210.0b</code>); shared <code>640b</code> 3-prime NTT cuts <code>24 &rarr; 12</code> transforms (<code>2.00&times;</code>); <code>y<sup>2</sup> = x<sup>7</sup> + 1</code> <code>(-1, 0)</code> 2-torsion across 5 primes; <code>2588/2588</code> signed-balanced bijections; <code>31#/37#</code> primorial gaps <code>&le; 0.0040b</code>.</li>
-        <li><strong>Live Curve Keys (<code>Exp22</code>+<code>Exp23</code>):</strong> <code>45/45</code> live keys across <i>E</i>/&#x1D53D;<sub>43,67,79,1009,3001</sub> (plus <code>5/5</code> neg controls, <code>45/45</code> Stage-2 verified).</li>
+        <li><strong>Primorial Cyclotomic &amp; Kiltz <i>A</i><sub>2</sub> (<code>Exp24</code> Parts B, C, &amp; A.5c):</strong> &Phi;<sub>2310</sub> (<code>9.625&times;</code>, <code>&le; 7.92e-10</code>); &Phi;<sub>30030</sub> 3-prime NTT verified on all <code>120,120</code> mod-120121 congruences in <code>0.345 s</code> (<code>10.427&times;</code>); explicit Role-2 primorial primes (<code>2310..9699690</code>): <code>maxAvgGap=+0.0382b</code>, <code>maxWorst=+0.0717b</code>; Kiltz <i>A</i><sub>2</sub> <code>B=13</code> cuts <code>676 &rarr; 11</code> (<code>289.9&times;/col</code>, 256b <code>274.2b &rarr; 189.6b</code>).</li>
+        <li><strong>v1.4.2–v1.4.3 Inner Upgrades &amp; <code>50/50</code> Live Keys (<code>Exp22</code>–<code>Exp25</code>):</strong> <code>1.00&times;</code> DC-split, shared <code>640b</code> 3-prime NTT (<code>12</code> vs <code>24</code>), <code>(-1,0)</code> 2-torsion, <code>2588/2588</code> signed-balanced bijections, <code>31#/37#</code> gaps <code>&le; 0.0040b</code>, and <strong>50/50 live keys</strong> (<code>45/45</code> Stage-2 across <i>E</i>/&#x1D53D;<sub>43..3001</sub> + <code>5/5</code> blind 2-prime CRT in <code>Exp25</code>, + <code>5/5</code> GPU on <i>E</i>/&#x1D53D;<sub>220939</sub>).</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Panel 5: Fourteen Formalized v1.3+v1.4 Barriers &amp; Strict Category A+B Scope (219 Theorems)</h3>
+      <h3>Panel 5: Barriers, External Audits, &amp; Honest Two-Track Scope (225 Theorems / 20 Modules)</h3>
       <ul style="padding-left: 18px; margin-top: 8px;">
+        <li><strong>External Literature Audits (<code>Exp25</code> Part B &amp; Module 20):</strong> Zhang unit-step division-chain <code>G(S)</code> 2<sup><i>K</i></sup> QR-branch Galois trace finds superlinear degree growth (<i>E</i>/&#x1D53D;<sub>439</sub> <code>ell=3: deg<sub>S</sub>=22, 193.1b</code> &rarr; <i>E</i>/&#x1D53D;<sub>1259</sub> <code>ell=5: deg<sub>S</sub>=137, 1410.8b</code>). Independent <code>BigInteger</code> audit confirms Bulgaru (<code>2612.02875v1</code>): Thm 3.2 (<code>1911.64b</code>, <code>+85.22b K, +112.07b J0, +197.29b N</code>), Thm 3.3 seesaw floor (<code>570.69974b</code> Voronoi / <code>234.72784b</code> &kappa;=1), &amp; Thm 5.3 (<code>H &ge; 4Y^6</code>), reconciled alongside Khandaker (<code>6997.2b</code>, Table 3 <code>112.20b</code>), Wu (<code>379.27b / 329.49b</code>), and Cypher Stack (<code>709.15b</code>).</li>
         <li><strong>OpenAI Dec 19 BSD / FunctionFieldBSD Height (<code>E.1</code>):</strong> 256b &amp; 140b generic <code>secp256k1</code> keys force relation heights &ge; <code>2^250.1b</code> / <code>2^250.6b</code> (vs <code>2^-20</code>), blocking low-height BSD transfers by &gt; <code>220b</code>.</li>
-        <li><strong><i>K</i>-Step Staircase (<code>E.2</code>) &amp; 4-Line CS Diophantine (<code>E.3</code>):</strong> Reducing modes by <code>1/(K+1)</code> shrinks Chernoff slope to <code>1/(K+2)</code>, pushing <code>dB_tot</code> linear (<code>417.8b &rarr; 3684.5b</code>) and total proxy <code>38.50b &rarr; 44.81b</code> (<code>K=0</code> optimal); Cauchy&ndash;Schwarz locks <code>min S(h)/bound &ge; 1.0001x</code>.</li>
-        <li><strong>Rational Exp, Chebyshev/Remez, &amp; Poincare Cube (<code>E.4</code>&ndash;<code>E.5</code>):</strong> Rational <code>(a/3)^256</code> denominator hits <code>405.8b</code>; Chebyshev <code>(4/b)^K</code> blows up coeff logs to <code>1049b..1697b</code>; smooth lift <code>y^2=x^3+9408, P=(1,97)</code> locks <code>log2|W_18| = 817.4b = 2.523&middot;n^2</code> (<code>gcd=1</code>).</li>
-        <li><strong>Odd-Cycle <code>B=601</code>, Carry <code>B=25</code>, 140b Minkowski, Blind DFT, &amp; 6 v1.3 Barriers (<code>E.6</code>&ndash;<code>E.8</code>):</strong> <code>B=601, h=1</code> forces <code>H=223 &rarr; 271</code> (scoping <code>D_w*=1</code> to <code>B &le; 257</code>); 140b Babai stays <code>&ge; 125.7b</code> (vs Kangaroo <code>82.1b</code>); blind <code>49&times;49</code> DFT on <code>E/F_1009</code> (<code>N=967</code>) is <code>100.0%</code> flat (<code>2401/2401</code> nonzero modes), plus Kiltz <code>&Theta;(B^2)</code> rank, Case-2 rationality, &amp; Witt <i>E</i><sup>2</sup> <code>2</code>-root wall.</li>
+        <li><strong><i>K</i>-Step Staircase (<code>E.2</code>), 4-Line CS Diophantine (<code>E.3</code>), &amp; Poincar&eacute; Cube (<code>E.4</code>–<code>E.5</code>):</strong> Staircase shrinks slope to <code>1/(K+2)</code> (<code>38.50b &rarr; 44.81b</code>); CS locks <code>min S(h)/bound &ge; 1.0001x</code>; rational <code>(a/3)^256</code> hits <code>405.8b</code>; Chebyshev <code>1049b..1697b</code>; smooth lift <code>log2|W_18| = 817.4b = 2.523&middot;n^2</code>.</li>
+        <li><strong>Odd-Cycle <code>B=601</code>, Carry <code>B=25</code>, 140b Minkowski, Blind DFT, &amp; 6 v1.3 Barriers (<code>E.6</code>–<code>E.8</code>):</strong> <code>B=601, h=1</code> forces <code>H=223 &rarr; 271</code> (scoping <code>D_w*=1</code> to <code>B &le; 257</code>); 140b Babai stays <code>&ge; 125.7b</code> (vs Kangaroo <code>82.1b</code>); blind <code>49&times;49</code> DFT on <code>E/F_1009</code> (<code>N=967</code>) is <code>100.0%</code> flat (<code>2401/2401</code> nonzero modes).</li>
       </ul>
       <div class="banner warn" style="margin-top: 12px;">
-        <strong>Strictly Fenced Scope (Category A+B Only):</strong>
-        Exploratory or speculative conditional directions (such as unbuilt blind Stage-1 <i>E</i><sup>2</sup> Kummer encodings, constrained now by <code>Exp24</code> Part E.8's <code>100.0%</code> flat <code>49&times;49</code> 2D DFT negative result on <i>E</i>/&#x1D53D;<sub>1009</sub>) are strictly excluded from all v1.4.3 tables, presets, and calculators.
+        <strong>Strictly Fenced Scope:</strong>
+        Track A (<code>Exp25</code> Part C, Panel 0) removes all Stage-1 black boxes; Track B (Panel 3) evaluates hypothetical Stage-1-oracle sensitivity; unbuilt blind <i>E</i><sup>2</sup> Kummer encodings remain excluded, and genus-2/3 figures are subject to Bulgaru Sec 7.2's multi-nodal obstruction.
       </div>
     </div>
   </div>
@@ -1158,6 +1173,102 @@ function getClassicalBaseline(g, n) {
   if (g === 3) return { val: gtd, label: "Gaudry-Ther.-Diem" };
   return { val: rho, label: "Pollard Rho" };
 }
+
+// =====================================================================
+// BeyondECDLP v1.5.0 Zero-Black-Box Fused Cost Engine (Exp25 Part C)
+// =====================================================================
+var MEAS_S_V15 = [12, 16, 18, 20, 22, 28, 30];
+var MEAS_L1_V15 = [0.983, 0.976, 0.957, 0.904, 0.915, 0.859, 0.846];
+
+function interpLam1SqV15(s) {
+  if (s <= MEAS_S_V15[0]) return MEAS_L1_V15[0];
+  for (var i = 0; i < MEAS_S_V15.length - 1; i++) {
+    if (s <= MEAS_S_V15[i + 1]) {
+      var t = (s - MEAS_S_V15[i]) / (MEAS_S_V15[i + 1] - MEAS_S_V15[i]);
+      return MEAS_L1_V15[i] + t * (MEAS_L1_V15[i + 1] - MEAS_L1_V15[i]);
+    }
+  }
+  var slope = (MEAS_L1_V15[MEAS_L1_V15.length - 1] - MEAS_L1_V15[MEAS_L1_V15.length - 2]) /
+              (MEAS_S_V15[MEAS_S_V15.length - 1] - MEAS_S_V15[MEAS_S_V15.length - 2]);
+  return Math.max(0.45, MEAS_L1_V15[MEAS_L1_V15.length - 1] + slope * (s - MEAS_S_V15[MEAS_S_V15.length - 1]));
+}
+
+function peCM068(n) {
+  var target = 0.68 * n, acc = 0.0, sum3r = 0;
+  for (var r = 3; acc < target; r += 2) {
+    var prime = true;
+    for (var f = 3; f * f <= r; f += 2) {
+      if (r % f === 0) { prime = false; break; }
+    }
+    if (!prime) continue;
+    acc += log2(r);
+    sum3r += 3 * r;
+  }
+  return log2(sum3r);
+}
+
+function wuStage1CM(n, d) {
+  var wPerD = log2(n) - 1.7476;
+  return 6.5 * n / d - log2(6.0) + d * wPerD + peCM068(n) + d * log2(4.0625) + 2.0 * d + log2(18.0);
+}
+
+function evalWuBaseline(n, clat) {
+  var best = 1e9, bd = 0, bs = 0;
+  for (var d = 4; d <= 120; d++) {
+    var s = 2 * d + 4;
+    var t = wuStage1CM(n, d) + clat * s;
+    if (t < best) { best = t; bd = d; bs = s; }
+  }
+  return { val: best, d: bd, s: bs };
+}
+
+function evalFusedWuBeyond(n, ramCapBytes) {
+  var bestBit = 1e9;
+  var best = { ops: 0, bitOps: 0, d: 0, s: 0, J: 0, peel: 0, ramMB: 0 };
+  var log2Cap = log2(ramCapBytes);
+  for (var d = 4; d <= 120; d++) {
+    var s = 2 * d + 4;
+    var stg1 = wuStage1CM(n, d);
+    var bAcc = n + 2.0 * n / d + 2.0 * s + 32.0;
+    var lam1Sq = interpLam1SqV15(s);
+    var J = Math.max(3, Math.ceil(0.5 * log2(bAcc / (Math.PI * lam1Sq))));
+    var bytesPerCoset = 4.0 * Math.ceil(bAcc / 8.0);
+    var log2Ram = s + log2(bytesPerCoset);
+    var peel = 0, peelPen = 0.0;
+    if (log2Ram > log2Cap) {
+      peel = Math.ceil(log2Ram - log2Cap);
+      if (peel >= s - 4) continue;
+      peelPen = peel * Math.max(0.5, 0.5 * log2(bAcc / Math.PI) - 0.5);
+    }
+    var sEff = s - peel;
+    var ramMB = Math.pow(2.0, sEff) * bytesPerCoset / (1024.0 * 1024.0);
+    var stg2Ops = s + peelPen + log2(0.75 * Math.max(1, sEff) * J);
+    var stg2Bits = stg2Ops + log2(bAcc);
+    var totBits = stg1 + stg2Bits;
+    if (totBits < bestBit) {
+      bestBit = totBits;
+      best = { ops: stg1 + stg2Ops, bitOps: totBits, d: d, s: s, J: J, peel: peel, ramMB: ramMB };
+    }
+  }
+  return best;
+}
+
+function findCrossoverV15(algoFn, rhoFn) {
+  var lo = 128, hi = 4096;
+  while (hi - lo > 16) {
+    var mid = Math.floor(Math.floor((lo + hi) / 2) / 16) * 16;
+    if (algoFn(mid) <= rhoFn(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+function formatRamV15(mb) {
+  if (mb < 1024.0) return mb.toFixed(1) + " MB";
+  if (mb < 1048576.0) return (mb / 1024.0).toFixed(1) + " GB";
+  if (mb < 1073741824.0) return (mb / 1048576.0).toFixed(1) + " TB";
+  return (mb / 1073741824.0).toFixed(1) + " PB";
+}
 /* END_V14_ENGINE */
 
 function fmtBytes(b) {
@@ -1361,26 +1472,63 @@ function renderScalingChart(g, isCons, cfg) {
   document.getElementById("scaling-svg-box").innerHTML = svg;
 }
 
+function renderFusedV15Panel() {
+  var ns = [140, 256, 384, 521, 768, 1024, 1536, 2048];
+  var cap32PiB = 32.0 * Math.pow(1024.0, 5);
+  var cap512MB = 512.0 * 1024.0 * 1024.0;
+  var capUnlim = 1e30;
+  var h = "<div class='table-scroll'><table><thead><tr><th>n</th><th>Wu 16<sup>s</sup> Det</th><th>Wu 4<sup>s</sup> LV</th><th>Fused Ops (100% Det)</th><th>Fused BitOps (100% Det)</th><th>512 MB Desktop Cap</th><th>GLV-&rho;</th><th>Working RAM (cap)</th><th>(d*, s*, J*, p)</th></tr></thead><tbody>";
+  for (var i = 0; i < ns.length; i++) {
+    var n = ns[i];
+    var w16 = evalWuBaseline(n, 4.0).val;
+    var w4 = evalWuBaseline(n, 2.0).val;
+    var f32 = evalFusedWuBeyond(n, cap32PiB);
+    var f512 = evalFusedWuBeyond(n, cap512MB);
+    var rhoBits = n / 2.0 + log2(n) + 5.62;
+    var winRho = f32.bitOps < rhoBits;
+    h += "<tr><td><strong>" + n + "</strong></td><td>" + w16.toFixed(2) + "b</td><td>" + w4.toFixed(2) + "b</td>" +
+      "<td class='num-ok'><strong>" + f32.ops.toFixed(2) + "b</strong></td>" +
+      "<td class='" + (winRho ? "num-ok" : "num-warn") + "'><strong>" + f32.bitOps.toFixed(2) + "b</strong></td>" +
+      "<td>" + f512.bitOps.toFixed(2) + "b</td><td>" + rhoBits.toFixed(2) + "b</td>" +
+      "<td>" + formatRamV15(f32.ramMB) + "</td><td>(" + f32.d + ", " + f32.s + ", " + f32.J + ", " + f32.peel + ")</td></tr>";
+  }
+  h += "</tbody></table></div>";
+  var xWu16 = findCrossoverV15(function (nn) { return evalWuBaseline(nn, 4.0).val; }, function (nn) { return nn / 2.0; });
+  var xWu4 = findCrossoverV15(function (nn) { return evalWuBaseline(nn, 2.0).val; }, function (nn) { return nn / 2.0; });
+  var xFOps32 = findCrossoverV15(function (nn) { return evalFusedWuBeyond(nn, cap32PiB).ops; }, function (nn) { return nn / 2.0; });
+  var xFOpsUnlim = findCrossoverV15(function (nn) { return evalFusedWuBeyond(nn, capUnlim).ops; }, function (nn) { return nn / 2.0; });
+  var xFBits32 = findCrossoverV15(function (nn) { return evalFusedWuBeyond(nn, cap32PiB).bitOps; }, function (nn) { return nn / 2.0 + log2(nn) + 5.62; });
+  var xFBitsUnlim = findCrossoverV15(function (nn) { return evalFusedWuBeyond(nn, capUnlim).bitOps; }, function (nn) { return nn / 2.0 + log2(nn) + 5.62; });
+  var xF512 = findCrossoverV15(function (nn) { return evalFusedWuBeyond(nn, cap512MB).bitOps; }, function (nn) { return nn / 2.0 + log2(nn) + 5.62; });
+  h += "<div class='banner info' style='margin-top:10px;'><strong>Deterministic Crossovers vs. Pollard &rho;:</strong> " +
+    "Fused Ops (32 PiB / Unlim vs 2<sup>n/2</sup>): <code>" + xFOps32 + "b / " + xFOpsUnlim + "b</code> (vs Wu Det <code>" + xWu16 + "b</code>, Wu LV 4<sup>s</sup> <code>" + xWu4 + "b</code>) &nbsp;|&nbsp; " +
+    "Fused BitOps (32 PiB / Unlim vs GLV-&rho;): <code>" + xFBits32 + "b / " + xFBitsUnlim + "b</code> &nbsp;|&nbsp; " +
+    "512 MB Desktop vs GLV-&rho;: <code>" + xF512 + "b</code></div>";
+  document.getElementById("fused-v15-box").innerHTML = h;
+}
+
 function renderReconciliationPanel() {
   var items = [
-    ["Cypher Stack strict Zhang audit", 577.0, "#ff6b7d"],
-    ["Kiltz E^4 baseline (Exp24 Part B.3, comp-sum 228.1b)", 274.2, "#ff6b7d"],
-    ["Burkett formal E[eps] binom(D+80,80) audit", 267.5, "#ff6b7d"],
-    ["Chai-Fan / bare Zhang Y^6 + (1+log)^d", 234.0, "#ff6b7d"],
-    ["BeyondECDLP v1.4.3 Strict Upstream P3 (Cons)", 214.5, "#f5b952"],
-    ["BeyondECDLP v1.4.3 Strict Upstream P3 (Opt)", 205.8, "#f5b952"],
-    ["Kiltz E^4 + A2 ColMap + ZeroGap + Herm (290x/col)", 189.6, "#f5b952"],
-    ["Actual 6-Fold GLV Pollard Rho (secp256k1)", 141.6, "#ffffff"],
-    ["BeyondECDLP v1.4.3 Reviewer Stress P2 (Cons, B=139.7b)", 140.0, "#4ce39c"],
-    ["BeyondECDLP v1.4.3 Reviewer Stress P2 (Opt, Tier-A / B=129.4b)", 129.8, "#5ea1ff"],
-    ["BeyondECDLP v1.4.3 Optimistic P1 (C=0, kB=0 spatial)", 123.3, "#4ce39c"],
-    ["Genus-2 (y^2=x^5+a) v1.4.3 P2 Stress (Cons)", 109.1, "#4ce39c"],
-    ["Genus-3 (y^2=x^7+1) v1.4.3 P2 Stress (Cons)", 96.6, "#4ce39c"]
+    ["[A] Unmodified Kiltz E^4 (Khandaker 2612.03686v1)", 6997.2, "#ff6b7d"],
+    ["[A] Bulgaru Corrected Chai-Fan (2612.02875v1 Thm 3.2; h0=9: 1878.1b)", 1911.6, "#ff6b7d"],
+    ["[A] Cypher Stack / Zhang Audit (ecdlp-golf Table 1)", 709.15, "#ff6b7d"],
+    ["[A] Bulgaru Seesaw Voronoi Floor (2612.02875v1 Thm 3.3; kappa=1: 234.73b)", 570.70, "#ff6b7d"],
+    ["[A] Wu (2612.03842v1) Rank-4 CM on E_S (Det 16^s / LV 4^s: 329.49b ops)", 379.27, "#f5b952"],
+    ["[A] Fused Wu Stage-1 + v1.5 Thm-D Stage-2 (310.48b ops / 49.0 GB; 330.77b @ 512MB)", 319.08, "#5ea1ff"],
+    ["[A] Actual 6-Fold GLV Pollard Rho (secp256k1: 128.0b ops)", 141.62, "#ffffff"],
+    ["[B] BeyondECDLP Strict Upstream P3 (Opt 205.8b / Cons 214.5b)", 214.5, "#f5b952"],
+    ["[B] Kiltz E^4 + A2 ColMap + ZeroGap + Herm (290x/col)", 189.6, "#f5b952"],
+    ["[B] BeyondECDLP P2 Stress-Test (Cons 140.0b / Opt 129.8b)", 140.0, "#4ce39c"],
+    ["[B] BeyondECDLP Optimistic P1 (C=0, kB=0 spatial)", 123.3, "#4ce39c"],
+    ["[B] Khandaker (2612.03686v1) Table 3 zero-Stage-1 oracle (ops)", 112.20, "#98a6c8"],
+    ["[B] Genus-2 (y^2=x^5+a) P2 Cons (conditional on Bulgaru Sec 7.2)", 109.1, "#4ce39c"],
+    ["[B] Genus-3 (y^2=x^7+1) P2 Cons (conditional on Bulgaru Sec 7.2)", 96.6, "#4ce39c"]
   ];
-  var h = "<table><thead><tr><th class='left'>#G = 2^256 Model / Audit</th><th>Bit-Ops</th><th style='width:34%'>Relative Scale</th></tr></thead><tbody>";
+  var maxLog = log2(7000.0);
+  var h = "<table><thead><tr><th class='left'>#G = 2^256 Model ([A] Zero-Black-Box / [B] Stage-1-Oracle)</th><th>Bit-Ops / Ops</th><th style='width:30%'>Log Scale</th></tr></thead><tbody>";
   for (var i = 0; i < items.length; i++) {
-    var pct = Math.min(100, (items[i][1] / 577.0) * 100);
-    h += "<tr><td class='left'>" + items[i][0] + "</td><td><strong>" + items[i][1].toFixed(1) + "b</strong></td><td><div class='bar-bg'><div class='bar-fill' style='width:" + pct.toFixed(1) + "%;background:" + items[i][2] + "'></div></div></td></tr>";
+    var pct = Math.min(100, (log2(items[i][1]) / maxLog) * 100);
+    h += "<tr><td class='left'>" + items[i][0] + "</td><td><strong>" + items[i][1].toFixed(2) + "b</strong></td><td><div class='bar-bg'><div class='bar-fill' style='width:" + pct.toFixed(1) + "%;background:" + items[i][2] + "'></div></div></td></tr>";
   }
   h += "</tbody></table>";
   document.getElementById("reconciliation-box").innerHTML = h;
@@ -1458,6 +1606,7 @@ function recomputeAll() {
   renderScalingChart(g, isCons, cfg);
 }
 
+renderFusedV15Panel();
 renderWaterfallPanel();
 renderReconciliationPanel();
 renderMasterTable();

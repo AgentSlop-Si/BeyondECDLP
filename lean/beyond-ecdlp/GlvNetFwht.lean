@@ -17,3 +17,4 @@ import GlvNetFwht.KummerCobleAudit
 import GlvNetFwht.Riemann2sAndCyclotomic
 import GlvNetFwht.V13UpgradesAndBarriers
 import GlvNetFwht.V14UnconditionalUpgradesAndBarriers
+import GlvNetFwht.Stage1WuWeierstrassAndAudit
