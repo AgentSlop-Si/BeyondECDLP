@@ -1,8 +1,8 @@
 # Proof Guide — Eisenstein and Cyclotomic Subexponential Discrete Logarithms
 
-[Preprint (PDF, v1.2 CI)](paper.pdf) · [Overview](README.md) · [TeX source (v1.5.0)](build/main.tex) · [Hexagon ZIP](hexagon-source.zip) · [Interactive cost guide](cost-guide.html) · [Reproduction](../../scripts/beyond-ecdlp/)
+[Preprint (PDF, v1.2 CI)](paper.pdf) · [Overview](README.md) · [TeX source (v1.6.0)](build/main.tex) · [Hexagon ZIP](hexagon-source.zip) · [Interactive cost guide](cost-guide.html) · [Reproduction](../../scripts/beyond-ecdlp/)
 
-This guide explains the main arguments of the paper without burying the structure in notation: where the $`L[1/2, c]`$ constants come from, how the exponential inner loops and petabyte tables collapse, how Track A blind Wu Rank-4 CM $`E_S`$ Stage-1 + Theorem D Stage-2 fusion (`Exp25`) eliminates Stage-1 black boxes on prime curves, why Track B's hypothetical $`Y^4`$ Stage-1-oracle sensitivity differs by >177b at 256 bits, and what Bulgaru Sec 7.2 implies for rank-4 genus-2 and rank-6 genus-3 Jacobians.
+This guide explains the main arguments of the paper without burying the structure in notation: where the $`L[1/2, c]`$ constants come from, how the exponential inner loops and petabyte tables collapse, how CM $`E^2`$ Single-Sum compression (`Exp26`) eliminates Kiltz/Burkett $`E^4`$ (`81` coords, `6144` fiber, $`e_r`$ probes) down to `9` coords while hitting 4 explicit Stage-1 walls, how Track A blind Wu Rank-4 CM $`E_S`$ Stage-1 + Theorem D Stage-2 fusion (`Exp25`) eliminates Stage-1 black boxes on prime curves, why Track B's hypothetical $`Y^4`$ Stage-1-oracle sensitivity differs by >177b at 256 bits, and what Bulgaru Sec 7.2 implies for rank-4 genus-2 and rank-6 genus-3 Jacobians.
 
 ## 1. Where the asymptotic exponents come from
 
@@ -48,7 +48,7 @@ On cyclotomic hyperelliptic Jacobians $`y^2 = x^5 + a`$ ($`g=2`$) and $`y^2 = x^
 
 ## 5. Where the formal Lean 4 checks stop
 
-Building `GlvNetFwht` (`lean/beyond-ecdlp/`) verifies **225 theorems across 20 modules** (`3,297` build jobs) using only Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`):
+Building `GlvNetFwht` (`lean/beyond-ecdlp/`) verifies **231 theorems across 21 modules** (`3,298` build jobs) using only Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`):
 
-- **Certified inside Lean 4:** All algebraic identities, Theorem A/B/C+ & Theorem D collapses, cyclotomic $`\Phi_R`$ annihilation, Cayley $`(s+1)`$ optimality, `U7`–`U10`, v1.4.1–v1.4.3 reductions, v1.5.0 Wu Stage-1 & Bulgaru audit theorems (`Stage1WuWeierstrassAndAudit.lean`), Exact $`A_2^{gd}`$ Chernoff duality, all 23 barriers (`V13UpgradesAndBarriers.lean` + `V14UnconditionalUpgradesAndBarriers.lean`), streaming/peak-$`B_{J^*}`$/DFS space bounds, exact 3-tier finite-$`n`$ inequalities, and abstract clock theorems.
-- **Outside Lean 4 scope:** The external end-to-end single-tape Turing-machine reductions of Zhang, Kiltz, Burkett, and Wu, deterministic zero-crossing certification for Tier-B hybrid homotopy at $`s \ge 16`$, speculative unbuilt blind Stage-1 $`E^2`$ encodings, and resolving Bulgaru Sec 7.2's multi-nodal genus-2 obstruction remain outside Lean 4 scope.
+- **Certified inside Lean 4:** All algebraic identities, Theorem A/B/C+ & Theorem D collapses, cyclotomic $`\Phi_R`$ annihilation, Cayley $`(s+1)`$ optimality, `U7`–`U10`, v1.4.1–v1.4.3 reductions, v1.5.0 Wu Stage-1 & Bulgaru audit theorems (`Stage1WuWeierstrassAndAudit.lean`), v1.6.0 CM $`E^2`$ $M^\dagger M = r I_2$ / $E[3]$ descent / Bézout / $3D/9D^2$ compression / Stage-1 wall theorems (`CmE2SingleSumAndStage1Walls.lean`), Exact $`A_2^{gd}`$ Chernoff duality, all 23 barriers (`V13UpgradesAndBarriers.lean` + `V14UnconditionalUpgradesAndBarriers.lean`), streaming/peak-$`B_{J^*}`$/DFS space bounds, exact 3-tier finite-$`n`$ inequalities, and abstract clock theorems.
+- **Outside Lean 4 scope:** Subexponential evaluation of the compressed CM $`E^2`$ single sum $`D_L(Z)`$ without hitting the 4 Stage-1 obstructions (`Exp26`), the external end-to-end single-tape Turing-machine reductions of Zhang, Kiltz, Burkett, and Wu, deterministic zero-crossing certification for Tier-B hybrid homotopy at $`s \ge 16`$, speculative unbuilt Stage-1 oracles, and resolving Bulgaru Sec 7.2's multi-nodal genus-2 obstruction remain outside Lean 4 scope.

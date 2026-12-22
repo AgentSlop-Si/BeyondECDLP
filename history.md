@@ -1,5 +1,22 @@
 # Version history
 
+## 23 December 2026
+
+### BeyondECDLP, version 1.6.0 (CM $`E^2`$ Single-Sum Stage-1 Compression, Compressed $`9D^2`$ Formal Doubling, Four Stage-1 Obstructions, & 6 Lean Theorems — Local Save)
+
+- **Experimental Suite #26 ([`Exp26_CmE2SingleSumAndBarriers.cs`](experiments/beyond-ecdlp/Exp26_CmE2SingleSumAndBarriers.cs), `4/4 checks PASSED in 5.02 s`, pure-CPU portable; zero unbuilt cost projections):**
+  - **Part 1A — CM $`E^2`$ Norm-Preserving Endomorphism $`M^\dagger M = r I_2`$ & 4D Eisenstein LLL:**
+    - Recovers `28/28` small CM keys (`E/F_13`..`E/F_79`) and `5/5` random **256-bit `secp256k1` keys** from only $(\rho_1, \rho_2) \bmod p$ with zero auxiliary $`e_r`$ CRT probe primes.
+  - **Part 1B — 100% Blind CM $`E^2`$ Single-Sum Recovery $`D_L(Z) \in (\mathbb{F}_p[\varepsilon]/(\varepsilon^2))^9`$:**
+    - Eliminates Kiltz/Burkett $`E^4`$ (`81` coords, nested sums, `6144` fiber, $`r`$-th roots, and $`e_r`$ probes): recovers **`15/15` blind CPU keys** (`5/5` each on $`E/\mathbb{F}_{43}`$, $`E/\mathbb{F}_{67}`$, $`E/\mathbb{F}_{79}`$, `zeros=5, simple=4`) + `[1B.2]` negative control (`rejected cleanly=True`), complemented by local RTX 4060 Ti PTX GPU verification recovering **`3/3` blind 16-bit keys on `E/F_54679`** ($`r=54277`$, $`b=7`$ non-QR via $\mathbb{F}_p(\sqrt{b})\to\mathbb{F}_p$ descent, `CPU==GPU exact=True`).
+  - **Part 2A — Compressed Riemann–Roch Formal Doubling (`3D` / `9D^2`):**
+    - Compresses $`H^0(E, \mathcal{L}^{3D})`$ from $`E^4`$ (`81`, `3,321`, `1,929,501`) down to exact $`9, 36, 144` at $`D = 1, 2, 4` (`mis_K2=0`, `mis_K4=0`) and passes Burkett Eq. (5)–(6) formal doubling `D = 4 -> 2 -> 1` on $`E/\mathbb{F}_{43}`$ with `exact mismatches = 0` using the unshifted second-input frame.
+    - Rigorously establishes the prime-field Burkett shrinking-box lower bound on CM $`E^2`$: $\ge 2^{216.0}$ ops and $\ge 2^{108.2}~\mathrm{B}$ RAM at `n = 256` (asymptotic floor $`c \ge \sqrt{8\ln 2 / \ln(3/2)} \approx 3.70`$).
+  - **Part 2B — 1D Split-Nodal $`E_S`$ Degree Measurements & Four Isolated Stage-1 Obstructions:**
+    - Measures exact nodal degrees $\deg_S(\psi_3^2)=4, \deg_S(\psi_5^2)=12, \deg_S(\psi_7^2)=24$ ($\le \lfloor m^2/2 \rfloor$) and isolates all four obstructions keeping live $`D_L(Z)`$ at $`O(r)`$ / leaving `secp256k1` unbroken unconditionally (Burkett box-shrinking, Northcott $\hat h > 0$ canonical lift, $`E_S`$ distinct-denominator / Bulgaru $`H \ge 4Y^6`$, and Kiltz $`E^4`$ moduli blowup).
+- **Lean 4 Module #21 ([`CmE2SingleSumAndStage1Walls.lean`](lean/beyond-ecdlp/GlvNetFwht/CmE2SingleSumAndStage1Walls.lean)):** Added **6** zero-`sorry`, zero-warning theorems (`cm_e2_norm_endomorphism_identity`, `cm_e2_eigenbasis_norm_factorization`, `cm_e2_bezout_unique_rth_root_exponent`, `cm_e2_riemann_roch_dim_compression`, `cm_e2_formal_doubling_parallelogram_and_phase`, `cm_e2_stage1_walls_and_burkett_floor`), bringing `GlvNetFwht` to **231 theorems across 21 modules** (`3,298` Lake jobs, `{propext, Classical.choice, Quot.sound}` only).
+- **Repo & Manuscript Sync:** Updated `README.md`, `CONTENTS.md`, `build/*.tex`, `proof-guide.md`, `CITATION.cff`, `RESULTS.md`, and `run_experiments.ps1`, rebuilt `hexagon-source.zip` + `SHA256SUMS.txt` (`build_hexagon_zip.ps1 -Check` clean).
+
 ## 22 December 2026
 
 ### BeyondECDLP, version 1.5.0 (Blind Stage-1+Stage-2 Fusion, Bulgaru/Khandaker/Wu/CypherStack Audits, GPU PTX Verification, & 6 Lean Theorems — Local Save)

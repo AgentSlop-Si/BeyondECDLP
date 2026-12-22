@@ -272,3 +272,11 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.bulgaru_g1_e0_degree4_identity
 #print axioms GlvNetFwht.bulgaru_box_isolation_H_ge_4Y6
 #print axioms GlvNetFwht.fused_wu_beyond_strict_dominance
+
+-- GlvNetFwht.CmE2SingleSumAndStage1Walls
+#print axioms GlvNetFwht.cm_e2_norm_endomorphism_identity
+#print axioms GlvNetFwht.cm_e2_eigenbasis_norm_factorization
+#print axioms GlvNetFwht.cm_e2_bezout_unique_rth_root_exponent
+#print axioms GlvNetFwht.cm_e2_riemann_roch_dim_compression
+#print axioms GlvNetFwht.cm_e2_formal_doubling_parallelogram_and_phase
+#print axioms GlvNetFwht.cm_e2_stage1_walls_and_burkett_floor
