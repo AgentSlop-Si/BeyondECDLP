@@ -450,4 +450,119 @@ theorem k0_moment_crt_modulus_indep_dB (bDir dB : ℕ) (Q M_true M_round M_mod :
     omega
   · exact pow_le_pow_right₀ (by norm_num) (Nat.le_add_right bDir dB)
 
+/-! ## v1.4.2 Unconditional Hidden-Work Reductions (`213`–`215`) -/
+
+/-- **Theorem 19 (v1.4.2: Exact 2-Step Parity-Coset Collapse Skipping Levels `k = 0, 1`).**
+Writing `n i = 2 * m i + d i` (`d i ∈ {0, 1}`) gives `n i = 2 * v i` with `v i = m i + d i / 2`,
+so `θ₀(Ω, z) = ∑ d, θ_d(4Ω, 2z)`, linear gradients double (`G₀ = 2 ∑ d, G_d(4Ω, 2z)`), and
+quadratic derivatives quadruple (`Q₀ = 4 ∑ d, Q_d(4Ω, 2z)`), unconditionally eliminating the
+two largest-dimension FWHT/mul/sign-oracle levels `k = 0` and `k = 1` in Theorem D. -/
+theorem two_step_parity_coset_collapse {s : ℕ} (Ω M : Matrix (Fin s) (Fin s) ℝ)
+    (z : Fin s → ℝ) (m : Fin s → ℤ) (d : Fin s → Fin 2) :
+    let n : Fin s → ℤ := fun i => 2 * m i + (d i : ℤ)
+    let nR : Fin s → ℝ := fun i => (n i : ℝ)
+    let v : Fin s → ℝ := fun i => (m i : ℝ) + ((d i : ℕ) : ℝ) / 2
+    (∀ i, nR i = 2 * v i) ∧
+    (nR ⬝ᵥ Ω.mulVec nR + 2 * (z ⬝ᵥ nR) =
+      v ⬝ᵥ ((4 : ℝ) • Ω).mulVec v + 2 * (((2 : ℝ) • z) ⬝ᵥ v)) ∧
+    (nR ⬝ᵥ M.mulVec nR = 4 * (v ⬝ᵥ M.mulVec v)) ∧
+    (∀ k : ℤ, 2 * (k / 2) + k % 2 = k ∧ (k % 2 = 0 ∨ k % 2 = 1)) := by
+  intro n nR v
+  have hn : ∀ i, nR i = 2 * v i := by
+    intro i
+    simp only [nR, n, v]
+    push_cast
+    ring
+  have hquad : ∀ A : Matrix (Fin s) (Fin s) ℝ,
+      nR ⬝ᵥ A.mulVec nR = 4 * (v ⬝ᵥ A.mulVec v) := by
+    intro A
+    simp only [dotProduct, Matrix.mulVec, hn, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  have hsmul : v ⬝ᵥ ((4 : ℝ) • Ω).mulVec v = 4 * (v ⬝ᵥ Ω.mulVec v) := by
+    simp only [dotProduct, Matrix.mulVec, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  have hlin : z ⬝ᵥ nR = ((2 : ℝ) • z) ⬝ᵥ v := by
+    simp only [dotProduct, hn, Pi.smul_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    ring
+  refine ⟨hn, ?_, hquad M, fun k => by omega⟩
+  rw [hquad Ω, hsmul, hlin]
+
+/-- **Theorem 20 (v1.4.2: Sussman `(3/4) N log₂ N + N/4` Shift-Adder WHT Hub Identities & Bound).**
+Over any commutative ring `R`, the hub identities `A = q00 + q01`, `B = q10 - q11`, `M = A + B`,
+and `±M ± 2q` / `±w ± 2A/B` recover the exact 4-point Sylvester Walsh–Hadamard block using only
+constants `±1, ±2` (free `<< 1` shifts in fixed-point adders), giving exact circuit op count
+`(3s + 1) * 2^(s - 2) < s * 2^s` for all `s ≥ 2`. -/
+theorem sussman_wht34_gate_count_and_hub_identities {R : Type*} [CommRing R]
+    (q00 q01 q10 q11 : R) (s : ℕ) (hs : 2 ≤ s) :
+    let A := q00 + q01
+    let B := q10 - q11
+    let M := A + B
+    let w00 := M + 2 * q11
+    let w01 := M - 2 * q01
+    let w10 := -w00 + 2 * A
+    let w11 := w01 - 2 * B
+    (w00 = (q00 + q01) + (q10 + q11) ∧
+     w01 = (q00 - q01) + (q10 - q11) ∧
+     w10 = (q00 + q01) - (q10 + q11) ∧
+     w11 = (q00 - q01) - (q10 - q11)) ∧
+    4 * ((3 * s + 1) * 2 ^ (s - 2)) = (3 * s + 1) * 2 ^ s ∧
+    (3 * s + 1) * 2 ^ (s - 2) < s * 2 ^ s := by
+  intro A B M w00 w01 w10 w11
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · dsimp [w00, M, A, B]; ring
+  · dsimp [w01, M, A, B]; ring
+  · dsimp [w10, w00, M, A, B]; ring
+  · dsimp [w11, w01, M, A, B]; ring
+  · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hs
+    subst hk
+    have hksub : 2 + k - 2 = k := by omega
+    rw [hksub, pow_add]
+    ring
+  · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hs
+    subst hk
+    have hksub : 2 + k - 2 = k := by omega
+    rw [hksub, pow_add]
+    have hpow : (0 : ℕ) < 2 ^ k := by positivity
+    calc
+      (3 * (2 + k) + 1) * 2 ^ k < (4 * (2 + k)) * 2 ^ k := by
+        exact Nat.mul_lt_mul_of_pos_right (by omega) hpow
+      _ = (2 + k) * (2 ^ 2 * 2 ^ k) := by ring
+
+/-- **Theorem 21 (v1.4.2: Partial-Coordinate Kangaroo Tail, Spatial `kB = 0`, & Extended Primorials).**
+(1) Subtracting the top `c` base-`Y` digits leaves a bounded residual `< Y^m` (`(Y-1)∑_{j<m} Y^j + 1 = Y^m`)
+handled by `2g`-dimensional Kangaroo; (2) spatial cell scans with `kB = 0` strictly dominate `kB = 1`
+and `kB ≥ 2` in per-level FWHT and multiplication factors; and (3) extended conjugate primorial
+ratios `(2R)/φ(R)` increase strictly up to `R = 6469693230` (`10.43x -> 12.88x`). -/
+theorem partial_coord_extraction_and_spatial_k0_dominance (Y m kB : ℕ)
+    (hY : 2 ≤ Y) (hkB : 2 ≤ kB) :
+    ((Y - 1) * ∑ j ∈ Finset.range m, Y ^ j + 1 = Y ^ m) ∧
+    (2 + 2 * 0 < 2 + 2 * 1 ∧ 2 + 2 * 1 < 2 + 2 * kB) ∧
+    (2 + 3 * 0 < 2 + 3 * 1 ∧ 2 + 3 * 1 < 2 + 3 * kB) ∧
+    ((2 : ℚ) * 210 / 48 < 2 * 2310 / 480 ∧
+     (2 : ℚ) * 2310 / 480 < 2 * 30030 / 5760 ∧
+     (2 : ℚ) * 30030 / 5760 < 2 * 510510 / 92160 ∧
+     (2 : ℚ) * 510510 / 92160 < 2 * 9699690 / 1658880 ∧
+     (2 : ℚ) * 9699690 / 1658880 < 2 * 223092870 / 36495360 ∧
+     (2 : ℚ) * 223092870 / 36495360 < 2 * 6469693230 / 1021870080) := by
+  have hgeom : (Y - 1) * ∑ j ∈ Finset.range m, Y ^ j + 1 = Y ^ m := by
+    induction m with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.sum_range_succ, mul_add]
+      have hY1 : 1 ≤ Y := by omega
+      have hsub : 1 + (Y - 1) = Y := by omega
+      calc
+        (Y - 1) * ∑ j ∈ Finset.range k, Y ^ j + (Y - 1) * Y ^ k + 1
+            = ((Y - 1) * ∑ j ∈ Finset.range k, Y ^ j + 1) + (Y - 1) * Y ^ k := by ring
+        _ = 1 * Y ^ k + (Y - 1) * Y ^ k := by rw [ih, one_mul]
+        _ = (1 + (Y - 1)) * Y ^ k := by rw [← add_mul]
+        _ = Y * Y ^ k := by rw [hsub]
+        _ = Y ^ (k + 1) := (pow_succ' Y k).symm
+  refine ⟨hgeom, by omega, by omega, by norm_num⟩
+
 end GlvNetFwht

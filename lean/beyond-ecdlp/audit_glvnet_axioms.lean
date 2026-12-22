@@ -257,3 +257,6 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.z0_self_square_fwht_count
 #print axioms GlvNetFwht.damped_boxcar_hermitian_conjugate
 #print axioms GlvNetFwht.k0_moment_crt_modulus_indep_dB
+#print axioms GlvNetFwht.two_step_parity_coset_collapse
+#print axioms GlvNetFwht.sussman_wht34_gate_count_and_hub_identities
+#print axioms GlvNetFwht.partial_coord_extraction_and_spatial_k0_dominance

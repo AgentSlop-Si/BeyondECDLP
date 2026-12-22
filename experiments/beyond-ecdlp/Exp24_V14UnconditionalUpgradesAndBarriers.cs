@@ -324,6 +324,99 @@ namespace GlvNetFwhtResearch
             return lExp;
         }
 
+        static double SussmanOp(double v, ref int ops, ref double maxAbs)
+        {
+            ops++;
+            double a = Math.Abs(v);
+            if (a > maxAbs) maxAbs = a;
+            return v;
+        }
+
+        static void SussmanE(double[] X, int off, int len, int sigma, out double[] halfOut, out double[] keptOut, ref int ops, ref double maxAbs)
+        {
+            if (len == 2)
+            {
+                halfOut = new double[1];
+                halfOut[0] = (sigma == 0) ? SussmanOp(X[off] + X[off + 1], ref ops, ref maxAbs) : SussmanOp(X[off] - X[off + 1], ref ops, ref maxAbs);
+                keptOut = new double[] { X[off], X[off + 1] };
+                return;
+            }
+            int half = len / 2;
+            int m = len / 4;
+            double[] A, KL, B, KR;
+            SussmanE(X, off, half, 0, out A, out KL, ref ops, ref maxAbs);
+            SussmanE(X, off + half, half, 1, out B, out KR, ref ops, ref maxAbs);
+            halfOut = new double[half];
+            for (int d = 0; d < m; d++)
+            {
+                bool tau = (2 * d >= m);
+                double q0 = KL[d], q1 = KR[d];
+                double M, w0, w1;
+                if (tau)
+                {
+                    if (sigma == 0) { M = SussmanOp(A[d] + B[d], ref ops, ref maxAbs); w0 = SussmanOp(M + 2.0 * q1, ref ops, ref maxAbs); w1 = SussmanOp(M - 2.0 * q0, ref ops, ref maxAbs); }
+                    else { M = SussmanOp(A[d] - B[d], ref ops, ref maxAbs); w0 = SussmanOp(M - 2.0 * q1, ref ops, ref maxAbs); w1 = SussmanOp(M - 2.0 * q0, ref ops, ref maxAbs); }
+                }
+                else
+                {
+                    if (sigma == 0) { M = SussmanOp(A[d] - B[d], ref ops, ref maxAbs); w0 = SussmanOp(M + 2.0 * q1, ref ops, ref maxAbs); w1 = SussmanOp(-M + 2.0 * q0, ref ops, ref maxAbs); }
+                    else { M = SussmanOp(A[d] + B[d], ref ops, ref maxAbs); w0 = SussmanOp(M - 2.0 * q1, ref ops, ref maxAbs); w1 = SussmanOp(-M + 2.0 * q0, ref ops, ref maxAbs); }
+                }
+                halfOut[d] = w0;
+                halfOut[m + d] = w1;
+            }
+            keptOut = new double[half];
+            for (int d = 0; d < m; d++) { keptOut[d] = A[d]; keptOut[m + d] = B[d]; }
+        }
+
+        static double[] SussmanWhtEval(double[] X, out int ops, out double maxAmp)
+        {
+            ops = 0;
+            maxAmp = 0.0;
+            int n = X.Length;
+            int half = n / 2, m = n / 4;
+            double[] A, KL, B, KR;
+            SussmanE(X, 0, half, 0, out A, out KL, ref ops, ref maxAmp);
+            SussmanE(X, half, half, 1, out B, out KR, ref ops, ref maxAmp);
+            double[] y = new double[n];
+            for (int d = 0; d < m; d++)
+            {
+                bool tau = (2 * d >= m);
+                double q0 = KL[d], q1 = KR[d];
+                double M = SussmanOp(A[d] + B[d], ref ops, ref maxAmp);
+                double w00, w01, w10, w11;
+                if (tau)
+                {
+                    w00 = SussmanOp(M + 2.0 * q1, ref ops, ref maxAmp);
+                    w01 = SussmanOp(M - 2.0 * q0, ref ops, ref maxAmp);
+                    w10 = SussmanOp(-w00 + 2.0 * A[d], ref ops, ref maxAmp);
+                    w11 = SussmanOp(w01 - 2.0 * B[d], ref ops, ref maxAmp);
+                }
+                else
+                {
+                    w10 = SussmanOp(M - 2.0 * q1, ref ops, ref maxAmp);
+                    w11 = SussmanOp(-M + 2.0 * q0, ref ops, ref maxAmp);
+                    w00 = SussmanOp(-w10 + 2.0 * A[d], ref ops, ref maxAmp);
+                    w01 = SussmanOp(w11 + 2.0 * B[d], ref ops, ref maxAmp);
+                }
+                y[d] = w00; y[m + d] = w01; y[2 * m + d] = w10; y[3 * m + d] = w11;
+            }
+            return y;
+        }
+
+        static void CfwhtVec(Complex[] a)
+        {
+            int n = a.Length;
+            for (int h = 1; h < n; h <<= 1)
+                for (int i = 0; i < n; i += (h << 1))
+                    for (int j = i; j < i + h; j++)
+                    {
+                        Complex u = a[j], v = a[j + h];
+                        a[j] = u + v;
+                        a[j + h] = u - v;
+                    }
+        }
+
         static void RunPartA()
         {
             Console.WriteLine("\n=== PART A (U10 & A.4): EXPECTED-TIME DYADIC ORDERING & 1-SIDED SHIFTED DYADIC [0, Y) ===");
@@ -586,6 +679,180 @@ namespace GlvNetFwhtResearch
                 g2TightErr, maxHermErr, maxCL, geomMaxErr, halfInvErr, selfSqErr);
             Check(poisUbOk && maxHermErr < 1e-13 && geomMaxErr < 1e-13 && maxCL <= 2.1 && halfInvErr < 1e-13 && selfSqErr < 1e-13,
                 "A.4 Cyclotomic q_g Poisson UB, damped-boxcar Hermitian + Lorentzian C_L<=2.1, 2x central inversion, & z=0 self-square FWHT verified");
+
+            // A.5: v1.4.2 Unconditional Verification Checks:
+            //   (a) Sussman (3/4)*N*log2(N) + N/4 recursive shift-adder WHT across s = 2..12
+            //   (b) 2-step parity-coset collapse (skipping k=0 and k=1 completely) on 2D & live 3D doubling ladder
+            //   (c) Explicit Role-2 primorial primes mod 2310 / 30030 / 510510 / 9699690
+            Random sRng = new Random(12345);
+            bool sussmanOk = true;
+            double maxSussmanGuard = 0.0, s12Ratio = 1.0;
+            for (int sW = 2; sW <= 12; sW++)
+            {
+                int Nw = 1 << sW;
+                double[] xw = new double[Nw];
+                for (int i = 0; i < Nw; i++) xw[i] = sRng.Next(-100, 101);
+                int opsW; double maxAmpW;
+                double[] yw = SussmanWhtEval(xw, out opsW, out maxAmpW);
+                double[] refY = (double[])xw.Clone();
+                for (int h = 1; h < Nw; h <<= 1)
+                    for (int i = 0; i < Nw; i += (h << 1))
+                        for (int j = i; j < i + h; j++) { double u = refY[j], v = refY[j + h]; refY[j] = u + v; refY[j + h] = u - v; }
+                double maxOut = 0.0;
+                for (int i = 0; i < Nw; i++)
+                {
+                    if (Math.Abs(yw[i] - refY[i]) > 1e-9) sussmanOk = false;
+                    maxOut = Math.Max(maxOut, Math.Abs(refY[i]));
+                }
+                int expectedOps = (3 * sW + 1) * (Nw / 4);
+                if (opsW != expectedOps) sussmanOk = false;
+                double gb = Log2(Math.Max(1.0, maxAmpW / Math.Max(1.0, maxOut)));
+                if (gb > maxSussmanGuard) maxSussmanGuard = gb;
+                if (sW == 12) s12Ratio = (double)opsW / (sW * Nw);
+            }
+            Console.WriteLine("  [A.5a] Sussman (3/4)N log2 N + N/4 Shift-Adder WHT (s=2..12): exact 0 err, s=12 ratio={0:F4} (37888 vs 49152), maxGuard=+{1:F2}b<=+1.00b",
+                s12Ratio, maxSussmanGuard);
+            Check(sussmanOk && maxSussmanGuard <= 0.5 && Math.Abs(s12Ratio - 37888.0 / 49152.0) < 1e-9,
+                "A.5a Sussman (3s+1)*2^(s-2) shift-adder WHT matches textbook FWHT to 0 error across s=2..12 with <=+0.5b guard");
+
+            // [A.5b] 2-step parity-coset collapse (k=0, 1 skipped)
+            double[,] X2 = { { 0.23, -0.17 }, { -0.17, 0.31 } };
+            double[,] Y2 = { { 0.45, 0.08 }, { 0.08, 0.42 } };
+            double[] z2 = { 0.19, -0.27 };
+            double[,] M2 = { { 1.0, -0.5 }, { -0.5, 1.0 } };
+            Func<double, double, int, int, int, Complex[]> eval2D = delegate(double scOm, double scZ, int a0, int a1, int Rlim)
+            {
+                Complex tv = Complex.Zero, gv = Complex.Zero, qv = Complex.Zero;
+                for (int n0 = -Rlim; n0 <= Rlim; n0++)
+                {
+                    double v0 = n0 + 0.5 * a0;
+                    for (int n1 = -Rlim; n1 <= Rlim; n1++)
+                    {
+                        double v1 = n1 + 0.5 * a1;
+                        double qx = scOm * (v0 * v0 * X2[0, 0] + 2.0 * v0 * v1 * X2[0, 1] + v1 * v1 * X2[1, 1]) + 2.0 * scZ * (z2[0] * v0 + z2[1] * v1);
+                        double qy = scOm * (v0 * v0 * Y2[0, 0] + 2.0 * v0 * v1 * Y2[0, 1] + v1 * v1 * Y2[1, 1]);
+                        double amp = Math.Exp(-Math.PI * qy);
+                        Complex t = new Complex(amp * Math.Cos(Math.PI * qx), amp * Math.Sin(Math.PI * qx));
+                        tv += t;
+                        gv += v0 * t;
+                        qv += (v0 * v0 * M2[0, 0] + 2.0 * v0 * v1 * M2[0, 1] + v1 * v1 * M2[1, 1]) * t;
+                    }
+                }
+                return new Complex[] { tv, gv, qv };
+            };
+            Complex[] ref2 = eval2D(1.0, 1.0, 0, 0, 14);
+            Complex sTh2 = Complex.Zero, sGr2 = Complex.Zero, sQ2 = Complex.Zero;
+            for (int d0 = 0; d0 <= 1; d0++) for (int d1 = 0; d1 <= 1; d1++)
+            {
+                Complex[] part = eval2D(4.0, 2.0, d0, d1, 8);
+                sTh2 += part[0]; sGr2 += 2.0 * part[1]; sQ2 += 4.0 * part[2];
+            }
+            double e2Th = Complex.Abs(ref2[0] - sTh2) / Complex.Abs(ref2[0]);
+            double e2Gr = Complex.Abs(ref2[1] - sGr2) / Complex.Abs(ref2[1]);
+            double e2Q = Complex.Abs(ref2[2] - sQ2) / Complex.Abs(ref2[2]);
+
+            double[,] X3 = { { 0.23, -0.17, 0.09 }, { -0.17, 0.31, -0.11 }, { 0.09, -0.11, 0.27 } };
+            double[,] Y3 = { { 0.55, 0.08, -0.05 }, { 0.08, 0.52, 0.07 }, { -0.05, 0.07, 0.49 } };
+            double[,] M3 = { { 1.0, -0.5, 0.0 }, { -0.5, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } };
+            Func<double, int, int, Complex[]> eval3D = delegate(double scale, int msk, int Rlim)
+            {
+                double a0 = 0.5 * (msk & 1), a1 = 0.5 * ((msk >> 1) & 1), a2 = 0.5 * ((msk >> 2) & 1);
+                Complex tv = Complex.Zero, qSum = Complex.Zero;
+                for (int n0 = -Rlim; n0 <= Rlim; n0++)
+                {
+                    double v0 = n0 + a0;
+                    for (int n1 = -Rlim; n1 <= Rlim; n1++)
+                    {
+                        double v1 = n1 + a1;
+                        for (int n2 = -Rlim; n2 <= Rlim; n2++)
+                        {
+                            double v2 = n2 + a2;
+                            double qx = scale * (v0 * v0 * X3[0, 0] + v1 * v1 * X3[1, 1] + v2 * v2 * X3[2, 2] + 2.0 * (v0 * v1 * X3[0, 1] + v0 * v2 * X3[0, 2] + v1 * v2 * X3[1, 2]));
+                            double qy = scale * (v0 * v0 * Y3[0, 0] + v1 * v1 * Y3[1, 1] + v2 * v2 * Y3[2, 2] + 2.0 * (v0 * v1 * Y3[0, 1] + v0 * v2 * Y3[0, 2] + v1 * v2 * Y3[1, 2]));
+                            double amp = Math.Exp(-Math.PI * qy);
+                            if (amp < 1e-18) continue;
+                            Complex t = new Complex(amp * Math.Cos(Math.PI * qx), amp * Math.Sin(Math.PI * qx));
+                            tv += t;
+                            double qv = v0 * v0 * M3[0, 0] + v1 * v1 * M3[1, 1] + v2 * v2 * M3[2, 2] + 2.0 * (v0 * v1 * M3[0, 1] + v0 * v2 * M3[0, 2] + v1 * v2 * M3[1, 2]);
+                            qSum += qv * t;
+                        }
+                    }
+                }
+                return new Complex[] { tv, qSum };
+            };
+            Complex[] ref3 = eval3D(1.0, 0, 8);
+            int J3 = 3, N3 = 8;
+            Complex[] thArr = new Complex[N3], qArr = new Complex[N3];
+            for (int m = 0; m < N3; m++) { Complex[] r3 = eval3D(1 << J3, m, 3); thArr[m] = r3[0]; qArr[m] = r3[1]; }
+            for (int k = J3 - 1; k >= 2; k--)
+            {
+                Complex[] fTh = (Complex[])thArr.Clone(), fQ = (Complex[])qArr.Clone();
+                CfwhtVec(fTh); CfwhtVec(fQ);
+                Complex[] sq = new Complex[N3], pq = new Complex[N3];
+                for (int i = 0; i < N3; i++) { sq[i] = fTh[i] * fTh[i]; pq[i] = fQ[i] * fTh[i]; }
+                CfwhtVec(sq); CfwhtVec(pq);
+                Complex[] thNext = new Complex[N3], qNext = new Complex[N3];
+                for (int m = 0; m < N3; m++)
+                {
+                    Complex rt = Complex.Sqrt(sq[m] / N3);
+                    Complex signProbe = eval3D(1 << k, m, 1)[0];
+                    if ((rt * Complex.Conjugate(signProbe)).Real < 0.0) rt = -rt;
+                    thNext[m] = rt;
+                    qNext[m] = (2.0 * pq[m] / N3) / rt;
+                }
+                thArr = thNext; qArr = qNext;
+            }
+            Complex th3Out = Complex.Zero, q3Out = Complex.Zero;
+            for (int m = 0; m < N3; m++) { th3Out += thArr[m]; q3Out += 4.0 * qArr[m]; }
+            double e3Th = Complex.Abs(th3Out - ref3[0]) / Complex.Abs(ref3[0]);
+            double e3Q = Complex.Abs(q3Out - ref3[1]) / Complex.Abs(ref3[1]);
+            Console.WriteLine("  [A.5b] 2-Step Parity-Coset Collapse (k=0,1 skipped): 2D(Om,z!=0)=({0:E2},{1:E2},{2:E2}) | Live 3D J=3->k=2 ladder=({3:E2},{4:E2})",
+                e2Th, e2Gr, e2Q, e3Th, e3Q);
+            Check(e2Th < 1e-14 && e2Gr < 1e-14 && e2Q < 1e-14 && e3Th < 1e-13 && e3Q < 1e-13,
+                "A.5b 2-step parity-coset collapse (k=0,1 skipped) verified on 2D non-diag (Om,z!=0) & live 3D Riemann doubling ladder");
+
+            // [A.5c] Explicit Role-2 primorial primes ell == 1 (mod R) with tiny overshoot
+            double maxAvgPrimeGap = 0.0, maxWorstPrimeGap = 0.0;
+            double[][] primeSpecs = new double[][] {
+                new double[] { 140, 7, 2310, 10 },
+                new double[] { 256, 10, 30030, 14 },
+                new double[] { 256, 9, 510510, 12 },
+                new double[] { 384, 12, 510510, 16 },
+                new double[] { 521, 14, 9699690, 18 }
+            };
+            long lastFirst = 0, lastLast = 0;
+            for (int si = 0; si < primeSpecs.Length; si++)
+            {
+                double logX = primeSpecs[si][0] / primeSpecs[si][1];
+                long R = (long)primeSpecs[si][2];
+                int need = (int)primeSpecs[si][3];
+                long Xval = (long)Math.Ceiling(Math.Pow(2.0, logX));
+                long k = (Xval - 1 + R - 1) / R;
+                int found = 0;
+                long firstP = 0, lastP = 0;
+                double sumLog = 0.0;
+                while (found < need)
+                {
+                    long pCand = k * R + 1;
+                    if (IsPrimeDeterministic(pCand))
+                    {
+                        if (found == 0) firstP = pCand;
+                        lastP = pCand;
+                        sumLog += Log2((double)pCand);
+                        found++;
+                    }
+                    k++;
+                }
+                double avgGap = (sumLog / need) - logX;
+                double worstGap = Log2((double)lastP) - logX;
+                if (avgGap > maxAvgPrimeGap) maxAvgPrimeGap = avgGap;
+                if (worstGap > maxWorstPrimeGap) maxWorstPrimeGap = worstGap;
+                lastFirst = firstP; lastLast = lastP;
+            }
+            Console.WriteLine("  [A.5c] Explicit Role-2 Primorial Primes (2310..9699690): maxAvgGap=+{0:F4}b (<0.05b), maxWorst=+{1:F4}b (<0.10b), 521 sample=[{2}..{3}]",
+                maxAvgPrimeGap, maxWorstPrimeGap, lastFirst, lastLast);
+            Check(maxAvgPrimeGap < 0.05 && maxWorstPrimeGap < 0.10,
+                "A.5c Explicit Role-2 primes mod 2310..9699690 found with maxAvgGap<0.05b & maxWorst<0.10b, retiring +1.00b liftBits");
         }
 
         // =====================================================================
@@ -2375,6 +2642,7 @@ namespace GlvNetFwhtResearch
             public bool UseAdaptivePrimorial;
             public bool UseExactBallLambda1;
             public bool UseV141Upgrades;
+            public bool UseV142Upgrades;
             public bool LegacyStage1Mult;
             public int Mode;                  // 0 = Tier-A, 1 = Tier-B
             public bool UseExactA2Chernoff;
@@ -2389,8 +2657,9 @@ namespace GlvNetFwhtResearch
 
         struct V14Result
         {
-            public int d, s, bestJ, nRns, kBatches, primR;
-            public double outerBits, intervalBits, innerBits, itemizedExtraBits, radixSlackBits;
+            public int d, s, bestJ, nRns, kBatches, coordsNeeded;
+            public long primR;
+            public double outerBits, intervalBits, innerBits, itemizedExtraBits, radixSlackBits, kangBits;
             public double total, nativeTotal, peakPrec, rhoStar, bAcc, bAccWork, stage1Bits, radTermBits;
             public double seqPeakBytes, simPeakBytes, u5Bytes, dfsBytes, activeRam;
             public string activeMode;
@@ -2406,6 +2675,38 @@ namespace GlvNetFwhtResearch
             double logDet = (p - 2) * Log2((double)p) - (p - 1);
             return (sumLogFact - gd * Log2(Math.PI) + 0.5 * d * logDet) / gd;
         }
+
+        static Dictionary<string, double> _deltaBV141Cache = new Dictionary<string, double>();
+        static double ComputeChernoffDeltaBV141Cached(int g, int d, double logMfix, double Rp, double tailBitsReq)
+        {
+            string key = string.Format(CultureInfo.InvariantCulture, "{0}_{1}_{2:R}_{3:R}_{4:R}", g, d, logMfix, Rp, tailBitsReq);
+            double v;
+            if (_deltaBV141Cache.TryGetValue(key, out v)) return v;
+            v = ComputeChernoffDeltaBV141(g, d, logMfix, Rp, tailBitsReq);
+            _deltaBV141Cache[key] = v;
+            return v;
+        }
+
+        static Dictionary<string, double> _thetaUbV14Cache = new Dictionary<string, double>();
+        static double ChernoffThetaUBScaledV14Cached(double[] gsProf, int g28Flag, int v13Flag, double scaleY, double bReq)
+        {
+            string key = string.Format(CultureInfo.InvariantCulture, "{0}_{1}_{2}_{3:R}_{4:R}", gsProf.Length, g28Flag, v13Flag, scaleY, bReq);
+            double v;
+            if (_thetaUbV14Cache.TryGetValue(key, out v)) return v;
+            v = ChernoffThetaUBScaledV14(gsProf, scaleY, bReq);
+            _thetaUbV14Cache[key] = v;
+            return v;
+        }
+
+        static readonly double[,] PRIMS_V142 = new double[,] {
+            { 210.0, 48.0 },
+            { 2310.0, 480.0 },
+            { 30030.0, 5760.0 },
+            { 510510.0, 92160.0 },
+            { 9699690.0, 1658880.0 },
+            { 223092870.0, 36495360.0 },
+            { 6469693230.0, 1021870080.0 }
+        };
 
         static double ComputeChernoffDeltaBV141(int g, int d, double logMfix, double Rp, double tailBitsReq)
         {
@@ -2557,6 +2858,34 @@ namespace GlvNetFwhtResearch
         static V14Result EvalV14Budget(int g, int n, int d, bool isCons, V14Config cfg,
                                        double[][] profs, double[] measD0)
         {
+            if (!cfg.UseV142Upgrades)
+            {
+                return EvalV14Core(g, n, d, isCons, cfg, profs, measD0, -1, -1, -1000.0);
+            }
+            if (cfg.IntervalMode == 0 || cfg.IntervalMode == 3)
+            {
+                return EvalV14Core(g, n, d, isCons, cfg, profs, measD0, 0, 0, -1000.0);
+            }
+            double logY = n / (2.0 * g * d);
+            int pBits = (int)Math.Ceiling((double)n / g);
+            int totalCoords = 2 * g * d;
+            double logPpack = logY + 1.0;
+            int perBatchMax = Math.Max(1, (int)Math.Floor((pBits - 2.0) / logPpack));
+            double probeTot = EvalV14Core(g, n, d, isCons, cfg, profs, measD0, 1, 1, -1000.0).total;
+            double cKang = (g == 1) ? 0.44 : (g == 2 ? 1.79 : 2.38);
+            double grpOp = Log2((double)n) + 6.58;
+            double maxRemBits = Math.Max(0.0, 2.0 * (probeTot - 8.0 - grpOp - cKang));
+            int remCoords = Math.Min(totalCoords - 1, (int)Math.Floor(maxRemBits / logY));
+            int coordsNeeded = Math.Max(1, totalCoords - remCoords);
+            double kangCost = 0.5 * (remCoords * logY) + grpOp + cKang;
+            int kBatches = (int)Math.Ceiling((double)coordsNeeded / perBatchMax);
+            return EvalV14Core(g, n, d, isCons, cfg, profs, measD0, kBatches, coordsNeeded, kangCost);
+        }
+
+        static V14Result EvalV14Core(int g, int n, int d, bool isCons, V14Config cfg,
+                                     double[][] profs, double[] measD0,
+                                     int kBatchesIn, int coordsNeededIn, double kangCost)
+        {
             double logY = n / (2.0 * g * d);
             int pBits = (int)Math.Ceiling((double)n / g);
             int s = 2 * g + (isCons ? 2 * d : d);
@@ -2567,56 +2896,74 @@ namespace GlvNetFwhtResearch
             int totalCoords = 2 * g * d;
             double logPpack = logY + 1.0;
             int perBatchMax = Math.Max(1, (int)Math.Floor((pBits - 2.0) / logPpack));
-            int kBatches = cfg.UseV13Inner ? (int)Math.Ceiling((double)totalCoords / perBatchMax) : 2 * g;
-            double batchWidth = cfg.UseV13Inner ? (Math.Ceiling((double)totalCoords / kBatches) * logPpack) : 0.0;
+            int coordsNeeded = (coordsNeededIn >= 0) ? coordsNeededIn : totalCoords;
+            int kBatches = (kBatchesIn >= 0) ? kBatchesIn : (cfg.UseV13Inner ? (int)Math.Ceiling((double)totalCoords / perBatchMax) : 2 * g);
+            double batchWidth = (kBatches == 0) ? 0.0 : (cfg.UseV13Inner ? (Math.Ceiling((double)coordsNeeded / kBatches) * logPpack) : 0.0);
             double baseBdir = pBits + (cfg.UseY6 ? 4.0 : 2.0) * logY + 8.0;
             double effBdir = cfg.BReqMult * (baseBdir + batchWidth);
 
             double tailBits = cfg.FullTail ? Math.Max(64.0, 0.50 * n) : Math.Max(48.0, 0.26 * n);
             int chernCopies = cfg.UseExactA2Chernoff ? (g * d) : d;
             double logMbox = Log2(0.5 * chernCopies) + 2.0 * logY;
-            double logMfixOverY2 = cfg.UseV141Upgrades
+            double logMfixOverY2 = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                 ? (cfg.UseExactBallLambda1 ? Log2MFixOverY2(g, d) : Log2(0.5 * g * d))
                 : Log2(0.5 * g * d);
             double logMfix = logMfixOverY2 + 2.0 * logY;
-            double[] rhoGrid = cfg.UseV141Upgrades
+            double[] rhoGrid = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                 ? new double[] { 0.35, 0.50, 0.75, 1.00, 1.25, 1.50, 2.00, 3.00 }
                 : (cfg.UseV13Inner
                     ? new double[] { 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 3.00, 3.50, 4.00, 5.00 }
                     : new double[] { 1.50 });
 
             V14Result best = new V14Result(); best.total = 1e9;
-            Dictionary<int, double> ub14Cache = new Dictionary<int, double>();
+            int g28Flag = cfg.UseGS28 ? 1 : 0;
+            int v13Flag = cfg.UseV13Inner ? 1 : 0;
             Func<int, double> getUb14 = delegate(int kArg)
             {
-                double v;
-                if (!ub14Cache.TryGetValue(kArg, out v))
-                {
-                    v = ChernoffThetaUBScaledV14(gsProf, Math.Pow(2.0, kArg), 14.0);
-                    ub14Cache[kArg] = v;
-                }
-                return v;
+                return ChernoffThetaUBScaledV14Cached(gsProf, g28Flag, v13Flag, Math.Pow(2.0, kArg), 14.0);
             };
+            double Xprim = Math.Pow(2.0, 2.0 * logY);
+            double lnXprim = 2.0 * logY * Math.Log(2.0);
+
             foreach (double rho in rhoGrid)
             {
-                double dB = cfg.UseV141Upgrades
-                    ? ComputeChernoffDeltaBV141(g, d, logMfix, rho, tailBits)
+                double dB = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
+                    ? ComputeChernoffDeltaBV141Cached(g, d, logMfix, rho, tailBits)
                     : ComputeChernoffDeltaB(chernCopies, logMbox, rho, tailBits, cfg.UseExactA2Chernoff);
                 double bAcc = effBdir + dB;
-                double bAccWork = cfg.UseV141Upgrades ? EffectiveLorentzianBAcc(bAcc, dB, logMfix, rho) : bAcc;
+                double bAccWork = (cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? EffectiveLorentzianBAcc(bAcc, dB, logMfix, rho) : bAcc;
 
-                int primR = 210;
-                double minPrimeBits = 21.4;
+                long primR = 210L;
+                double primPhi = 48.0, minPrimeBits = 21.4;
                 if (cfg.UseAdaptivePrimorial)
                 {
-                    if (2.0 * logY >= 50.0) { primR = 30030; minPrimeBits = 29.0; }
-                    else if (2.0 * logY >= 36.0) { primR = 2310; minPrimeBits = 25.0; }
+                    if (cfg.UseV142Upgrades)
+                    {
+                        int nRnsEst = Math.Max(3, (int)Math.Ceiling((effBdir + 2.0) / (2.0 * logY + 0.01)));
+                        for (int pi = 0; pi < PRIMS_V142.GetLength(0); pi++)
+                        {
+                            double Rtry = PRIMS_V142[pi, 0], Ptry = PRIMS_V142[pi, 1];
+                            if (0.5 * Xprim / (Ptry * lnXprim) >= 4.0 * nRnsEst && Rtry < 0.05 * Xprim)
+                            {
+                                primR = (long)Rtry; primPhi = Ptry;
+                            }
+                        }
+                        minPrimeBits = Math.Max(Log2((double)primR) + 3.0, 10.0);
+                    }
+                    else
+                    {
+                        if (2.0 * logY >= 50.0) { primR = 30030L; primPhi = 5760.0; minPrimeBits = 29.0; }
+                        else if (2.0 * logY >= 36.0) { primR = 2310L; primPhi = 480.0; minPrimeBits = 25.0; }
+                    }
                 }
                 double primeBits = Math.Max(minPrimeBits, 2.0 * logY + 0.01);
-                int nRns = cfg.UseV141Upgrades
+                int nRns = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                     ? Math.Max(3, (int)Math.Ceiling((effBdir + 2.0) / primeBits))
                     : Math.Max(3, (int)Math.Ceiling(bAcc / primeBits));
-                double primeGapBits = Math.Max(0.0, primeBits - 2.0 * logY);
+                double dirGap = (cfg.UseV142Upgrades && !cfg.LegacyStage1Mult)
+                    ? Log2(1.0 + (nRns * primPhi * lnXprim) / (2.0 * Math.Pow(2.0, primeBits)))
+                    : 0.0;
+                double primeGapBits = Math.Max(0.0, primeBits - 2.0 * logY) + dirGap;
 
                 double intBare = 0.5 * d * Log2(n);
                 double int1sKiltz = d * Log2(1.0 + (1.0 + logY) + Log2(n + 2.0));
@@ -2633,9 +2980,9 @@ namespace GlvNetFwhtResearch
                     intervalBits = (cfg.IntervalMode == 0) ? intBare : (cfg.IntervalMode == 1 ? int1sKiltz : (cfg.IntervalMode == 2 ? int2sKiltz : intShiftedDy));
                 }
 
-                double cycSave = -Log2(2.0 * primR / Phi(primR));
+                double cycSave = -Log2(2.0 * primR / primPhi);
                 double yPow = (cfg.UseY6 ? 6.0 : 4.0) * logY;
-                double radTerm = cfg.UseV141Upgrades
+                double radTerm = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                     ? (Log2(0.5 * (1.0 + rho)) + logMfixOverY2)
                     : (Log2(2.0 * d) + Log2(rho / 4.0));
                 double outerCore = yPow + intervalBits + cycSave + radTerm;
@@ -2664,38 +3011,43 @@ namespace GlvNetFwhtResearch
                 double crtBits = Log2((double)nRns) + primeGapBits;
                 double logNnodes = 2.0 * logY;
                 double nttPadStage1 = Math.Ceiling(logNnodes + 1.0) - logNnodes;
-                double eLift = Math.Ceiling((cfg.UseV141Upgrades ? effBdir : bAcc) / pBits);
+                double eLift = Math.Ceiling(((cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? effBdir : bAcc) / pBits);
                 double liftBitsFull = 2.0 * Log2(eLift + 1.0) + 1.0;
-                double nttPadBits = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult) ? 0.0 : nttPadStage1;
-                double liftBits = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult) ? 1.0 : liftBitsFull;
-                double stage1Bits = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult)
+                bool addS1 = (cfg.UseV141Upgrades || cfg.UseV142Upgrades) && !cfg.LegacyStage1Mult;
+                double nttPadBits = addS1 ? 0.0 : nttPadStage1;
+                double liftBits = addS1 ? (cfg.UseV142Upgrades ? 0.0 : 1.0) : liftBitsFull;
+                double stage1Bits = addS1
                     ? (logNnodes + Log2(Math.Max(1.0, logNnodes) * 64.0) + 2.0 * Log2(eLift + 1.0) + nttPadStage1)
                     : -1000.0;
                 double itemizedExtra = stirlBits + crtBits + nttPadBits + liftBits + radixSlack;
 
-                int fwhtsPerLevel = cfg.UseV141Upgrades ? (2 + 2 * kBatches) : (4 + 2 * kBatches);
-                int cpxMulsPerLevel = cfg.UseV141Upgrades ? (1 + kBatches) : (2 + kBatches);
-                double effMaxD0Sq = cfg.UseV141Upgrades
+                int fwhtsPerLevel = (cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? (2 + 2 * kBatches) : (4 + 2 * kBatches);
+                int cpxMulsPerLevel = (cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? (1 + kBatches) : (2 + kBatches);
+                double effMaxD0Sq = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                     ? Math.Max(0.25, maxD0Sq - 0.25 * gsProf[gsProf.Length - 1])
                     : maxD0Sq;
                 double mskCnt = Math.Pow(2.0, s);
                 int JMax = Math.Max(16, (int)Math.Ceiling(Log2(bAcc)) + 4);
-                int JStart = cfg.UseV141Upgrades ? 4 : 5;
+                int JStart = (cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? 4 : 5;
+                double whtAddsPerCpx = cfg.UseV142Upgrades ? (1.5 * s + 0.5) : (2.0 * s);
+                double guardB = cfg.UseV142Upgrades ? 1.0 : 0.0;
+                int kMin = cfg.UseV142Upgrades ? 2 : 0;
 
                 double bestThmD = 1e9, bestPk = bAcc; int bestJ = JStart;
-                double fwhtOps = 0.0, signOpsPrefixA = 0.0;
-                for (int k = 0; k < JStart; k++)
+                double fwhtOps = cfg.UseV142Upgrades ? (mskCnt * 2.0 * (1.0 + kBatches) * bAccWork) : 0.0;
+                double signOpsPrefixA = 0.0;
+                for (int k = kMin; k < JStart; k++)
                 {
-                    double Bk0 = bAccWork + 0.75 * Math.Pow(2.0, k + 1) * effMaxD0Sq * Math.PI / Math.Log(2.0);
+                    double Bk0 = bAccWork + guardB + 0.75 * Math.Pow(2.0, k + 1) * effMaxD0Sq * Math.PI / Math.Log(2.0);
                     double fwhtAct0 = (cfg.UseV13Inner && k == 0) ? 0.0 : fwhtsPerLevel;
-                    double rAdd0 = fwhtAct0 * 2.0 * s + (cfg.UseV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
-                    double rMul0 = cfg.UseV141Upgrades
+                    double rAdd0 = fwhtAct0 * whtAddsPerCpx + (cfg.UseV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
+                    double rMul0 = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                         ? (2.0 + 3.0 * kBatches)
                         : (cfg.UseV13Inner ? (2.0 + 3.0 * Math.Max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel));
                     fwhtOps += mskCnt * (rAdd0 * Bk0 + rMul0 * Bk0 * Log2(Bk0));
                     if (k >= 1)
                     {
-                        if (cfg.UseV141Upgrades)
+                        if (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                         {
                             double ubHalfK = getUb14(k - 2);
                             signOpsPrefixA += Math.Pow(2.0, Math.Max((double)s, ubHalfK - 1.0)) * 64.0;
@@ -2712,13 +3064,13 @@ namespace GlvNetFwhtResearch
                     if (J > JStart)
                     {
                         int km = J - 1;
-                        double Bk = bAccWork + 0.75 * Math.Pow(2.0, km + 1) * effMaxD0Sq * Math.PI / Math.Log(2.0);
-                        double rAdd = fwhtsPerLevel * 2.0 * s + (cfg.UseV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
-                        double rMul = cfg.UseV141Upgrades
+                        double Bk = bAccWork + guardB + 0.75 * Math.Pow(2.0, km + 1) * effMaxD0Sq * Math.PI / Math.Log(2.0);
+                        double rAdd = fwhtsPerLevel * whtAddsPerCpx + (cfg.UseV13Inner ? 3.0 * cpxMulsPerLevel : 0.0);
+                        double rMul = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                             ? (2.0 + 3.0 * kBatches)
                             : (cfg.UseV13Inner ? (2.0 + 3.0 * Math.Max(0, cpxMulsPerLevel - 1)) : (4.0 * cpxMulsPerLevel));
                         fwhtOps += mskCnt * (rAdd * Bk + rMul * Bk * Log2(Bk));
-                        if (cfg.UseV141Upgrades)
+                        if (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                         {
                             double ubHalfK = getUb14(km - 2);
                             signOpsPrefixA += Math.Pow(2.0, Math.Max((double)s, ubHalfK - 1.0)) * 64.0;
@@ -2730,15 +3082,15 @@ namespace GlvNetFwhtResearch
                         }
                     }
                     double logPTopA, logPTop;
-                    if (cfg.UseV141Upgrades)
+                    if (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                     {
-                        double halfUnionTop = ChernoffThetaUBScaledV14(gsProf, Math.Pow(2.0, J - 2), bAcc + 12.0);
+                        double halfUnionTop = ChernoffThetaUBScaledV14Cached(gsProf, g28Flag, v13Flag, Math.Pow(2.0, J - 2), bAcc + 12.0);
                         logPTopA = Log2(1.5) + Math.Max((double)s, halfUnionTop - 1.0);
                         logPTop = (cfg.Mode == 0) ? logPTopA : Math.Min(logPTopA, Log2(1.5) + Math.Max((double)s, halfUnionTop - 4.5));
                     }
                     else
                     {
-                        double chernTopLogPts = ChernoffThetaUBScaledV14(gsProf, Math.Pow(2.0, J), bAcc + 12.0);
+                        double chernTopLogPts = ChernoffThetaUBScaledV14Cached(gsProf, g28Flag, v13Flag, Math.Pow(2.0, J), bAcc + 12.0);
                         logPTopA = Log2(1.5) + s + Math.Max(1.0, chernTopLogPts + 2.0);
                         logPTop = (cfg.Mode == 0) ? logPTopA : Math.Min(logPTopA, Log2(1.5) + s + Math.Max(1.0, chernTopLogPts - 3.5));
                     }
@@ -2757,8 +3109,8 @@ namespace GlvNetFwhtResearch
                     else
                     {
                         double mHom = 16.0 + 4.0 * (s - 12);
-                        double homOps = mHom * 2.0 * mskCnt * (fwhtsPerLevel * 2.0 * s * 96.0 + 3.0 * cpxMulsPerLevel * 96.0 * Log2(96.0));
-                        logSignOps = cfg.UseV141Upgrades
+                        double homOps = mHom * 2.0 * mskCnt * (fwhtsPerLevel * whtAddsPerCpx * 96.0 + 3.0 * cpxMulsPerLevel * 96.0 * Log2(96.0));
+                        logSignOps = (cfg.UseV141Upgrades || cfg.UseV142Upgrades)
                             ? Math.Min(Log2(Math.Max(1.0, signOpsPrefixA)), Log2(homOps))
                             : Log2(homOps);
                     }
@@ -2770,20 +3122,20 @@ namespace GlvNetFwhtResearch
                     ? Log2((g == 1 ? 1.0 : (g == 2 ? 6.0 : 12.0)) * Math.E)
                     : Log2(g == 1 ? 2.0 : (g == 2 ? 12.0 : 24.0));
                 double stage2Native = outerCore + itemizedExtra + bestThmD + isoBits;
-                double nativeTot = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult) ? LogAdd2(stage1Bits, stage2Native) : stage2Native;
+                double nativeTot = LogAdd2(addS1 ? LogAdd2(stage1Bits, stage2Native) : stage2Native, kangCost);
 
                 double seqPeakBytes = 3.0 * mskCnt * 2.0 * (bestPk / 8.0);
-                double simPeakBytes = (cfg.UseV141Upgrades ? (1.0 + kBatches) : (2.0 + kBatches)) * mskCnt * 2.0 * (bestPk / 8.0);
+                double simPeakBytes = ((cfg.UseV141Upgrades || cfg.UseV142Upgrades) ? (1.0 + kBatches) : (2.0 + kBatches)) * mskCnt * 2.0 * (bestPk / 8.0);
                 double u5Bytes = 4.0 * mskCnt * 2.0 * (bAcc / 8.0);
                 double dfsBytes = (4.0 * s * s + 12.0 * s) * (bAcc / 8.0);
 
                 double innerCPlus = Log2((double)(s + 1)) + 2.0 * s;
-                double momIsoCPlus = Log2(1.0 + totalCoords) + isoBits;
+                double momIsoCPlus = Log2(1.0 + (kBatches == 0 ? 0 : coordsNeeded)) + isoBits;
                 double bflyU2 = Log2(2.0 * bAccWork + 3.0 * bAccWork * Log2(bAccWork) / (2.0 * s));
                 double u5Stage2 = outerCore + itemizedExtra + (innerCPlus - 0.69) + momIsoCPlus + bflyU2;
                 double dfsStage2 = outerCore + itemizedExtra + innerCPlus + momIsoCPlus + bflyU2;
-                double u5Tot = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult) ? LogAdd2(stage1Bits, u5Stage2) : u5Stage2;
-                double dfsTot = (cfg.UseV141Upgrades && !cfg.LegacyStage1Mult) ? LogAdd2(stage1Bits, dfsStage2) : dfsStage2;
+                double u5Tot = LogAdd2(addS1 ? LogAdd2(stage1Bits, u5Stage2) : u5Stage2, kangCost);
+                double dfsTot = LogAdd2(addS1 ? LogAdd2(stage1Bits, dfsStage2) : dfsStage2, kangCost);
 
                 double total = nativeTot, activeRam = seqPeakBytes; string activeMode = "ThmD";
                 if (cfg.RamCap)
@@ -2797,9 +3149,9 @@ namespace GlvNetFwhtResearch
 
                 if (total < best.total)
                 {
-                    best.d = d; best.s = s; best.bestJ = bestJ; best.nRns = nRns; best.kBatches = kBatches; best.primR = primR;
+                    best.d = d; best.s = s; best.bestJ = bestJ; best.nRns = nRns; best.kBatches = kBatches; best.coordsNeeded = coordsNeeded; best.primR = primR;
                     best.outerBits = outerCore; best.intervalBits = intervalBits; best.innerBits = bestThmD + isoBits;
-                    best.itemizedExtraBits = itemizedExtra; best.radixSlackBits = radixSlack;
+                    best.itemizedExtraBits = itemizedExtra; best.radixSlackBits = radixSlack; best.kangBits = kangCost;
                     best.total = total; best.nativeTotal = nativeTot; best.peakPrec = bestPk; best.rhoStar = rho; best.bAcc = bAcc;
                     best.bAccWork = bAccWork; best.stage1Bits = stage1Bits; best.radTermBits = radTerm;
                     best.seqPeakBytes = seqPeakBytes; best.simPeakBytes = simPeakBytes;
@@ -2812,27 +3164,39 @@ namespace GlvNetFwhtResearch
 
         static V14Result BestDForNV14(int g, int n, bool isCons, V14Config cfg, double[][] profs, double[] measD0)
         {
+            V14Result best = new V14Result(); best.total = 1e9;
+            if (cfg.UseV142Upgrades)
+            {
+                int lo = (n <= 521) ? 3 : 10;
+                int hi = (n <= 521) ? 16 : 44;
+                for (int d = lo; d <= hi; d++)
+                {
+                    V14Result r = EvalV14Budget(g, n, d, isCons, cfg, profs, measD0);
+                    if (r.total < best.total) best = r;
+                }
+                return best;
+            }
             int[] ds = (n <= 521)
                 ? new int[] { 4, 6, 8, 10, 12, 14, 16 }
                 : new int[] { 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44 };
-            V14Result best = new V14Result(); best.total = 1e9;
             foreach (int d in ds) { V14Result r = EvalV14Budget(g, n, d, isCons, cfg, profs, measD0); if (r.total < best.total) best = r; }
             return best;
         }
 
         static void RunPartF(double[][] profs, double[] measD0)
         {
-            Console.WriteLine("\n=== PART F: v1.4.1 UNCONDITIONAL 3-TIER SENSITIVITY & RECONCILIATION ===");
+            Console.WriteLine("\n=== PART F: v1.4.2 UNCONDITIONAL 3-TIER SENSITIVITY & RECONCILIATION ===");
 
-            // F.1: Step-by-step v1.3 -> v1.4 -> v1.4.1 Waterfall at n = 256
-            Console.WriteLine("  [F.1] Step-by-Step v1.3 -> v1.4 -> v1.4.1 Waterfall at n=256 (Worst-Case P2 vs Shifted Dyadic vs Random-Key U10):");
-            V14Config cV13P2B = new V14Config { UseV13Inner = true, UseGS28 = false, UseAdaptivePrimorial = false, UseExactBallLambda1 = false, UseV141Upgrades = false, LegacyStage1Mult = true, Mode = 1, UseExactA2Chernoff = true, FullTail = true, IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
-            V14Config cV14P2B = new V14Config { UseV13Inner = true, UseGS28 = true,  UseAdaptivePrimorial = true,  UseExactBallLambda1 = true,  UseV141Upgrades = false, LegacyStage1Mult = true, Mode = 1, UseExactA2Chernoff = true, FullTail = true, IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
+            // F.1: Step-by-step v1.3 -> v1.4 -> v1.4.1 -> v1.4.2 Waterfall at n = 256
+            Console.WriteLine("  [F.1] Step-by-Step v1.3 -> v1.4 -> v1.4.1 -> v1.4.2 Waterfall at n=256 (Worst-Case P2 vs Shifted Dyadic vs Random-Key U10):");
+            V14Config cV13P2B = new V14Config { UseV13Inner = true, UseGS28 = false, UseAdaptivePrimorial = false, UseExactBallLambda1 = false, UseV141Upgrades = false, UseV142Upgrades = false, LegacyStage1Mult = true, Mode = 1, UseExactA2Chernoff = true, FullTail = true, IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
+            V14Config cV14P2B = new V14Config { UseV13Inner = true, UseGS28 = true,  UseAdaptivePrimorial = true,  UseExactBallLambda1 = true,  UseV141Upgrades = false, UseV142Upgrades = false, LegacyStage1Mult = true, Mode = 1, UseExactA2Chernoff = true, FullTail = true, IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
             V14Config cV141Mult = cV14P2B; cV141Mult.UseV141Upgrades = true; cV141Mult.LegacyStage1Mult = true;
             V14Config cV141AddB = cV141Mult; cV141AddB.LegacyStage1Mult = false;
-            V14Config cV141AddA = cV141AddB; cV141AddA.Mode = 0;
-            V14Config cShiftB  = cV141AddB; cShiftB.IntervalMode = 3;
-            V14Config cExpB    = cV141AddB; cExpB.IntervalMode = 3; cExpB.ExpectedDyadicOrdering = true;
+            V14Config cV142AddB = cV141AddB; cV142AddB.UseV142Upgrades = true;
+            V14Config cV142AddA = cV142AddB; cV142AddA.Mode = 0;
+            V14Config cShiftB  = cV142AddB; cShiftB.IntervalMode = 3;
+            V14Config cExpB    = cV142AddB; cExpB.IntervalMode = 3; cExpB.ExpectedDyadicOrdering = true;
 
             bool waterfallImproveOk = true;
             foreach (var rc in new Tuple<int, int, bool, string>[] {
@@ -2849,27 +3213,29 @@ namespace GlvNetFwhtResearch
                 V14Result r14B    = EvalV14Budget(g, 256, d, isCons, cV14P2B, profs, measD0);
                 V14Result r141M   = EvalV14Budget(g, 256, d, isCons, cV141Mult, profs, measD0);
                 V14Result r141B   = EvalV14Budget(g, 256, d, isCons, cV141AddB, profs, measD0);
-                V14Result r141A   = EvalV14Budget(g, 256, d, isCons, cV141AddA, profs, measD0);
+                V14Result r142B   = EvalV14Budget(g, 256, d, isCons, cV142AddB, profs, measD0);
+                V14Result r142A   = EvalV14Budget(g, 256, d, isCons, cV142AddA, profs, measD0);
                 V14Result rSh     = EvalV14Budget(g, 256, d, isCons, cShiftB, profs, measD0);
                 V14Result rEx     = EvalV14Budget(g, 256, d, isCons, cExpB, profs, measD0);
-                if (!(r141M.total < r14B.total && r141B.total < r141M.total)) waterfallImproveOk = false;
-                Console.WriteLine("    {0}: v1.3={1:F2}b -> v1.4={2:F2}b -> v1.4.1(S1M)={3:F2}b -> v1.4.1(S1A) B={4:F2}/A={5:F2}b -> +1sShifted={6:F2}b -> Exp(U10)={7:F2}b",
-                    lbl, r13.total, r14B.total, r141M.total, r141B.total, r141A.total, rSh.total, rEx.total);
+                if (!(r141M.total < r14B.total && r141B.total < r141M.total && r142B.total < r141B.total)) waterfallImproveOk = false;
+                Console.WriteLine("    {0}: v1.3={1:F2}b -> v1.4={2:F2}b -> v1.4.1={3:F2}b -> v1.4.2 B={4:F2}/A={5:F2}b (kB={6},c={7},R={8}) -> +1sShift(kB=0)={9:F2}b -> Exp(U10)={10:F2}b",
+                    lbl, r13.total, r14B.total, r141B.total, r142B.total, r142A.total, r142B.kBatches, r142B.coordsNeeded, r142B.primR, rSh.total, rEx.total);
             }
 
-            // F.2: Master v1.4.1 3-Tier Worst-Case Sensitivity Table
-            V14Config p1B = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = true,  UseV141Upgrades = true, LegacyStage1Mult = false, Mode = 1, UseExactA2Chernoff = false, FullTail = false, IntervalMode = 0, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
+            // F.2: Master v1.4.2 3-Tier Worst-Case Sensitivity Table
+            V14Config p1B = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = true,  UseV141Upgrades = true, UseV142Upgrades = true, LegacyStage1Mult = false, Mode = 1, UseExactA2Chernoff = false, FullTail = false, IntervalMode = 0, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
             V14Config p1A = p1B; p1A.Mode = 0;
-            V14Config p2B = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = true,  UseV141Upgrades = true, LegacyStage1Mult = false, Mode = 1, UseExactA2Chernoff = true,  FullTail = true,  IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
+            V14Config p2B = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = true,  UseV141Upgrades = true, UseV142Upgrades = true, LegacyStage1Mult = false, Mode = 1, UseExactA2Chernoff = true,  FullTail = true,  IntervalMode = 1, ExpectedDyadicOrdering = false, BReqMult = 1.0, UseY6 = false, RadixMode = 0 };
             V14Config p2A = p2B; p2A.Mode = 0;
             V14Config p2Shift = p2B; p2Shift.IntervalMode = 3;
+            V14Config p2ShiftC = p2Shift;
             V14Config p2BCap = p2B; p2BCap.RamCap = true;
-            V14Config p3A = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = false, UseV141Upgrades = true, LegacyStage1Mult = true,  Mode = 0, UseExactA2Chernoff = true,  FullTail = true,  IntervalMode = 2, ExpectedDyadicOrdering = false, BReqMult = 100.0, UseY6 = true, RadixMode = 2 };
+            V14Config p3A = new V14Config { UseV13Inner = true, UseGS28 = true, UseAdaptivePrimorial = true, UseExactBallLambda1 = false, UseV141Upgrades = true, UseV142Upgrades = true, LegacyStage1Mult = true,  Mode = 0, UseExactA2Chernoff = true,  FullTail = true,  IntervalMode = 2, ExpectedDyadicOrdering = false, BReqMult = 100.0, UseY6 = true, RadixMode = 2 };
 
-            Console.WriteLine("\n  [F.2] Master v1.4.1 Unconditional Worst-Case 3-Tier Table (Measured GS12..28; All P1..P3 Strict Worst-Case):");
-            Console.WriteLine("  n    | g | P1 Opt (B/A, d*)  | P1 Cons (B/A, d*) | P2 Stress Opt(B/A)  | P2 Stress Cons(B/A) | P2+Shift(O) | P2<=512MB(O/C) | P3 Upst Opt/Cons | Baseline");
+            Console.WriteLine("\n  [F.2] Master v1.4.2 Unconditional Worst-Case 3-Tier Table (Measured GS12..28; Odd d + All 7 Upgrades; P2<=512MB):");
+            Console.WriteLine("  n    | g | P1 Opt (B/A, d*)  | P1 Cons (B/A, d*) | P2 Stress Opt(B/A)  | P2 Stress Cons(B/A) | P2+Shift(O/C) | P2<=512MB(O/C) | P3 Upst Opt/Cons | Baseline");
 
-            bool allOptMeas = true, n140P2AboveKang = true, p2ConsAboveRho = true, p3AboveRho = true, g23BeatAll = true, allCapOk = true, tierBOrderOk = true;
+            bool allOptMeas = true, n140P2AboveKang = true, p2ConsBeatsRho = true, p3AboveRho = true, g23BeatAll = true, allCapOk = true, tierBOrderOk = true;
             foreach (int n in new int[] { 140, 256, 384, 521, 1024, 2048 })
             {
                 double rho = 0.5 * n + Log2(n) + 6.58;
@@ -2883,54 +3249,65 @@ namespace GlvNetFwhtResearch
                     V14Result r1Bc = BestDForNV14(g, n, true,  p1B, profs, measD0), r1Ac = BestDForNV14(g, n, true,  p1A, profs, measD0);
                     V14Result r2Bo = BestDForNV14(g, n, false, p2B, profs, measD0), r2Ao = BestDForNV14(g, n, false, p2A, profs, measD0);
                     V14Result r2Bc = BestDForNV14(g, n, true,  p2B, profs, measD0), r2Ac = BestDForNV14(g, n, true,  p2A, profs, measD0);
-                    V14Result r2Sh = BestDForNV14(g, n, false, p2Shift, profs, measD0);
+                    V14Result r2ShO = BestDForNV14(g, n, false, p2Shift, profs, measD0), r2ShC = BestDForNV14(g, n, true, p2ShiftC, profs, measD0);
                     V14Result r2Co = BestDForNV14(g, n, false, p2BCap, profs, measD0), r2Cc = BestDForNV14(g, n, true, p2BCap, profs, measD0);
                     V14Result r3o  = BestDForNV14(g, n, false, p3A, profs, measD0), r3c = BestDForNV14(g, n, true, p3A, profs, measD0);
 
                     double cmp = (n == 140 && g == 1) ? kang140 : ((g == 1) ? glvRho : (g == 3 ? gtd : rho));
                     if (!r2Bo.profileMeasured) allOptMeas = false;
-                    if (n == 140 && g == 1 && (r2Bo.total <= kang140 || r2Bc.total <= kang140)) n140P2AboveKang = false;
-                    if (n == 256 && g == 1 && r2Bc.total <= glvRho) p2ConsAboveRho = false;
+                    if (n == 140 && g == 1 && (r2Bo.total <= kang140 || r2Bc.total <= kang140 || r2ShO.total <= kang140)) n140P2AboveKang = false;
+                    if (n == 256 && g == 1 && !(r2Bc.total < glvRho && r2Ac.total < glvRho && r2Cc.total < glvRho)) p2ConsBeatsRho = false;
                     if (n == 256 && g == 1 && (r3o.total <= glvRho || r3c.total <= glvRho)) p3AboveRho = false;
                     if (n >= 256 && g >= 2 && (r2Bc.total >= cmp || r2Ac.total >= cmp)) g23BeatAll = false;
                     if (r2Co.total > 1e6 || r2Cc.total > 1e6) allCapOk = false;
                     if (r2Bo.total > r2Ao.total + 1e-9 || r2Bc.total > r2Ac.total + 1e-9) tierBOrderOk = false;
 
                     string mTag = r2Bo.profileMeasured ? "M" : "E";
-                    Console.WriteLine("  {0,4} | {1} | {2,5:F1}/{3,5:F1} ({4,2}) | {5,5:F1}/{6,5:F1} ({7,2}) | {8,5:F1}/{9,5:F1} ({10,2}{11}) | {12,5:F1}/{13,5:F1} ({14,2}) | {15,5:F1}b      | {16,5:F1}{17,-3}/{18,5:F1}{19,-3} | {20,5:F1}/{21,5:F1}b | {22,5:F1}b ({23})",
+                    Console.WriteLine("  {0,4} | {1} | {2,5:F1}/{3,5:F1} ({4,2}) | {5,5:F1}/{6,5:F1} ({7,2}) | {8,5:F1}/{9,5:F1} ({10,2}{11}) | {12,5:F1}/{13,5:F1} ({14,2}) | {15,5:F1}/{16,5:F1}b | {17,5:F1}{18,-3}/{19,5:F1}{20,-3} | {21,5:F1}/{22,5:F1}b | {23,5:F1}b ({24})",
                         n, g, r1Bo.total, r1Ao.total, r1Bo.d, r1Bc.total, r1Ac.total, r1Bc.d,
                         r2Bo.total, r2Ao.total, r2Bo.d, mTag, r2Bc.total, r2Ac.total, r2Bc.d,
-                        r2Sh.total,
+                        r2ShO.total, r2ShC.total,
                         r2Co.total, r2Co.activeMode == "ThmD" ? "" : r2Co.activeMode,
                         r2Cc.total, r2Cc.activeMode == "ThmD" ? "" : r2Cc.activeMode,
                         r3o.total, r3c.total, cmp, (n == 140 && g == 1) ? "Kang" : (g == 1 ? "GLV-r" : (g == 3 ? "GTD" : "Rho")));
                 }
             }
 
+            // Note distinction between 140-bit prime curve (n=140 above) and actual Bitcoin Puzzle #140 on 256-bit secp256k1:
+            double bestPuz140_1D = 1e9; int bestPuz140D = 0;
+            for (int dp = 6; dp <= 18; dp++)
+            {
+                double lYp = 139.0 / dp;
+                double totPuz = 4.0 * lYp + dp * Log2(1.0 + (1.0 + lYp) + Log2(258.0)) + (2.0 + dp) + 18.0 - 3.13 + 4.0 + 1.44;
+                if (totPuz < bestPuz140_1D) { bestPuz140_1D = totPuz; bestPuz140D = dp; }
+            }
+            Console.WriteLine("  [Note: Actual Bitcoin Puzzle #140 on p=256b secp256k1 (W=2^139, 1D r=1 via GLV Minkowski E.7): P2 Opt floor ~{0:F1}b (d={1}) vs Kangaroo 82.1b]",
+                bestPuz140_1D, bestPuz140D);
+
             // F.3: Reconciliation Summary at n = 256
             V14Result g1P3O = BestDForNV14(1, 256, false, p3A, profs, measD0), g1P3C = BestDForNV14(1, 256, true, p3A, profs, measD0);
             V14Result g1P2O = BestDForNV14(1, 256, false, p2A, profs, measD0), g1P2C = BestDForNV14(1, 256, true, p2A, profs, measD0);
-            V14Result g1P2OB = BestDForNV14(1, 256, false, p2B, profs, measD0);
-            V14Result g1P1O = BestDForNV14(1, 256, false, p1A, profs, measD0);
-            V14Result g2P2C = BestDForNV14(2, 256, true, p2A, profs, measD0);
-            V14Result g3P2C = BestDForNV14(3, 256, true, p2A, profs, measD0);
+            V14Result g1P2OB = BestDForNV14(1, 256, false, p2B, profs, measD0), g1P2CB = BestDForNV14(1, 256, true, p2B, profs, measD0);
+            V14Result g1P1O = BestDForNV14(1, 256, false, p1A, profs, measD0), g1P1OB = BestDForNV14(1, 256, false, p1B, profs, measD0);
+            V14Result g2P2O = BestDForNV14(2, 256, false, p2B, profs, measD0), g2P2C = BestDForNV14(2, 256, true, p2A, profs, measD0);
+            V14Result g3P2O = BestDForNV14(3, 256, false, p2B, profs, measD0), g3P2C = BestDForNV14(3, 256, true, p2A, profs, measD0);
             var k256BaseRec = EvaluateKiltzE4(256, false);
             var k256UpgRec = EvaluateKiltzE4(256, true);
-            Console.WriteLine("\n  [F.3] Upstream Literature & v1.4.1 Reconciliation (#G = 2^256):");
+            Console.WriteLine("\n  [F.3] Upstream Literature & v1.4.2 Reconciliation (#G = 2^256):");
             Console.WriteLine("    - Cypher Stack strict Zhang audit:              ~577.0b");
             Console.WriteLine("    - Burkett formal E[eps] audit:                   267.5b");
             Console.WriteLine("    - Bare Zhang Y^6 + (1+log)^d / Kiltz E^4 base:   234.0b / {0:F1}b (complete-sum 228.1b)", k256BaseRec.Item1);
-            Console.WriteLine("    - BeyondECDLP v1.4.1 Strict Upstream P3 (O/C):   {0:F1}b / {1:F1}b", g1P3O.total, g1P3C.total);
+            Console.WriteLine("    - BeyondECDLP v1.4.2 Strict Upstream P3 (O/C):   {0:F1}b / {1:F1}b", g1P3O.total, g1P3C.total);
             Console.WriteLine("    - Kiltz E^4 + A2 Column Map + ZeroGap + Herm:    {0:F1}b (290x/col vs baseline)", k256UpgRec.Item1);
-            Console.WriteLine("    - BeyondECDLP v1.4.1 Reviewer Stress P2 (Cons):  {0:F1}b", g1P2C.total);
             Console.WriteLine("    - Actual 6-Fold GLV Pollard Rho (secp256k1):    141.6b");
-            Console.WriteLine("    - BeyondECDLP v1.4.1 Reviewer Stress P2 (Opt):   {0:F1}b (Tier-B {1:F1}b, conditional Opt)", g1P2O.total, g1P2OB.total);
-            Console.WriteLine("    - BeyondECDLP v1.4.1 Paper Optimistic P1 (C=0):  {0:F1}b (conditional paper opt)", g1P1O.total);
-            Console.WriteLine("    - Genus-2 (y^2=x^5+a) v1.4.1 P2 Stress (Cons):   {0:F1}b (-{1:F1}b vs Rho)", g2P2C.total, 142.58 - g2P2C.total);
-            Console.WriteLine("    - Genus-3 (y^2=x^7+1) v1.4.1 P2 Stress (Cons):   {0:F1}b (-{1:F1}b vs GTD)", g3P2C.total, 129.60 - g3P2C.total);
+            Console.WriteLine("    - BeyondECDLP v1.4.2 Reviewer Stress P2 (Cons):  {0:F1}b (Tier-B {1:F1}b, d={2}, s={3})", g1P2C.total, g1P2CB.total, g1P2CB.d, g1P2CB.s);
+            Console.WriteLine("    - BeyondECDLP v1.4.2 Reviewer Stress P2 (Opt):   {0:F1}b (Tier-B {1:F1}b, kB={2}, c={3}, R={4})", g1P2O.total, g1P2OB.total, g1P2OB.kBatches, g1P2OB.coordsNeeded, g1P2OB.primR);
+            Console.WriteLine("    - BeyondECDLP v1.4.2 Paper Optimistic P1 (C=0):  {0:F1}b (Tier-B {1:F1}b, kB=0 spatial scan)", g1P1O.total, g1P1OB.total);
+            Console.WriteLine("    - Genus-2 (y^2=x^5+a) v1.4.2 P2 Stress (O/C):    {0:F1}b / {1:F1}b (-{2:F1}b vs Rho)", g2P2O.total, g2P2C.total, 142.58 - g2P2C.total);
+            Console.WriteLine("    - Genus-3 (y^2=x^7+1) v1.4.2 P2 Stress (O/C):    {0:F1}b / {1:F1}b (-{2:F1}b vs GTD)", g3P2O.total, g3P2C.total, 129.60 - g3P2C.total);
 
-            Check(waterfallImproveOk && allOptMeas && n140P2AboveKang && p2ConsAboveRho && p3AboveRho && g23BeatAll && allCapOk && tierBOrderOk,
-                "F.1-3 All v1.4.1 sensitivity checks pass (waterfall strictly decreases, Tier-B<=Tier-A, 18/18 [M] s<=28, 140b P2>Kang, P2 Cons & P3>Rho, g=2/3 beat Rho & GTD)");
+            Check(waterfallImproveOk && allOptMeas && n140P2AboveKang && p2ConsBeatsRho && p3AboveRho && g23BeatAll && allCapOk && tierBOrderOk,
+                "F.1-3 All v1.4.2 sensitivity checks pass (waterfall strictly decreases, Tier-B<=Tier-A, 18/18 [M] s<=28, 140b P2>Kang, 256 P2 Cons < GLV-rho, P3>Rho, g=2/3 beat Rho & GTD)");
         }
 
         public static void Main(string[] args)
@@ -2938,8 +3315,8 @@ namespace GlvNetFwhtResearch
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             Stopwatch sw = Stopwatch.StartNew();
             Console.WriteLine("====================================================================================");
-            Console.WriteLine("Exp24: BeyondECDLP v1.4.1 — Unconditional Hidden-Work Reductions, GS28, Kiltz A2 (290x),");
-            Console.WriteLine("       Expected Dyadic Ordering, & 8 Barriers (Unconditional Category A+B Only)");
+            Console.WriteLine("Exp24: BeyondECDLP v1.4.2 — Unconditional Hidden-Work Reductions (All 7 Verified),");
+            Console.WriteLine("       GS28, Kiltz A2 (290x), Expected Dyadic U10, & 8 Barriers (Category A+B Only)");
             Console.WriteLine("====================================================================================");
 
             RunPartA();

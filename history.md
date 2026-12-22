@@ -1,5 +1,23 @@
 # Version history
 
+## 22 December 2026
+
+### BeyondECDLP, version 1.4.2 (Seven Additional Unconditional Hidden-Work Reductions & 3 Lean Theorems — Local Save)
+
+- **Experimental Suite #24 ([`Exp24_V14UnconditionalUpgradesAndBarriers.cs`](experiments/beyond-ecdlp/Exp24_V14UnconditionalUpgradesAndBarriers.cs), `25/25 checks PASSED in 84.30 s`):**
+  - **Seven Additional Unconditional Category A+B Reductions (`[A.5]` & `EvalV14Budget` / `BestDForNV14`):**
+    1. `[A.5b]` **2-Step Parity-Coset Collapse (`k=0, 1` skipped):** $`\theta_0(\Omega,z)=\sum_d\theta_d(4\Omega,2z)`$, $`G_0=2\sum_d G_d`$, $`Q_0=4\sum_d Q_d`$ (`2D(Om,z!=0)=(3.31E-016,2.63E-016,3.17E-016) | Live 3D J=3->k=2 ladder=(1.28E-015,4.02E-015)`).
+    2. `[A.5a]` **Sussman $`\frac{3}{4}N\log_2 N + \frac{N}{4}`$ Shift-Adder WHT (`s=2..12`):** Replaces `2.0*s` real adds/complex-WHT with `1.5*s + 0.5` (`+1b` guard) using only shifts `±1, ±2` (`exact 0 err, s=12 ratio=0.7708 (37888 vs 49152), maxGuard=+0.14b<=+1.00b`).
+    3. **Partial-Coordinate Extraction + `2g`-D Kangaroo Finish (`P2`):** Extracts only top `c` base-`Y` digits (`kB: 2 -> 1` on `g=1`) and solves residual box via Galbraith–Ruprai / Gaudry–Schost `2g`-D Kangaroo (`c_2=0.44b, c_4=1.79b, c_6=2.38b` + `log2(n)+6.58`) sized `>= 8b` below Stage 2.
+    4. **`kBatches = 0` Spatial-Cell Scan + `1` Follow-Up Cell:** Strictly for disjoint spatial cell modes (`P1` Bare and `1s-Shifted` / `U10` only; never telescoping Kiltz `1`/`2`).
+    5. `[A.5c]` **Exact Explicit-Prime Dirichlet Gap:** Replaces phantom `+1.00b` `liftBits` with `log2(1 + nRns * primPhi * lnX / (2 * 2^primeBits))`, backed by explicit Role-2 primes (`2310..9699690`: `maxAvgGap=+0.0382b (<0.05b), maxWorst=+0.0717b (<0.10b), 521 sample=[159472603291..160306776631]`).
+    6. **Extended Adaptive Primorials (`R` up to `6,469,693,230`):** Selects largest primorial with `0.5 * X / (Ptry * lnX) >= 4 * nRnsEst && Rtry < 0.05 * X`.
+    7. **Odd Block Counts `d`:** Scans all integers `d = 3..16` (`n <= 521`) and `10..44` (`n > 521`), unlocking `d=9 (s=20)` on `256 g=1 Cons`.
+  - **Measured `GS28_SQ` (`Part D`) & Kiltz $`E^4 + A_2`$ Preservation:** `GS28_SQ` converged in `5.79 s` (`maxD0^2=1.927 < 3.327`, `MeasUB128=75.38b`). Upgraded Kiltz $`E^4 + A_2`$ (`189.6b` at `n=256`, `140.3b` at `n=140`) stays untouched.
+  - **Updated v1.4.2 Strict Worst-Case 3-Tier Audit (`F.1`–`F.3`):** At $`n=256`$, P2 Cons (`d=9, s=20`) reaches `140.2/140.5b` (edging `1.1–1.4b` below GLV $`\rho`$`141.6b` on paper conditional on Zhang Stage-1 + `S1A`), P2 Opt (`d=10, s=12`) reaches `129.9/130.3b`, P1 Opt `123.3/123.6b`, P3 `206.3/214.8b` (all physically unbreakable); on 140b, $`g=1`$ tiers stay `>= 87.7b` (actual $`p=256\mathrm{b}`$ Puzzle #140 `~133.4b > 82.1b` Kangaroo). Genus-2 P2 reaches `103.3b` Opt / `110.4b` Cons (`-32.1b` vs. $`\rho`$) and Genus-3 P2 reaches `92.9b` Opt / `99.0b` Cons (`98.8b` Tier-B, `-30.6b` vs. GTD `129.6b`) across `n = 256..2048`.
+- **Lean 4 Module #19 ([`V14UnconditionalUpgradesAndBarriers.lean`](lean/beyond-ecdlp/GlvNetFwht/V14UnconditionalUpgradesAndBarriers.lean)):** Appended **3** zero-`sorry`, zero-warning theorems (`two_step_parity_coset_collapse`, `sussman_wht34_gate_count_and_hub_identities`, `partial_coord_extraction_and_spatial_k0_dominance`), bringing `GlvNetFwht` to **215 theorems across 19 modules** (`3,296` jobs, `{propext, Classical.choice, Quot.sound}` only).
+- **[`cost-guide.html`](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html), TeX, & Local Packaging:** Added v1.4.2 engine + `_thetaSumCache` + odd-`d` + `Legacy v1.4.1` preset (`cscript //nologo` parity: `failCount=0, F1_maxDiff=0.004977b, F2_maxDiff=0.049824b`, exit `0`), synced all `.tex`/`.md`/`.cff` files, and rebuilt `hexagon-source.zip` + SHA-256 checksums locally (`paper.pdf` remains v1.2 CI artifact until next push).
+
 ## 21 December 2026
 
 ### BeyondECDLP, version 1.4.1 (Unconditional Hidden-Work Reductions, `gaussian.tex` Deduplication, & 4 Lean Theorems — Local Save)
