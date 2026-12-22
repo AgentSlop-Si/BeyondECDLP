@@ -260,3 +260,7 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.two_step_parity_coset_collapse
 #print axioms GlvNetFwht.sussman_wht34_gate_count_and_hub_identities
 #print axioms GlvNetFwht.partial_coord_extraction_and_spatial_k0_dominance
+#print axioms GlvNetFwht.dc_split_gradient_xor_identity
+#print axioms GlvNetFwht.shared_ntt_complex_mul_reuse_count
+#print axioms GlvNetFwht.single_channel_combo_and_weierstrass_2torsion
+#print axioms GlvNetFwht.signed_balanced_packing_bound_and_ram_buf_collapse
