@@ -1,8 +1,8 @@
 # Lean 4 Formalization (`GlvNetFwht`)
 
-[Preprint](../../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Experiments](../../experiments/beyond-ecdlp/README.md) · [Reproduction](../../scripts/beyond-ecdlp/README.md)
+[Preprint](../../preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Soundness](../../SOUNDNESS.md) · [Experiments](../../experiments/beyond-ecdlp/README.md) · [Reproduction](../../scripts/beyond-ecdlp/README.md)
 
-The `GlvNetFwht` package formalizes **231 theorems across 21 modules** under `leanprover/lean4:v4.34.1` (`3,298` Lake build jobs, zero warnings), verified by [`audit_glvnet_axioms.lean`](audit_glvnet_axioms.lean) to depend exclusively on Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`, `0 admit`, `0 native_decide`).
+The `GlvNetFwht` package formalizes **237 named user theorems** (**284 public locked theorems**, `905` local declarations across **22 submodules / 23 modules**) under `leanprover/lean4:v4.34.1` (`3,299` Lake build jobs, zero warnings), verified by [`audit_glvnet_axioms.lean`](audit_glvnet_axioms.lean), [`ScanGlvNetFwht.lean`](ScanGlvNetFwht.lean) (`audit` & [`claims.lock`](claims.lock)), and from-scratch kernel replay via [`ReplayGlvNetFwht.lean`](ReplayGlvNetFwht.lean) to depend exclusively on Lean's standard axioms `{propext, Classical.choice, Quot.sound}` (`0 sorry`, `0 admit`, `0 native_decide`, `0 opaque/partial/unsafe/@[extern]`).
 
 ## Module inventory and verification boundary
 
@@ -29,14 +29,18 @@ The `GlvNetFwht` package formalizes **231 theorems across 21 modules** under `le
 | [`V14UnconditionalUpgradesAndBarriers.lean`](GlvNetFwht/V14UnconditionalUpgradesAndBarriers.lean) | 25 | $`U_{10}`$ monotone expected dyadic rank, $`A_2`$ order-6 column isometry & Kiltz $`E^4`$ cut, $`\lambda=1.0`$ Poisson optimality, shifted dyadic cover & $`\Phi_{210..7420738134810}`$ ratios, top-level DC-split XOR identity, hub negation & `3-Eis-Square` positivity, OpenAI Dec 19 BSD height bound, $`K`$-step staircase, Cauchy–Schwarz LB, rational-exp & Chebyshev/Remez blowup, Poincar\'e $`\Theta(n^2)`$ height, `B=601` / 140b GLV Minkowski wall, blind DFT flatness, v1.4–v1.4.3 3-tier thresholds (`Exp24`), v1.4.1 (`half_coset_central_inversion`, `z0_self_square_fwht_count`, `damped_boxcar_hermitian_conjugate`, `k0_moment_crt_modulus_indep_dB`), v1.4.2 (`two_step_parity_coset_collapse`, `sussman_wht34_gate_count_and_hub_identities`, `partial_coord_extraction_and_spatial_k0_dominance`), & v1.4.3 (`dc_split_gradient_xor_identity`, `shared_ntt_complex_mul_reuse_count`, `single_channel_combo_and_weierstrass_2torsion`, `signed_balanced_packing_bound_and_ram_buf_collapse`) | Live `Exp24` $`320`$-bit `GS12..30` LLL runtime & external Stage-1 Turing-machine reductions |
 | [`Stage1WuWeierstrassAndAudit.lean`](GlvNetFwht/Stage1WuWeierstrassAndAudit.lean) | 6 | Wu $`j=0`$ isotropic cross-cancellation (`wu_cm_j0_isotropic_cross_cancel`), Rank-4 $`E_S`$ factorization (`wu_weierstrass_rank4_factorization`), Galois projector specialization (`wu_galois_projector_specialization`), Bulgaru Thm 3.2 deg-4 $`e_0`$ identity (`bulgaru_g1_e0_degree4_identity`), Thm 5.3 $`H \ge 4Y^6`$ bound (`bulgaru_box_isolation_H_ge_4Y6`), & Track A dominance (`fused_wu_beyond_strict_dominance`) | External Wu single-tape TM reduction, live `Exp25` runtime, & Bulgaru Sec 7.2 multi-nodal genus-2 lifting |
 | [`CmE2SingleSumAndStage1Walls.lean`](GlvNetFwht/CmE2SingleSumAndStage1Walls.lean) | 6 | CM $`E^2`$ $`M^\dagger M=rI_2`$ (`cm_e2_norm_endomorphism_identity`), $`E[3]`$ $\mathbb{F}_p(\sqrt{b}) \to \mathbb{F}_p$ descent (`cm_e2_eigenbasis_norm_factorization`), Bézout $`r`$-th root (`cm_e2_bezout_unique_rth_root_exponent`), $`3D/9D^2`$ Riemann–Roch compression (`cm_e2_riemann_roch_dim_compression`), formal doubling phase (`cm_e2_formal_doubling_parallelogram_and_phase`), & Stage-1 wall ordering (`cm_e2_stage1_walls_and_burkett_floor`) | Subexponential evaluation of $`D_L(Z)`$, live `Exp26` CPU / RTX 4060 Ti runtime, & external Burkett Sec 4.2 reductions |
+| [`BurkettEndToEndAndEsObstruction.lean`](GlvNetFwht/BurkettEndToEndAndEsObstruction.lean) | 6 | Burkett Sec. 3 Voronoi corner LB (`burkett_voronoi_corner_lower_bound`), $`b=3`$ sign identity (`burkett_sec41_mod3_sign_identity`), shrinking $`b^4/b^3/b^2`$ equilibria (`burkett_shrink_equilibrium_ratios`), 2D cross-scalar parallelogram law (`elliptic_net_2d_cross_scalar_scaling`), $`\mathbb{Z}_2^2`$-Galois $`E_S`$ descent (`z2_galois_projector_descent_and_eval_at_s1`), & 5 Stage-1 obstructions + Fröberg $`f_4`$ margin (`stage1_five_obstructions_and_froberg_margin`) | Live `Exp27` blind $`E/\mathbb{F}_{43}`$, $`E_S/\mathbb{F}_{79}`$, & $`E/\mathbb{F}_{54679}`$ execution + external Burkett prime-field reductions |
 
 ## Reproduction
 
-Run Lake from inside `lean/beyond-ecdlp/`:
+Run Lake from inside `lean/beyond-ecdlp/` (or run the full repo verification via [`verify_all.ps1`](../../scripts/beyond-ecdlp/verify_all.ps1)):
 
 ```bash
 cd lean/beyond-ecdlp
 lake exe cache get   # optional: download prebuilt Mathlib oleans
 lake build GlvNetFwht
 lake env lean audit_glvnet_axioms.lean
+lake env lean --run ScanGlvNetFwht.lean -- audit GlvNetFwht
+lake env lean --run ScanGlvNetFwht.lean -- lock-check GlvNetFwht claims.lock
+lake env lean --run ReplayGlvNetFwht.lean
 ```

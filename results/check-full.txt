@@ -1,0 +1,9 @@
+record: full
+files: 826b0a8a8b76a2a7cbf895bd44ec0ed6f328e3fcec5f592bec7de383ab3be5a6 (86 tracked verification inputs)
+versions: Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release); PowerShell 5.1.26100.9444
+PASS text     (0.26s)
+PASS tests    (48.97s)
+PASS mutants  (78.34s)
+PASS lean     (103.07s)
+PASS zip      (0.40s)
+PASS

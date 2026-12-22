@@ -280,3 +280,11 @@ Every `#print axioms` line MUST output ONLY a subset of Lean's standard foundati
 #print axioms GlvNetFwht.cm_e2_riemann_roch_dim_compression
 #print axioms GlvNetFwht.cm_e2_formal_doubling_parallelogram_and_phase
 #print axioms GlvNetFwht.cm_e2_stage1_walls_and_burkett_floor
+
+-- GlvNetFwht.BurkettEndToEndAndEsObstruction
+#print axioms GlvNetFwht.burkett_voronoi_corner_lower_bound
+#print axioms GlvNetFwht.burkett_sec41_mod3_sign_identity
+#print axioms GlvNetFwht.burkett_shrink_equilibrium_ratios
+#print axioms GlvNetFwht.elliptic_net_2d_cross_scalar_scaling
+#print axioms GlvNetFwht.z2_galois_projector_descent_and_eval_at_s1
+#print axioms GlvNetFwht.stage1_five_obstructions_and_froberg_margin

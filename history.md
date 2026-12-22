@@ -2,6 +2,17 @@
 
 ## 23 December 2026
 
+### BeyondECDLP, version 1.7.0 (End-to-End Burkett $`E^2`$, Split-Nodal $`E_S`$, Obstruction #5 $`g_{01}`$, Kernel Replay, `claims.lock`, & Mutation Verifier — Local Save)
+
+- **Experimental Suite #27 ([`Exp27_BurkettEndToEndAndEsObstruction.cs`](experiments/beyond-ecdlp/Exp27_BurkettEndToEndAndEsObstruction.cs), `6/6 checks PASSED`):**
+  - `[27.1]` Exhaustive Burkett Sec. 3 Voronoi corner floors $`H_{\min}(b) = \frac{d}{4}(b-1)^2 = \{2, 8, 18, 50, 72, 128\}`$ for $`b \in \{3, 5, 7, 11, 13, 17\}`$ on $`E/\mathbb{F}_{43}`$, solving explicit $`b=7`$ bit-masks (`19` non-zero coefficients in `56` variables).
+  - `[27.2]` End-to-end Burkett Sec. 4.1 ($`b=3, H_b=2`$) formal doubling on $`\|x\|^2 \le 13`$ (`45` checks, `24/36` active series, `0` mismatches) + factored $`K_D^{(E)} \times K_D^{(E)}`$ (`D = 4 -> 2 -> 1`, unshifted `V_4/V_2` from `hOff = 0`) recovering **`3/3` blind keys** on $`E/\mathbb{F}_{43}`$ (`k* in {3, 7, 11}`, `FD_err = 0`, `D_L(Z)_err = 0`, negative control rejected).
+  - `[27.3]` Audited prime-field $`n = 256\dots 2048`$ shrinking floors: $`b^4 \ge 2^{216.01}`$ ($`c = 3.6981`$), $`b^3 \ge 2^{194.17}`$ ($`c = 3.2947`$), and Voronoi $`b^2 \ge 2^{172.23}`$ ($`c = 2.8284`$), vs. Semaev $`f_4`$ Fröberg heuristic `170.7b` (`GLV-rho` `141.62b`).
+  - `[27.4]`–`[27.5]` `76` smooth $`E_S/\mathbb{F}_{79}`$ fibers (`max deg_S K_E(S) = 3`, `0` held-out errors across `66` fibers) and `72` $`\mathbb{F}_{79^2}`$ $`S`$-fibers (`imag_err = 0`, `S=1_err = 0`, `0` held-out errors across `42` fibers, $`\deg_S \mathcal{S}_{\mathrm{trace}} \in \{4, 14\}`$).
+  - `[27.6]` **Stage-1 Obstruction #5 (Cross-Scalar $`g_{01}`$ Bilinear Order):** Exact multiplicative order of the cross-scalar $`g_{01}`$ in $`\mathbb{F}_p^*`$ hits `14` on $`E/\mathbb{F}_{43}`$, `2, 11` on $`E/\mathbb{F}_{67}`$, `13` on $`E/\mathbb{F}_{79}`$, and `9113 = (p-1)/6` (`B = 2, 232`) / `18226 = (p-1)/3` (`B = 3`) on $`E/\mathbb{F}_{54679}`$ ($`r = 54277, p-1 = 54678`$), blocking low-rank bilinear separation across $`x`$-shifts.
+- **Lean 4 Module #22 ([`BurkettEndToEndAndEsObstruction.lean`](lean/beyond-ecdlp/GlvNetFwht/BurkettEndToEndAndEsObstruction.lean)):** Added **6** zero-`sorry`, zero-warning theorems (`burkett_voronoi_corner_lower_bound`, `burkett_sec41_mod3_sign_identity`, `burkett_shrink_equilibrium_ratios`, `elliptic_net_2d_cross_scalar_scaling`, `z2_galois_projector_descent_and_eval_at_s1`, `stage1_five_obstructions_and_froberg_margin`), bringing `GlvNetFwht` to **237 named user theorems** (`284` total public locked theorems, `905` local declarations across `22` submodules / `23` modules, `3,299` Lake jobs, strictly `{propext, Classical.choice, Quot.sound}`).
+- **Anthropic `crypto-notes` Verification Infrastructure:** Added [`SOUNDNESS.md`](SOUNDNESS.md), [`ScanGlvNetFwht.lean`](lean/beyond-ecdlp/ScanGlvNetFwht.lean), [`ReplayGlvNetFwht.lean`](lean/beyond-ecdlp/ReplayGlvNetFwht.lean) (from-scratch `Kernel.Environment.replay`), [`claims.lock`](lean/beyond-ecdlp/claims.lock) (`284` FNV-128 statement fingerprints), [`verify_all.ps1`](scripts/beyond-ecdlp/verify_all.ps1) (6 stages incl. `6/6` killed C# mutants and `3/3` refused planted Lean faults), and `results/check-full.txt`.
+
 ### BeyondECDLP, version 1.6.0 (CM $`E^2`$ Single-Sum Stage-1 Compression, Compressed $`9D^2`$ Formal Doubling, Four Stage-1 Obstructions, & 6 Lean Theorems — Local Save)
 
 - **Experimental Suite #26 ([`Exp26_CmE2SingleSumAndBarriers.cs`](experiments/beyond-ecdlp/Exp26_CmE2SingleSumAndBarriers.cs), `4/4 checks PASSED in 5.02 s`, pure-CPU portable; zero unbuilt cost projections):**
@@ -118,7 +129,7 @@
 
 ### BeyondECDLP, version 1.1 (Hexagon-ready repository structure)
 
-[Contents](CONTENTS.md#beyond-ecdlp) · [PDF](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/paper.pdf) · [Preprint overview](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Hexagon source ZIP](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/hexagon-source.zip) · [Proof guide](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/proof-guide.md) · [Interactive cost guide](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html)
+[Contents](CONTENTS.md#beyondecdlp) · [PDF](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/paper.pdf) · [Preprint overview](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/README.md) · [Hexagon source ZIP](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/hexagon-source.zip) · [Proof guide](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/proof-guide.md) · [Interactive cost guide](preprints/Eisenstein-and-Cyclotomic-Subexponential-Discrete-Logarithms-December-17-2026/cost-guide.html)
 
 Reorganized the repository structure to separate modular publication sources, formal Lean 4 proofs, computational verification suites, reproducible automation scripts, and the redacted research dialogue:
 
