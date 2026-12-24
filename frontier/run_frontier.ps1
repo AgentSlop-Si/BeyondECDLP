@@ -36,6 +36,7 @@ $manifest = @(
     @{ Group = "Wu";      Cpu = $false; Rel = "03_stage1_wu\Wu_06_W4ConstX_MinkowskiP1_Gkp511_Exp41.cs" },
     @{ Group = "Wu";      Cpu = $true;  Rel = "03_stage1_wu\Wu_07_MultiLevelG2Blind_LnuDecoupling_GaloisWalls.cs" },
     @{ Group = "Wu";      Cpu = $false; Rel = "03_stage1_wu\Wu_08_AronholdC7_TeichmullerQe_HtStrip_PeHensel_Exp42.cs" },
+    @{ Group = "Wu";      Cpu = $true;  Rel = "03_stage1_wu\Wu_09_SinhTrap_NonFlexE8_MultiA2Pos_GaloisHeight_Exp43.cs" },
     @{ Group = "TrackB";  Cpu = $true;  Rel = "04_stage1_track_b\TrackB_01_CmE2SingleSum_CpuSuite.cs" },
     @{ Group = "TrackB";  Cpu = $true;  Rel = "04_stage1_track_b\TrackB_02_BurkettEndToEnd_5Obstructions_Cpu.cs" },
     @{ Group = "TrackB";  Cpu = $false; Rel = "04_stage1_track_b\TrackB_03_ComplexLiftBlind_And_TeichmullerWall.cs" },

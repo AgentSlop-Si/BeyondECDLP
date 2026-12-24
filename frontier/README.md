@@ -1,4 +1,4 @@
-# Frontier — Curated Best Verified ECDLP Experiments (`Exp1`–`Exp42` Distilled)
+# Frontier — Curated Best Verified ECDLP Experiments (`Exp1`–`Exp43` Distilled)
 
 This directory contains **only** the current best, verified, zero-shortcut experiments — separated cleanly from outdated, superseded, and retracted runs.
 
@@ -12,11 +12,11 @@ Every `.cs` suite compiles under **C# 5** (`csc.exe /nologo /optimize+ /warnaser
 | :--- | :--- | :---: |
 | [`01_best_results/`](01_best_results/README.md) | Master audited scoreboard across all tracks (`n = 140..4096`) | `1` (`[CPU]`) |
 | [`02_stage2_optimizations/`](02_stage2_optimizations/README.md) | Best Stage-2 optimizations (`Theorem D`, v1.4.3 `U1`–`U10`, Schur-DFS, Mode A, Shared-`h0`, `GKP-511`, live keys `Exp22`/`Exp23`, GPU `2,640b` RNS `s=24`, plus `Exp7`/`Exp8`/`Exp11`–`Exp14`/`Exp16`/`Exp17` foundations) | `14` (`12 [CPU], 2 [GPU]`) |
-| [`03_stage1_wu/`](03_stage1_wu/README.md) | Stage-1 **Wu** (`2612.03842v1` CM `E_S` Rank-4) zero-black-box fusion, hidden-work collapse (`Exp38`–`Exp42`), blind `g=2`, `l_nu` dichotomy, Galois walls & `secp256k1` `Ω_5` | `8` (`2 [CPU], 6 [GPU]`) |
+| [`03_stage1_wu/`](03_stage1_wu/README.md) | Stage-1 **Wu** (`2612.03842v1` CM `E_S` Rank-4) zero-black-box fusion, hidden-work collapse (`Exp38`–`Exp43`), blind `g=2`, `l_nu` dichotomy, Galois walls & `secp256k1` `Ω_5` | `9` (`3 [CPU], 6 [GPU]`) |
 | [`04_stage1_track_b/`](04_stage1_track_b/README.md) | Stage-1 **Track B** (CM `E^2`, GPU 16b `E/F_54679`, Burkett `D=4→2→1`, complex/`p`-adic lift, QRR Hensel, Role-2 `g_01`, `g=2`/`g=3`, Semaev, `Exp1`/`Exp4`/`Exp6`/`Exp18`/`Exp21` foundations, & fenced `A3/A4`) | `14` (`10 [CPU], 4 [GPU]`) |
 | [`05_stage1_kiltz/`](05_stage1_kiltz/README.md) | Stage-1 **Kiltz** (`2612.03048v1` `E^4 + A_2` hexagonal column map, unmodified `6,997.2b` audit, live Witt-index & GLV `c=2.000` lock) | `1` (`[CPU]`) |
 
-Total: **38 self-contained frontier suites** (`26 [CPU]` + `12 [GPU]`). See [`EXP1_TO_25_GENIUS_IDEAS.md`](EXP1_TO_25_GENIUS_IDEAS.md) for the complete `Exp1`–`Exp25` idea-extraction catalog, Lean 4 mapping, and transfer audit against `Exp41`/`Exp42`.
+Total: **39 self-contained frontier suites** (`27 [CPU]` + `12 [GPU]`). See [`EXP1_TO_25_GENIUS_IDEAS.md`](EXP1_TO_25_GENIUS_IDEAS.md) for the complete `Exp1`–`Exp25` idea-extraction catalog, Lean 4 mapping, and transfer audit against `Exp41`/`Exp42`/`Exp43`.
 
 ---
 
@@ -25,18 +25,19 @@ Total: **38 self-contained frontier suites** (`26 [CPU]` + `12 [GPU]`). See [`EX
 | Track / Result | Asymptotic | `n = 256` Cost | Crossover vs. GLV-`ρ` | Epistemic Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **6-Fold GLV Pollard's `ρ`** | `O(2^(n/2))` | **`141.62b`** (`128.0b` group ops, `O(1)` RAM) | Baseline | **Unconditional** |
-| **Track A — Wu + `Exp42` Opt** (`C7`, Teich `q^e`, `HT-Sn`, `PeHensel041`) | `L_p[1/2, 2.000]` | **`269.44b`** (`k=3, d=10, s=22, 384.0 MB`; 512 MB zero-peel) | **`1,264b`** | **Zero-Black-Box** (Model I) |
-| **Track A — Wu + `Exp42` Cons** (`32 PiB` / `512 MB`) | `L_p[1/2, 2.000]` | **`282.55b` / `286.84b`** (`Det 3r Opt: 270.14b`) | **`1,504b`** | **Zero-Black-Box** (Model I) |
+| **Track A — Wu + `Exp43` Opt** (`E_8 br-7`, `c*sinh(u)`, `A_2 H_pos=1.68x`) | `L_p[1/2, 2.000]` | **`257.30b`** (`k=2, d=13, s=15, 2.8 MB`; signed `H_min`: **`256.78b`**) | **`1,168b`** | **Zero-Black-Box** (Model I) |
+| **Track A — Wu + `Exp43` Cons** (`H_pos`, `32 PiB` / `512 MB`) | `L_p[1/2, 2.000]` | **`270.36b` / `276.55b`** | **`1,392b`** | **Zero-Black-Box** (Model I) |
+| **Track A — Wu + `Exp42` Opt** (`C7`, Teich `q^e`, `HT-Sn`, `PeHensel041`) | `L_p[1/2, 2.000]` | `269.44b` (`k=3, d=10, s=22, 384.0 MB`; Cons `282.55b / 286.84b`) | `1,264b` | **Zero-Black-Box** (Model I) |
 | **Track A — Wu + `Exp41` Opt** (`W4`, Mink+WF, `H_min=2.400x`) | `L_p[1/2, 2.000]` | `280.20b` (`k=3, d=9, s=20, 98.0 MB`; Cons `294.49b`) | `1,344b` | **Zero-Black-Box** (Model I) |
-| **Track A — Model II Exact-DP** (no omitted poly, `HT-GKP-511`) | `L_p[1/2, 2.000]` (`c(2^900)=2.554`) | **`365.6b`** (vs. `Exp41` `376.1b`; `g=3, d=8, s=50, C7`) | `> 4096b` | **Zero-Black-Box** (Model II) |
-| **Counterfactual `α = 2.0` Floors** (`C7 br-6`, `HT-Sn`, `PeHensel041`) | `L_p[1/2, 2.000]` | Floor A **`159.67b`** / Floor B **`180.41b`** (vs. `168.18b / 189.68b`) | — | **Lower-bound sensitivity** |
+| **Track A — Model II Exact-DP** (`Exp43`, `Sinh2Y`, `E_8`, `GaloisHeight`) | `L_p[1/2, 2.000]` (`c(2^900)=2.554`) | **`352.6b` (`H_pos`) / `348.6b` (`H_min`)** (vs. `Exp42` `365.6b`) | `> 4096b` | **Zero-Black-Box** (Model II) |
+| **Counterfactual `α = 2.0` Floors** (`E_8 br-7`, `Sinh2Y`, `PeHensel041`) | `L_p[1/2, 2.000]` | Floor A **`151.76b`** / Floor B **`176.93b`** (vs. `159.67b / 180.41b`) | — | **Lower-bound sensitivity** |
 | **Track B — CM `E^2` + Burkett** (`b^4 / b^3 / b^2` Voronoi) | `c >= 3.698 / 3.295 / 2.828` | **`>= 216.01b / 194.17b / 172.23b`** (`>= 2^108.2 B` RAM) | — | **Zero-Oracle floor** |
 | **Track B — Mixed-Coset Semaev `f_6` MITM** | `O(p^(1-1/h))` | **`155.39b` ops / `169.98b` bit-ops** (RAM `2^157.6 B`; `f_4` XL `~170.7b`) | — | **Heuristic MITM / XL** |
 | **Kiltz `E^4 + A_2`** (Zero-Gap + Herm, `289.9x/col`) | `L_p[1/2, 2.000]` | **`189.6b`** (vs. base `274.2b`, unmod `6,997.2b`) | `~440b` | **Kiltz-moduli / `A1, A3`-cond.** |
 | **Track B — Fenced `Exp24` v1.4.3** (Prime `g=1`) | `L_p[1/2, 2.000]` | `123.0b` P1 / `129.4b` P2 Opt / `139.7b` Cons | `< 256b` | **Assumes `A3` (`Y^4` oracle)** |
 | **Track B — Fenced `Exp24` v1.4.3** (Genus-2 / Genus-3) | `L[1/2, √2]` / `L[1/2, √(4/3)]` | `101.5/108.9b` (`g=2`) / `90.5/96.4b` (`g=3`) | `< 140b` | **Assumes `A3` + `A4` (Bulgaru 7.2)** |
 
-*Key takeaway:* Unconditional prime-order `secp256k1` remains strictly unbroken — every zero-black-box and zero-oracle path stays `> 159b` (`269.44b` `Exp42` Model I Opt, `189.6b` Kiltz `E^4+A_2`, `>= 172.23b` Burkett Voronoi `b^2`, `~170b` Semaev) vs. `141.62b` 6-fold GLV Pollard's `ρ`.
+*Key takeaway:* Unconditional prime-order `secp256k1` remains strictly unbroken — every zero-black-box and zero-oracle path stays `> 151b` (`257.30b` `Exp43` Model I Opt at `2.8 MB` RAM, `352.6b` Model II Exact-DP, `189.6b` Kiltz `E^4+A_2`, `>= 172.23b` Burkett Voronoi `b^2`, `~170b` Semaev) vs. `141.62b` 6-fold GLV Pollard's `ρ`. (Subroutine note: `Unboxed-j Even t²` cuts Zhang/Kiltz Appendix D–E `winB + sExtraB` from `641.6b` → `P08* 412.2b` → `411.2b` at `n=256, d=8, g=3`, `-1.0b` vs `Exp42` `P08*`.)
 
 ---
 
@@ -73,10 +74,10 @@ Total distinct key recoveries listed above: **`146` real-curve keys + `7` synthe
 ## Quick Run
 
 ```powershell
-# Run all 38 frontier suites (26 CPU + 12 RTX 4060 Ti PTX GPU)
+# Run all 39 frontier suites (27 CPU + 12 RTX 4060 Ti PTX GPU)
 .\frontier\run_frontier.ps1 -Suite All
 
-# Run only the 26 CPU-portable suites (no GPU needed)
+# Run only the 27 CPU-portable suites (no GPU needed)
 .\frontier\run_frontier.ps1 -Suite All -CpuOnly
 
 # Run one category: Results / Stage2 / Wu / TrackB / Kiltz

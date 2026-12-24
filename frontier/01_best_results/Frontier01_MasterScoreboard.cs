@@ -9,7 +9,7 @@ namespace Frontier
 {
     /// <summary>
     /// Frontier 01 (Pure CPU): Master Audited Scoreboard consolidating:
-    ///   - Check 1: Track A (Wu Stage-1 + Theorem D) waterfall (Exp25 -> Exp38 -> Exp40 -> Exp41 -> Exp42),
+    ///   - Check 1: Track A (Wu Stage-1 + Theorem D) waterfall (Exp25 -> Exp38 -> Exp40 -> Exp41 -> Exp42 -> Exp43),
     ///              Model II zero-omitted-poly Exact-DP (c_eff -> 2.000), and counterfactual alpha=2.0 floors.
     ///   - Check 2: Stage-1 Track B zero-oracle floors (Burkett b^4/b^3/b^2 &amp; Mixed-Coset Semaev)
     ///              vs. explicitly fenced Stage-1-oracle-conditional Track B (Exp24 v1.4.3, ASSUMES A3/A4).
@@ -307,13 +307,64 @@ namespace Frontier
             return map;
         }
 
+        static double Sinh2YBoostVsCC(double n, double d)
+        {
+            double lnTargetNat = Math.Log(n + 6.0 * d + 24.0) + Math.Log(Math.Log(2.0));
+            double lnL_2Y = Math.Max(0.5, (n / d + 1.0) * Math.Log(2.0) - Math.Log(1.9322));
+            double uMax = lnL_2Y + 0.5 * lnTargetNat + Math.Log(2.0 / 1.5);
+            double rSinh = (0.95 * Math.PI * Math.PI) / (2.0 * uMax);
+            double lnL_cc = Math.Max(0.5, (n / d + 0.5 * Log2(n)) * Math.Log(2.0) - Math.Log(1.9322));
+            double a_cc = 0.95 * Math.PI / (2.0 * lnL_cc);
+            double rCC = (a_cc < 1e-4) ? (a_cc - a_cc * a_cc * a_cc / 6.0) : Math.Log(a_cc + Math.Sqrt(1.0 + a_cc * a_cc));
+            return rSinh / rCC;
+        }
+
+        static double BestSinh2YDp256(int d)
+        {
+            double targetNat = (256.0 + 6.0 * d + 24.0) * Math.Log(2.0);
+            double lnL_2Y = Math.Max(0.5, (256.0 / d + 1.0) * Math.Log(2.0) - Math.Log(1.9322));
+            int[] bss = new int[] { 8, 12, 16, 20, 24, 32 };
+            double[] cFacs = new double[] { 1.0, 1.2, 1.5 };
+            double[] etas = new double[] { 0.95, 0.97, 0.98, 0.985 };
+            double best = double.PositiveInfinity;
+            foreach (int bs in bss)
+                foreach (double cFac in cFacs)
+                    foreach (double eta in etas)
+                    {
+                        double v = eta * Math.PI * 0.25;
+                        double uMax = lnL_2Y + 0.5 * Math.Log(targetNat) - Math.Log(cFac) + Math.Log(2.0);
+                        double rSinh = 2.0 * Math.PI * v / uMax;
+                        double extraPerDim = cFac * cFac * Math.Sin(v) * Math.Sin(v) + 0.5 * Math.Log(1.0 / Math.Cos(2.0 * v));
+                        int Tgrid = (int)Math.Ceiling((targetNat + d * extraPerDim) / rSinh);
+                        var cs = new List<int>(); var lw = new List<double>();
+                        cs.Add(1); lw.Add(0.0);
+                        for (int l = 1; ; l++)
+                        {
+                            int c = bs * (1 << (l - 1));
+                            if (c > Tgrid) break;
+                            cs.Add(c);
+                            lw.Add(Math.Log(l == 1 ? (double)bs : (double)(bs * (1 << (l - 2)))));
+                        }
+                        double val = ExactDpNodes(d, Tgrid, cs.ToArray(), lw.ToArray());
+                        if (val < best) best = val;
+                    }
+            return best;
+        }
+
+        static Dictionary<int, double> ComputeSinh2YDp256()
+        {
+            var map = new Dictionary<int, double>();
+            for (int d = 4; d <= 24; d++) map[d] = BestSinh2YDp256(d);
+            return map;
+        }
+
         struct ScoreRow { public double Ops, BitOps, RamMB; public int D, K, S, J, Peel; }
 
         static ScoreRow EvalCalibrated(
             int n, double ramCapBytes, int kMode, double alphaK,
             bool useStage2Prims, bool useLnuDec, bool restore3Wins,
             bool useJacobiModeA, int disjointBr, double pencilKCutBits, bool usePade, double artinTotalCut,
-            double shellRatio, bool applyShellAllLevels, bool useAdaptivePe, bool useHtStrip, bool usePeHensel)
+            double shellRatio, bool applyShellAllLevels, bool useAdaptivePe, bool useHtStrip, bool usePeHensel, bool useSinh2Y)
         {
             double log2Cap = Log2(ramCapBytes);
             double pe = (usePeHensel ? PeHensel041(n) : PeCM068(n)) - (useAdaptivePe ? 0.70 : 0.0);
@@ -322,7 +373,8 @@ namespace Frontier
             int effLayers = kMode - 1;
             for (int d = 4; d <= 120; d++)
             {
-                double wPerD = Log2(n) - 1.7476 - (useHtStrip ? Log2(HtBoostRatio(n, d)) : 0.0);
+                double boost = useSinh2Y ? Sinh2YBoostVsCC(n, d) : (useHtStrip ? HtBoostRatio(n, d) : 1.0);
+                double wPerD = Log2(n) - 1.7476 - Log2(boost);
                 int sTate = useJacobiModeA ? 2 : 4;
                 int s = (useLnuDec ? effLayers * d : 2 * effLayers * d) + sTate;
                 double br = Math.Max(0.0, 2.0 * effLayers * d - disjointBr);
@@ -362,13 +414,13 @@ namespace Frontier
             return best;
         }
 
-        static ScoreRow EvalBestML(int n, double cap, bool useLnuDec, int disjointBr, double pencilKCutBits, double artinTotalCut, double shellRatio, bool allLvl, bool useAdPe, bool useHtStrip, bool usePeHensel)
+        static ScoreRow EvalBestML(int n, double cap, bool useLnuDec, int disjointBr, double pencilKCutBits, double artinTotalCut, double shellRatio, bool allLvl, bool useAdPe, bool useHtStrip, bool usePeHensel, bool useSinh2Y)
         {
             ScoreRow best = new ScoreRow { BitOps = double.PositiveInfinity };
             for (int k = 2; k <= 5; k++)
             {
                 double aK = (k == 2) ? 6.5 : (2.0 + 9.0 / k);
-                ScoreRow r = EvalCalibrated(n, cap, k, aK, true, useLnuDec, true, true, disjointBr, pencilKCutBits, true, artinTotalCut, shellRatio, allLvl, useAdPe, useHtStrip, usePeHensel);
+                ScoreRow r = EvalCalibrated(n, cap, k, aK, true, useLnuDec, true, true, disjointBr, pencilKCutBits, true, artinTotalCut, shellRatio, allLvl, useAdPe, useHtStrip, usePeHensel, useSinh2Y);
                 if (r.BitOps < best.BitOps) best = r;
             }
             return best;
@@ -376,7 +428,7 @@ namespace Frontier
 
         struct FpRow { public double BitOps, C_eff, D, S; public int G; }
 
-        static FpRow EvalFirstPrinciples(double n, double pencilRatio, int disjointBr, double wfBonusBits, double teichBonusBits, double artinBaseCut, double padeCut, double shellRatio, bool useExactDpAt256, Dictionary<int, double> dpMap, bool useHtStrip, bool usePeHensel, bool autoC7)
+        static FpRow EvalFirstPrinciples(double n, double pencilRatio, int disjointBr, double wfBonusBits, double teichBonusBits, double artinBaseCut, double padeCut, double shellRatio, bool useExactDpAt256, Dictionary<int, double> dpMap, bool useHtStrip, bool usePeHensel, bool autoC7, bool useSinh2Y, bool useGaloisHeight, bool useUnboxedJEvenT2)
         {
             double pe = (usePeHensel ? PeHensel041(n) : PeCM068(n)) - 0.70;
             double best = double.PositiveInfinity;
@@ -414,9 +466,10 @@ namespace Frontier
                         : Math.Max(0.0, 0.5 * logHd - 0.5 * logM);
                     double topLog = 1.0 + Log2(d) + 2.0 * logCtop;
                     double nMarks = 2.0 * g * d;
+                    double boostFp = useSinh2Y ? Sinh2YBoostVsCC(n, d) : (useHtStrip ? HtBoostRatio(n, d) : 1.0);
                     double winA = (useExactDpAt256 && Math.Abs(n - 256.0) < 1e-6)
                         ? dpMap[(int)Math.Round(d)]
-                        : (Log2(d) + d * (logN - 1.7476 - (useHtStrip ? Log2(HtBoostRatio(n, d)) : 0.0)) + 2.0 * d);
+                        : (Log2(d) + d * (logN - 1.7476 - Log2(boostFp)) + 2.0 * d);
                     double bAcc0 = n + 2.0 * logM + 2.0 * d + 32.0;
                     double logA0 = 1.0 + 0.5 * Log2(bAcc0 + d + 20.0);
                     double Ji = Math.Ceiling(1.0 + logA0 + logY);
@@ -424,6 +477,7 @@ namespace Frontier
                     double Lam0 = bAcc0 + 5.0 * d + Math.Ceiling(logNG) + 32.0;
                     double l0 = 2.0 * Lam0, Pprec = 12.0 * Lam0, Rrad = Pprec + bAcc0 + 20.0 * d + 40.0, Dper = 20.0 * Rrad;
                     double l1 = 8.0 * (Pprec + bAcc0 + d * Math.Ceiling(Log2(4.0 * Dper)) + 40.0);
+                    if (useUnboxedJEvenT2) l1 *= 0.5;
                     double ellBox = Math.Ceiling(Math.Log(1.0 + Log2(64.0 * Dper) + Log2(8.0 * l1) + 0.1) / Math.Log(5.0 / 3.0));
                     double winB = Log2(d) + logNG + d + Log2(l0 + 1.0) + Log2(l1 + 1.0) + d * ellBox * Log2(3.0) + d * 12.0;
                     double sExtraB = 2.0 * d * ellBox;
@@ -437,10 +491,11 @@ namespace Frontier
                         double J = Math.Max(3.0, Math.Ceiling(0.5 * Log2(bAcc / (Math.PI * lam1Sq))));
                         double jEff = Math.Max(1.0, J - 2.0);
                         double stg2Bits = sTot + Log2(0.75 * Math.Max(1.0, sTot) * jEff) - 1.0 + Log2(Math.Max(1.0, bAcc * 2.0 / (sTot + 2.0)));
+                        double effH = useGaloisHeight ? Math.Min(nMarks, 4.5) : nMarks;
                         foreach (var pen in pens)
                         {
-                            double logK = Math.Max(2.0, Log2(30.0 / pen.Item1) + Log2(nMarks) + Log2(g) + logHd);
-                            double logW = Math.Max(0.0, Log2(3.0) + Log2(nMarks) + Log2(g) + logHd);
+                            double logK = Math.Max(2.0, Log2(30.0 / pen.Item1) + Log2(effH) + Log2(g) + logHd);
+                            double logW = Math.Max(0.0, Log2(3.0) + Log2(effH) + Log2(g) + logHd);
                             double bIntLog = logW + Log2(0.5 * n + logK + 1.0); // 2D Minkowski P^1
                             double logX = Log2(Math.Log(2.0)) + bIntLog;
                             double auxLog = Math.Max(0.0, 2.0 * logX - 1.0 - Log2(Math.Max(2.0, logX * Math.Log(2.0))) - artinBaseCut - wfBonusBits - teichBonusBits);
@@ -545,10 +600,12 @@ namespace Frontier
             double cap32PiB = 32.0 * Math.Pow(1024.0, 5);
             double cap512MB = 512.0 * 1024.0 * 1024.0;
             const double trueShellRatioD9 = 2.400;
+            const double posShellRatioD8 = 1.680;
             const double w4Ratio = 166.0 / 104.0;
             const int w4Br = 3;
             const double c7Ratio = 166.0 / 266.0;
             const int c7Br = 6;
+            const int e8Br = 7;
             const double artinBase = 2.39;
             double penA1r2 = Log2(166.0 / 98.0);
             double penW4 = Log2(w4Ratio);
@@ -559,27 +616,35 @@ namespace Frontier
             double artin42 = artinMinkWf + teichGain256;
             var dpMap = ComputeGkp511Dp256();
             var htDpMap = ComputeHtGkp511Dp256();
+            var sinhDpMap = ComputeSinh2YDp256();
             double glvRho256 = 0.5 * 256.0 + Log2(256.0) + 5.62;
 
             // CHECK 1: Track A (Wu Stage-1 + Theorem D) Waterfall & Crossovers
             Console.WriteLine("\n[CHECK 1] Track A (Zero-Black-Box Wu Stage-1 + Theorem D) Waterfall @ secp256k1 (n=256):");
-            ScoreRow r25 = EvalCalibrated(256, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false);
-            ScoreRow r40 = EvalBestML(256, cap32PiB, true, 1, penA1r2, artinBase, trueShellRatioD9, false, true, false, false);
-            ScoreRow r41O = EvalBestML(256, cap32PiB, true, w4Br, penW4, artinMinkWf, trueShellRatioD9, false, true, false, false);
-            ScoreRow r42O = EvalBestML(256, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
-            ScoreRow r42O5 = EvalBestML(256, cap512MB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
-            ScoreRow r42C = EvalBestML(256, cap32PiB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
-            ScoreRow r42C5 = EvalBestML(256, cap512MB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
+            ScoreRow r25 = EvalCalibrated(256, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false, false);
+            ScoreRow r40 = EvalBestML(256, cap32PiB, true, 1, penA1r2, artinBase, trueShellRatioD9, false, true, false, false, false);
+            ScoreRow r41O = EvalBestML(256, cap32PiB, true, w4Br, penW4, artinMinkWf, trueShellRatioD9, false, true, false, false, false);
+            ScoreRow r42O = EvalBestML(256, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false);
+            ScoreRow r42O5 = EvalBestML(256, cap512MB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false);
+            ScoreRow r42C = EvalBestML(256, cap32PiB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false);
+            ScoreRow r42C5 = EvalBestML(256, cap512MB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false);
+            ScoreRow r43PosO = EvalBestML(256, cap32PiB, true, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
+            ScoreRow r43MinO = EvalBestML(256, cap32PiB, true, e8Br, penC7, artin42, trueShellRatioD9, true, true, true, true, true);
+            ScoreRow r43PosC = EvalBestML(256, cap32PiB, false, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
+            ScoreRow r43PosC5 = EvalBestML(256, cap512MB, false, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
             double wfOnlyBonus = Math.Max(0.0, minkWfSens - 1.65);
-            FpRow fp41 = EvalFirstPrinciples(256.0, w4Ratio, w4Br, wfOnlyBonus, 0.0, artinBase, Log2(6.75), trueShellRatioD9, true, dpMap, false, false, false);
-            FpRow fp256 = EvalFirstPrinciples(256.0, c7Ratio, c7Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), trueShellRatioD9, true, htDpMap, true, true, true);
-            FpRow fp900 = EvalFirstPrinciples(Math.Pow(2.0, 900), c7Ratio, c7Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), trueShellRatioD9, false, htDpMap, true, true, true);
-            int x25 = FindCrossover(nn => EvalCalibrated(nn, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
-            int x41O = FindCrossover(nn => EvalBestML(nn, cap32PiB, true, w4Br, penW4, artinMinkWf, trueShellRatioD9, false, true, false, false).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
-            int x42O = FindCrossover(nn => EvalBestML(nn, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
-            int x42C = FindCrossover(nn => EvalBestML(nn, cap32PiB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            FpRow fp41 = EvalFirstPrinciples(256.0, w4Ratio, w4Br, wfOnlyBonus, 0.0, artinBase, Log2(6.75), trueShellRatioD9, true, dpMap, false, false, false, false, false, false);
+            FpRow fp256 = EvalFirstPrinciples(256.0, c7Ratio, c7Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), trueShellRatioD9, true, htDpMap, true, true, true, false, false, false);
+            FpRow fp43Pos = EvalFirstPrinciples(256.0, c7Ratio, e8Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), posShellRatioD8, true, sinhDpMap, true, true, false, true, true, true);
+            FpRow fp43Min = EvalFirstPrinciples(256.0, c7Ratio, e8Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), trueShellRatioD9, true, sinhDpMap, true, true, false, true, true, true);
+            FpRow fp900 = EvalFirstPrinciples(Math.Pow(2.0, 900), c7Ratio, e8Br, wfOnlyBonus, teichGain256, artinBase, Log2(6.75), posShellRatioD8, false, sinhDpMap, true, true, false, true, true, true);
+            int x25 = FindCrossover(nn => EvalCalibrated(nn, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false, false).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            int x41O = FindCrossover(nn => EvalBestML(nn, cap32PiB, true, w4Br, penW4, artinMinkWf, trueShellRatioD9, false, true, false, false, false).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            int x42O = FindCrossover(nn => EvalBestML(nn, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            int x43O = FindCrossover(nn => EvalBestML(nn, cap32PiB, true, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            int x43C = FindCrossover(nn => EvalBestML(nn, cap32PiB, false, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
 
-            // Counterfactual alpha=2.0 Floors A & B (Exp42: Aronhold-C7 br-6 + HT-Sn + PeHensel041)
+            // Counterfactual alpha=2.0 Floors A & B (Exp43: Non-Flex E_8 br-7 + Sinh2Y + PeHensel041)
             double pe42 = PeHensel041(256) - 0.70;
             double flA = double.PositiveInfinity, flB = double.PositiveInfinity;
             int flAD = 0, flBD = 0;
@@ -590,23 +655,29 @@ namespace Frontier
                 int J = Math.Max(3, (int)Math.Ceiling(0.5 * Log2(bAcc / (Math.PI * InterpLam1Sq(s)))));
                 int jEff = Math.Max(1, J - 2);
                 double s2 = s + Log2(0.75 * s * jEff) - 1.0 + Log2(bAcc * 2.0 / (s + 2.0));
-                double baseT = 512.0 / d - Log2(6.0) + d * Log2(4.0625) + Math.Max(0.0, 2.0 * d - 1.0 - c7Br) + pe42 + s2;
-                double a = baseT + d * (Log2(256.0) - 1.7476 - Log2(HtBoostRatio(256.0, d)));
-                double b = baseT + htDpMap[d];
+                double baseT = 512.0 / d - Log2(6.0) + d * Log2(4.0625) + Math.Max(0.0, 2.0 * d - 1.0 - e8Br) + pe42 + s2;
+                double a = baseT + d * (Log2(256.0) - 1.7476 - Log2(Sinh2YBoostVsCC(256.0, d)));
+                double b = baseT + sinhDpMap[d];
                 if (a < flA) { flA = a; flAD = d; }
                 if (b < flB) { flB = b; flBD = d; }
             }
             Console.WriteLine("  Exp25 (Baseline Wu+ThmD) : {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b)", r25.BitOps, r25.K, r25.D, r25.S, FormatRam(r25.RamMB), x25);
             Console.WriteLine("  Exp40 Opt (A1-r2, H_min) : {0:F2}b (k={1}, d={2}, s={3}, RAM={4})", r40.BitOps, r40.K, r40.D, r40.S, FormatRam(r40.RamMB));
             Console.WriteLine("  Exp41 Opt (W4+MinkWF)    : {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b)", r41O.BitOps, r41O.K, r41O.D, r41O.S, FormatRam(r41O.RamMB), x41O);
-            Console.WriteLine("  Exp42 Opt (C7+Teich+HT+Pe): {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b) [512M: {6:F2}b]", r42O.BitOps, r42O.K, r42O.D, r42O.S, FormatRam(r42O.RamMB), x42O, r42O5.BitOps);
-            Console.WriteLine("  Exp42 Cons (32P / 512M)  : {0:F2}b / {1:F2}b (X={2}b)", r42C.BitOps, r42C5.BitOps, x42C);
-            Console.WriteLine("  Model II Exact-DP (256b) : {0:F1}b -> {1:F1}b (g={2}, d={3}, s={4}) | c_eff(2^900)={5:F3} < sqrt(8)", fp41.BitOps, fp256.BitOps, fp256.G, (int)fp256.D, (int)fp256.S, fp900.C_eff);
-            Console.WriteLine("  alpha=2.0 Floors (Exp42) : Floor A={0:F2}b (d={1}) | Floor B (HT-GKP-511)={2:F2}b (d={3})", flA, flAD, flB, flBD);
+            Console.WriteLine("  Exp42 Opt (C7+HT-Sn+Pe)  : {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b) [512M: {6:F2}b]", r42O.BitOps, r42O.K, r42O.D, r42O.S, FormatRam(r42O.RamMB), x42O, r42O5.BitOps);
+            Console.WriteLine("  Exp42 Cons (32P / 512M)  : {0:F2}b / {1:F2}b", r42C.BitOps, r42C5.BitOps);
+            Console.WriteLine("  Exp43 Opt (E8+Sinh2Y+Hpos): {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b) [H_min: {6:F2}b]", r43PosO.BitOps, r43PosO.K, r43PosO.D, r43PosO.S, FormatRam(r43PosO.RamMB), x43O, r43MinO.BitOps);
+            Console.WriteLine("  Exp43 Cons (Hpos 32P/512M): {0:F2}b / {1:F2}b (X={2}b)", r43PosC.BitOps, r43PosC5.BitOps, x43C);
+            Console.WriteLine("  Model II Exact-DP (256b) : Exp41={0:F1}b -> Exp42={1:F1}b -> Exp43 H_pos={2:F1}b / H_min={3:F1}b | c_eff(2^900)={4:F3} < sqrt(8)", fp41.BitOps, fp256.BitOps, fp43Pos.BitOps, fp43Min.BitOps, fp900.C_eff);
+            Console.WriteLine("  alpha=2.0 Floors (Exp43) : Floor A={0:F2}b (d={1}) | Floor B (Sinh2Y DP)={2:F2}b (d={3})", flA, flAD, flB, flBD);
             Check(Math.Abs(r25.BitOps - 319.08) < 0.05 && Math.Abs(r41O.BitOps - 280.20) < 0.10 &&
-                  Math.Abs(r42O.BitOps - 269.44) < 0.10 && r42O.BitOps < r41O.BitOps - 9.0 && r41O.BitOps < r40.BitOps && r40.BitOps < r25.BitOps &&
-                  fp256.BitOps < 367.0 && fp900.C_eff > 2.00 && fp900.C_eff < Math.Sqrt(8.0) && flA > glvRho256 && flB > flA,
-                string.Format("Check 1 Track A waterfall verified: 319.08b -> 280.20b -> {0:F2}b Opt / {1:F2}b Cons, FP-DP={2:F1}b, FloorA={3:F2}b, FloorB={4:F2}b", r42O.BitOps, r42C.BitOps, fp256.BitOps, flA, flB));
+                  Math.Abs(r42O.BitOps - 269.44) < 0.10 && Math.Abs(r43PosO.BitOps - 257.30) < 0.10 &&
+                  Math.Abs(r43MinO.BitOps - 256.78) < 0.10 && Math.Abs(r43PosC.BitOps - 270.36) < 0.10 &&
+                  r43PosO.BitOps < r42O.BitOps - 12.0 && r42O.BitOps < r41O.BitOps - 9.0 && r41O.BitOps < r40.BitOps && r40.BitOps < r25.BitOps &&
+                  Math.Abs(fp43Pos.BitOps - 352.6) < 0.2 && Math.Abs(fp43Min.BitOps - 348.6) < 0.2 &&
+                  fp900.C_eff > 2.00 && fp900.C_eff < 2.56 && fp900.C_eff < Math.Sqrt(8.0) &&
+                  Math.Abs(flA - 151.76) < 0.10 && Math.Abs(flB - 176.93) < 0.10 && flA > glvRho256 && flB > flA,
+                string.Format("Check 1 Track A waterfall verified: 319.08b -> 280.20b -> 269.44b -> {0:F2}b Opt / {1:F2}b Cons, FP-DP={2:F1}b, FloorA={3:F2}b, FloorB={4:F2}b", r43PosO.BitOps, r43PosC.BitOps, fp43Pos.BitOps, flA, flB));
 
             // CHECK 2: Track B Zero-Oracle Floors + Semaev vs Fenced Oracle Reference
             Console.WriteLine("\n[CHECK 2] Stage-1 Track B: Zero-Oracle Floors vs Fenced Stage-1-Oracle Reference (A3/A4):");
@@ -639,23 +710,23 @@ namespace Frontier
                     k256B.Item1, k256U.Item1, k256B.Item1 - k256U.Item1, k140B, k140U));
 
             // CHECK 4: Scaling Table (n = 140..4096) & Epistemic Fence Verification
-            Console.WriteLine("\n[CHECK 4] Unified Track A (Exp42) vs GLV-rho Scaling (n = 140..4096):");
-            Console.WriteLine("     n  | GLV-rho |  Exp25  | Exp41O  | Exp42 Opt (k,d,s,RAM)       | Exp42 Cons (32P/512M)");
+            Console.WriteLine("\n[CHECK 4] Unified Track A (Exp43 H_pos) vs GLV-rho Scaling (n = 140..4096):");
+            Console.WriteLine("     n  | GLV-rho |  Exp25  | Exp42O  | Exp43 Opt (k,d,s,RAM)       | Exp43 Cons (32P/512M)");
             Console.WriteLine("   -----+---------+---------+---------+-----------------------------+----------------------");
             foreach (int n in new int[] { 140, 256, 384, 521, 768, 1024, 1536, 2048, 4096 })
             {
                 double rho = 0.5 * n + Log2(n) + 5.62;
-                ScoreRow f25 = EvalCalibrated(n, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false);
-                ScoreRow f41 = EvalBestML(n, cap32PiB, true, w4Br, penW4, artinMinkWf, trueShellRatioD9, false, true, false, false);
-                ScoreRow f42 = EvalBestML(n, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
-                ScoreRow c42 = EvalBestML(n, cap32PiB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
-                ScoreRow c425 = EvalBestML(n, cap512MB, false, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true);
+                ScoreRow f25 = EvalCalibrated(n, cap32PiB, 2, 6.5, false, false, false, false, 0, 0.0, false, 0.0, 1.0, false, false, false, false, false);
+                ScoreRow f42 = EvalBestML(n, cap32PiB, true, c7Br, penC7, artin42, trueShellRatioD9, false, true, true, true, false);
+                ScoreRow f43 = EvalBestML(n, cap32PiB, true, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
+                ScoreRow c43 = EvalBestML(n, cap32PiB, false, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
+                ScoreRow c435 = EvalBestML(n, cap512MB, false, e8Br, penC7, artin42, posShellRatioD8, true, true, true, true, true);
                 Console.WriteLine("   {0,4} | {1,6:F1}b | {2,6:F1}b | {3,6:F1}b | {4,6:F1}b ({5},{6,2},{7,2},{8,8}) | {9,6:F1}b / {10,6:F1}b",
-                    n, rho, f25.BitOps, f41.BitOps, f42.BitOps, f42.K, f42.D, f42.S, FormatRam(f42.RamMB), c42.BitOps, c425.BitOps);
+                    n, rho, f25.BitOps, f42.BitOps, f43.BitOps, f43.K, f43.D, f43.S, FormatRam(f43.RamMB), c43.BitOps, c435.BitOps);
             }
-            bool fenceOk = (r42O.BitOps < r41O.BitOps && r42O.BitOps > flB && flB > flA && flA > glvRho256 && fb2 > glvRho256 && k256U.Item1 > glvRho256 && x42O < x41O && x41O < x25);
-            Check(fenceOk, string.Format("Check 4 Epistemic fence & ordering exact: Exp42({0:F2}b) < Exp41({1:F2}b), Exp42 > FloorB({2:F2}b) > FloorA({3:F2}b) > GLV-rho({4:F2}b); X={5}b < {6}b < {7}b",
-                r42O.BitOps, r41O.BitOps, flB, flA, glvRho256, x42O, x41O, x25));
+            bool fenceOk = (r43PosO.BitOps < r42O.BitOps && r42O.BitOps < r41O.BitOps && r43PosO.BitOps > flB && flB > flA && flA > glvRho256 && fb2 > glvRho256 && k256U.Item1 > glvRho256 && x43O < x42O && x42O < x41O && x41O < x25);
+            Check(fenceOk, string.Format("Check 4 Epistemic fence & ordering exact: Exp43({0:F2}b) < Exp42({1:F2}b) < Exp41({2:F2}b), Exp43 > FloorB({3:F2}b) > FloorA({4:F2}b) > GLV-rho({5:F2}b); X={6}b < {7}b < {8}b < {9}b",
+                r43PosO.BitOps, r42O.BitOps, r41O.BitOps, flB, flA, glvRho256, x43O, x42O, x41O, x25));
 
             sw.Stop();
             Console.WriteLine("\n====================================================================================");
