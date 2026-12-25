@@ -155,6 +155,227 @@ namespace Frontier
             return evalLam(hi)[1];
         }
 
+        static double SolveTeichContinuousWF_EMax(int[] ps, double Btgt, double b0p, double logWp, int eMax)
+        {
+            int nC = 1 << (ps.Length - 1);
+            double[] probs = new double[nC], facs = new double[nC];
+            for (int mask = 0; mask < nC; mask++)
+            {
+                double pr = 1.0, f = 0.25;
+                for (int i = 1; i < ps.Length; i++)
+                {
+                    int prm = ps[i];
+                    if ((mask & (1 << (i - 1))) != 0) { pr *= 1.0 / (prm - 1.0); f *= (prm - 1.0) / prm; }
+                    else pr *= (prm - 2.0) / (prm - 1.0);
+                }
+                probs[mask] = pr; facs[mask] = f;
+            }
+            Func<double, double[]> evalLam = lam => {
+                double totBits = 0.0, totWork = 0.0;
+                for (int mask = 0; mask < nC; mask++)
+                {
+                    double pr = probs[mask], f = facs[mask];
+                    for (int e = 1; e <= eMax; e++)
+                    {
+                        double Q = 1000.0;
+                        for (int it = 0; it < 25; it++)
+                        {
+                            double lq = Math.Max(2.0, Log2(Q));
+                            double mCur = e * (1.0 + 0.5 * (e - 1) * (logWp + (e - 1) * lq) / b0p);
+                            double mPrv = (e - 1) * (1.0 + 0.5 * (e - 2) * (logWp + (e - 2) * lq) / b0p);
+                            Q = lam * lq / (f * (mCur - mPrv));
+                            if (Q < e + 1) { Q = 0.0; break; }
+                        }
+                        if (Q < Math.Max(3.0, e + 1.0)) continue;
+                        double lqQ = Log2(Q);
+                        double mCurQ = e * (1.0 + 0.5 * (e - 1) * (logWp + (e - 1) * lqQ) / b0p);
+                        double mPrvQ = (e - 1) * (1.0 + 0.5 * (e - 2) * (logWp + (e - 2) * lqQ) / b0p);
+                        totBits += pr * (Q / Math.Log(2.0));
+                        totWork += pr * (mCurQ - mPrvQ) * f * (Q * Q / (2.0 * Math.Log(Q)));
+                    }
+                }
+                return new double[] { totBits, totWork };
+            };
+            double lo = 1.0, hi = 1e22;
+            for (int it = 0; it < 90; it++) { double mid = Math.Sqrt(lo * hi); if (evalLam(mid)[0] >= Btgt) hi = mid; else lo = mid; }
+            return evalLam(hi)[1];
+        }
+
+        static double ExactSinhDpGuarded(int d, double nEff, double P, double guardMult, bool lagFree, bool useFrontierLegacyL)
+        {
+            double targetNat = (P + 6.0 * d + 24.0) * Math.Log(2.0);
+            double T = Math.Sqrt(targetNat);
+            double lnB = (nEff / d) * Math.Log(2.0);
+            int[] bss = new int[] { 8, 12, 16, 20, 24, 32 };
+            double[] cFacs = new double[] { 1.0, 1.2, 1.5, 2.0 };
+            double[] etas = new double[] { 0.95, 0.97, 0.98, 0.985 };
+            double best = double.PositiveInfinity;
+            foreach (int bs in bss)
+                foreach (double cFac in cFacs)
+                    foreach (double eta in etas)
+                    {
+                        double v = eta * Math.PI * 0.25;
+                        double uMax;
+                        if (useFrontierLegacyL)
+                        {
+                            double lnL_2Y = Math.Max(0.5, (nEff / d + 1.0) * Math.Log(2.0) - Math.Log(1.9322));
+                            uMax = lnL_2Y + 0.5 * Math.Log(targetNat) - Math.Log(cFac) + Math.Log(2.0);
+                        }
+                        else
+                        {
+                            double xGoodOverB = 0.5 + guardMult;
+                            uMax = lnB + Math.Log(xGoodOverB) + Math.Log(4.0 * T / cFac);
+                        }
+                        double rSinh = 2.0 * Math.PI * v / uMax;
+                        double extraPerDim = cFac * cFac * Math.Sin(v) * Math.Sin(v) + 0.5 * Math.Log(1.0 / Math.Cos(2.0 * v));
+                        int Tgrid = (int)Math.Ceiling((targetNat + d * extraPerDim) / rSinh);
+                        var cs = new List<int>(); var lw = new List<double>();
+                        if (lagFree)
+                        {
+                            cs.Add(0); lw.Add(0.0);
+                            cs.Add(0); lw.Add(Math.Log((double)bs));
+                            for (int l = 2; ; l++) { int c = bs * (1 << (l - 2)); if (c > Tgrid) break; cs.Add(c); lw.Add(Math.Log((double)c)); }
+                        }
+                        else
+                        {
+                            cs.Add(1); lw.Add(0.0);
+                            for (int l = 1; ; l++) { int c = bs * (1 << (l - 1)); if (c > Tgrid) break; cs.Add(c); lw.Add(Math.Log(l == 1 ? (double)bs : (double)(bs * (1 << (l - 2))))); }
+                        }
+                        double val = ExactDpNodes(d, Tgrid, cs.ToArray(), lw.ToArray());
+                        if (val < best) best = val;
+                    }
+            return best;
+        }
+
+        struct StrictM2Row { public double OldDp, OldDp2d, StrictAll, RamMB; public int G, D, S; }
+
+        static double EvalStg2Strict(double n, double logM, int sTot, double envNormBits)
+        {
+            double bAcc = n + 2.0 * logM + 2.0 * sTot + 32.0 + envNormBits;
+            double J = Math.Max(3.0, Math.Ceiling(0.5 * Log2(bAcc / (Math.PI * InterpLam1Sq(sTot)))));
+            return sTot + Log2(0.75 * sTot * Math.Max(1.0, J - 2.0)) - 1.0 + Log2(bAcc * 2.0 / (sTot + 2.0));
+        }
+
+        static StrictM2Row EvalModelII_Exp46Shelled(double n, int g, int d, double srShell, double srHeight, double effH, int disBr, double e8Cos, double Pwin, bool csTop, double teich, double wfOnly)
+        {
+            double pe = PeHensel041(n) - 0.70;
+            double nEff = n - Log2(6.0);
+            double logY = nEff / d, logM = logY / g;
+            double logHdSh = Log2(d / (18.0 * srShell)) + 2.0 * logM;
+            double logHdHt = Log2(d / (18.0 * srHeight)) + 2.0 * logM;
+            double shLog = g * (1.0 + logHdSh) + g * (d / 4.0) * e8Cos;
+            double topLog;
+            if (csTop)
+            {
+                double rho = (1.0 + Math.Pow(2.0, 0.5 * logM)) / (Math.Pow(2.0, logM) - 1.0);
+                topLog = 1.0 + Log2(2.0 * d + 2.0 * rho * rho * Math.Pow(2.0, logHdSh));
+            }
+            else
+            {
+                double lct = Log2(1.0 + (1.0 + Math.Pow(2.0, 0.5 * logM)) * Math.Pow(2.0, 0.5 * logHdSh) / (Math.Pow(2.0, logM) - 1.0));
+                topLog = 1.0 + Log2(d) + 2.0 * lct;
+            }
+            double penRatio = 166.0 / 266.0;
+            double logK = Log2(30.0 / penRatio) + Log2(effH) + Log2(g) + logHdHt;
+            double logW = Log2(3.0) + Log2(effH) + Log2(g) + logHdHt;
+            double bInt = logW + Log2(0.5 * n + logK + 1.0);
+            double lX = Log2(Math.Log(2.0)) + bInt;
+            double aux = 2.0 * lX - 1.0 - Log2(lX * Math.Log(2.0)) - 2.39 - wfOnly - teich;
+            double alg = shLog + topLog + (1.0 + logK) + logW + aux - Log2(6.75);
+            double br = 2.0 * g * d - 1.0 - disBr;
+            int sTot = 2 * g * d + 2;
+            double stg2 = EvalStg2Strict(n, logM, sTot, 0.0);
+            double wOld = ExactSinhDpGuarded(d, nEff, Pwin, 0.0, false, true);
+            double wLf = ExactSinhDpGuarded(d, nEff, Pwin, 0.0, true, true);
+            double bAcc = n + 2.0 * logM + 2.0 * sTot + 32.0;
+            double ramMB = Math.Pow(2.0, sTot) * 2.0 * Math.Ceiling(bAcc / 8.0) / (1024.0 * 1024.0);
+            double baseS = alg + br + pe + stg2;
+            return new StrictM2Row { G = g, D = d, S = sTot, OldDp = baseS + wOld, OldDp2d = baseS + wOld + d, StrictAll = baseS + wLf + d, RamMB = ramMB };
+        }
+
+        static StrictM2Row EvalModelII_Exp46ZeroShell(double n, int D, int envM, int kCut, double envNormBits, double teich, double wfOnly)
+        {
+            double pe = PeHensel041(n) - 0.70;
+            double nEff = n - Log2(6.0);
+            double logB = nEff / D;
+            double logHd = Log2(D / 4.0) + 2.0 * logB;
+            double penRatio = 166.0 / 266.0;
+            double logK = Log2(30.0 / penRatio) + Log2(0.25) + logHd;
+            double logW = Log2(3.0) + Log2(0.25) + logHd;
+            double bInt = logW + Log2(0.5 * n + logK + 1.0);
+            double lX = Log2(Math.Log(2.0)) + bInt;
+            double aux = 2.0 * lX - 1.0 - Log2(lX * Math.Log(2.0)) - 2.39 - wfOnly - teich;
+            double alg = (1.0 + logK) + logW + aux - Log2(6.75);
+            double br = Math.Max(0.0, D - 3.0);
+            int sTot = D + 2;
+            double stg2 = EvalStg2Strict(n, logB, sTot, envNormBits);
+            double guard = Math.Sqrt(kCut * D / 4.0);
+            double wOld = ExactSinhDpGuarded(D, nEff, n, guard, false, false);
+            double wLf = ExactSinhDpGuarded(D, nEff, n, guard, true, false);
+            double bAcc = n + 2.0 * logB + 2.0 * sTot + 32.0 + envNormBits;
+            double ramMB = Math.Pow(2.0, sTot) * 2.0 * Math.Ceiling(bAcc / 8.0) / (1024.0 * 1024.0);
+            double baseS = alg + br + pe + stg2 + Log2(envM);
+            return new StrictM2Row { G = 0, D = D, S = sTot, OldDp = baseS + wOld, OldDp2d = baseS + wOld + D, StrictAll = baseS + wLf + D, RamMB = ramMB };
+        }
+
+        static double Sinh2YBoostVsCC_P(double n, double d, double P)
+        {
+            double lnTargetNat = Math.Log(P + 6.0 * d + 24.0) + Math.Log(Math.Log(2.0));
+            double lnL_2Y = Math.Max(0.5, (n / d + 1.0) * Math.Log(2.0) - Math.Log(1.9322));
+            double uMax = lnL_2Y + 0.5 * lnTargetNat + Math.Log(2.0 / 1.5);
+            double rSinh = (0.95 * Math.PI * Math.PI) / (2.0 * uMax);
+            double lnL_cc = Math.Max(0.5, (n / d + 0.5 * Log2(n)) * Math.Log(2.0) - Math.Log(1.9322));
+            double a_cc = 0.95 * Math.PI / (2.0 * lnL_cc);
+            double rCC = (a_cc < 1e-4) ? (a_cc - a_cc * a_cc * a_cc / 6.0) : Math.Log(a_cc + Math.Sqrt(1.0 + a_cc * a_cc));
+            return rSinh / rCC;
+        }
+
+        static ScoreRow EvalModelI_Exp44(int n, double ramCapBytes, double artin44)
+        {
+            double log2Cap = Log2(ramCapBytes);
+            double pe = PeHensel041(n) - 0.70;
+            double penC7 = Log2(166.0 / 266.0);
+            double bestBit = double.PositiveInfinity; ScoreRow best = new ScoreRow();
+            double Pfac = 180.0 / 256.0;
+            for (int k = 2; k <= 5; k++)
+            {
+                double aK = (k == 2) ? 6.5 : (2.0 + 9.0 / k);
+                int effLayers = k - 1;
+                for (int d = 4; d <= 120; d++)
+                {
+                    double P = Pfac * n;
+                    double boost = Sinh2YBoostVsCC_P(n, d, P);
+                    double pScale = (P + 6.0 * d + 24.0) / (n + 6.0 * d + 24.0);
+                    double wPerD = Log2(n) - 1.7476 - Log2(boost) + Log2(pScale);
+                    int s = effLayers * d + 2;
+                    double br = Math.Max(0.0, 2.0 * effLayers * d - 7.0);
+                    double box = d * Log2(4.0625);
+                    double mlPad = (k >= 3) ? ((k - 2) * (Log2(Math.Max(1.0, (double)d / 18.0)) + 1.0)) : 0.0;
+                    mlPad -= effLayers * Log2(2.00);
+                    double stg1 = aK * n / d - Log2(6.0) + d * wPerD + pe + box + br + mlPad + Log2(2.0) - 1.0 - penC7 - Log2(6.75) - artin44;
+                    double bAcc = n + 2.0 * n / d + 2.0 * s + 32.0;
+                    int J = Math.Max(3, (int)Math.Ceiling(0.5 * Log2(bAcc / (Math.PI * InterpLam1Sq(s)))));
+                    double bytesPer = 2.0 * Math.Ceiling(bAcc / 8.0);
+                    double log2Ram = s + Log2(bytesPer);
+                    int peel = 0; double peelPen = 0.0;
+                    if (log2Ram > log2Cap)
+                    {
+                        peel = (int)Math.Ceiling(log2Ram - log2Cap);
+                        if (peel >= s - 4) continue;
+                        peelPen = peel * Math.Max(0.5, 0.5 * Log2(bAcc / Math.PI) - 0.5);
+                    }
+                    int sEff = s - peel;
+                    double stg2 = s + peelPen + Log2(0.75 * Math.Max(1, sEff) * Math.Max(1, J - 2)) - 1.0 + Log2(bAcc * 2.0 / (s + 2.0));
+                    if (stg1 + stg2 < bestBit)
+                    {
+                        bestBit = stg1 + stg2;
+                        best = new ScoreRow { Ops = stg1 + stg2 - Log2(bAcc * 2.0 / (s + 2.0)), BitOps = bestBit, RamMB = Math.Pow(2.0, sEff) * bytesPer / (1024.0 * 1024.0), D = d, K = k, S = s, J = Math.Max(1, J - 2), Peel = peel };
+                    }
+                }
+            }
+            return best;
+        }
+
         static double ComputeTeichGain256Bits()
         {
             int[] ps11 = new int[] { 2, 3, 5, 7, 11 };
@@ -670,14 +891,34 @@ namespace Frontier
             Console.WriteLine("  Exp43 Cons (Hpos 32P/512M): {0:F2}b / {1:F2}b (X={2}b)", r43PosC.BitOps, r43PosC5.BitOps, x43C);
             Console.WriteLine("  Model II Exact-DP (256b) : Exp41={0:F1}b -> Exp42={1:F1}b -> Exp43 H_pos={2:F1}b / H_min={3:F1}b | c_eff(2^900)={4:F3} < sqrt(8)", fp41.BitOps, fp256.BitOps, fp43Pos.BitOps, fp43Min.BitOps, fp900.C_eff);
             Console.WriteLine("  alpha=2.0 Floors (Exp43) : Floor A={0:F2}b (d={1}) | Floor B (Sinh2Y DP)={2:F2}b (d={3})", flA, flAD, flB, flBD);
+            double teichL3 = Log2(SolveTeichContinuousWF_EMax(new int[] { 2, 3, 5, 7, 11 }, Math.Pow(2.0, 26.0), 409.0, 19.0, 1) /
+                                  SolveTeichContinuousWF_EMax(new int[] { 2, 3, 5, 7, 11 }, Math.Pow(2.0, 26.0), 409.0, 19.0, 100));
+            double artin44 = artinBase + minkWfSens + teichL3;
+            ScoreRow r44O = EvalModelI_Exp44(256, cap32PiB, artin44);
+            int x44O = FindCrossover(nn => EvalModelI_Exp44(nn, cap32PiB, artin44).BitOps, nn => 0.5 * nn + Log2(nn) + 5.62, 4096);
+            StrictM2Row s43Hon = EvalModelII_Exp46Shelled(256.0, 3, 8, 1.68, 0.84, 4.5, 7, 0.0, 256.0, false, teichGain256, wfOnlyBonus);
+            StrictM2Row s45E8 = EvalModelII_Exp46Shelled(256.0, 3, 8, 4.30, 2.15, 0.25, 2, 1.0, 172.0, true, teichL3, wfOnlyBonus);
+            StrictM2Row s46P14 = EvalModelII_Exp46ZeroShell(256.0, 14, 160, 16, 263.0, teichL3, wfOnlyBonus);
+            StrictM2Row s46P16 = EvalModelII_Exp46ZeroShell(256.0, 16, 160, 16, 263.0, teichL3, wfOnlyBonus);
+            StrictM2Row s46B14 = EvalModelII_Exp46ZeroShell(256.0, 14, 432, 16, 656.1, teichL3, wfOnlyBonus);
+            Console.WriteLine("  Exp44 M1 Opt (A1^8+DetMA): {0:F2}b (k={1}, d={2}, s={3}, RAM={4}, X={5}b)", r44O.BitOps, r44O.K, r44O.D, r44O.S, FormatRam(r44O.RamMB), x44O);
+            Console.WriteLine("  Exp46 M2 Strict Audit    : OldDP / Old+2^d / STRICT ALL (RAM)");
+            Console.WriteLine("    Exp43 Honest (g=3,d=8) : {0:F2}b / {1:F2}b / {2:F2}b (137 EB)", s43Hon.OldDp, s43Hon.OldDp2d, s43Hon.StrictAll);
+            Console.WriteLine("    Exp45 E8-Eis (g=3,d=8) : {0:F2}b / {1:F2}b / {2:F2}b (68 EB)", s45E8.OldDp, s45E8.OldDp2d, s45E8.StrictAll);
+            Console.WriteLine("    Exp46 ZS P_160 (D=14)  : {0:F2}b / {1:F2}b / {2:F2}b ({3})", s46P14.OldDp, s46P14.OldDp2d, s46P14.StrictAll, FormatRam(s46P14.RamMB));
+            Console.WriteLine("    Exp46 ZS P_160 (D=16)  : {0:F2}b / {1:F2}b / {2:F2}b ({3})", s46P16.OldDp, s46P16.OldDp2d, s46P16.StrictAll, FormatRam(s46P16.RamMB));
+            Console.WriteLine("    Exp46 ZS Beta  (D=14)  : {0:F2}b / {1:F2}b / {2:F2}b ({3})", s46B14.OldDp, s46B14.OldDp2d, s46B14.StrictAll, FormatRam(s46B14.RamMB));
             Check(Math.Abs(r25.BitOps - 319.08) < 0.05 && Math.Abs(r41O.BitOps - 280.20) < 0.10 &&
                   Math.Abs(r42O.BitOps - 269.44) < 0.10 && Math.Abs(r43PosO.BitOps - 257.30) < 0.10 &&
                   Math.Abs(r43MinO.BitOps - 256.78) < 0.10 && Math.Abs(r43PosC.BitOps - 270.36) < 0.10 &&
+                  r44O.BitOps < 253.0 && r44O.BitOps < r43PosO.BitOps && x44O < x43O &&
                   r43PosO.BitOps < r42O.BitOps - 12.0 && r42O.BitOps < r41O.BitOps - 9.0 && r41O.BitOps < r40.BitOps && r40.BitOps < r25.BitOps &&
                   Math.Abs(fp43Pos.BitOps - 352.6) < 0.2 && Math.Abs(fp43Min.BitOps - 348.6) < 0.2 &&
+                  s46P14.StrictAll < s45E8.StrictAll - 10.0 && s45E8.StrictAll < s43Hon.StrictAll &&
+                  s46P16.OldDp < 306.0 && s46B14.StrictAll < s45E8.StrictAll - 8.0 && s46P14.StrictAll > glvRho256 &&
                   fp900.C_eff > 2.00 && fp900.C_eff < 2.56 && fp900.C_eff < Math.Sqrt(8.0) &&
                   Math.Abs(flA - 151.76) < 0.10 && Math.Abs(flB - 176.93) < 0.10 && flA > glvRho256 && flB > flA,
-                string.Format("Check 1 Track A waterfall verified: 319.08b -> 280.20b -> 269.44b -> {0:F2}b Opt / {1:F2}b Cons, FP-DP={2:F1}b, FloorA={3:F2}b, FloorB={4:F2}b", r43PosO.BitOps, r43PosC.BitOps, fp43Pos.BitOps, flA, flB));
+                string.Format("Check 1 Track A verified: M1 Exp43={0:F2}b->Exp44={1:F2}b, M2 ZS P_160 D=14 STRICT={2:F2}b / D=16 OldDP={3:F2}b", r43PosO.BitOps, r44O.BitOps, s46P14.StrictAll, s46P16.OldDp));
 
             // CHECK 2: Track B Zero-Oracle Floors + Semaev vs Fenced Oracle Reference
             Console.WriteLine("\n[CHECK 2] Stage-1 Track B: Zero-Oracle Floors vs Fenced Stage-1-Oracle Reference (A3/A4):");
@@ -724,9 +965,9 @@ namespace Frontier
                 Console.WriteLine("   {0,4} | {1,6:F1}b | {2,6:F1}b | {3,6:F1}b | {4,6:F1}b ({5},{6,2},{7,2},{8,8}) | {9,6:F1}b / {10,6:F1}b",
                     n, rho, f25.BitOps, f42.BitOps, f43.BitOps, f43.K, f43.D, f43.S, FormatRam(f43.RamMB), c43.BitOps, c435.BitOps);
             }
-            bool fenceOk = (r43PosO.BitOps < r42O.BitOps && r42O.BitOps < r41O.BitOps && r43PosO.BitOps > flB && flB > flA && flA > glvRho256 && fb2 > glvRho256 && k256U.Item1 > glvRho256 && x43O < x42O && x42O < x41O && x41O < x25);
-            Check(fenceOk, string.Format("Check 4 Epistemic fence & ordering exact: Exp43({0:F2}b) < Exp42({1:F2}b) < Exp41({2:F2}b), Exp43 > FloorB({3:F2}b) > FloorA({4:F2}b) > GLV-rho({5:F2}b); X={6}b < {7}b < {8}b < {9}b",
-                r43PosO.BitOps, r42O.BitOps, r41O.BitOps, flB, flA, glvRho256, x43O, x42O, x41O, x25));
+            bool fenceOk = (r44O.BitOps < r43PosO.BitOps && r43PosO.BitOps < r42O.BitOps && r42O.BitOps < r41O.BitOps && r44O.BitOps > flB && flB > flA && flA > glvRho256 && s46P14.StrictAll > glvRho256 && fb2 > glvRho256 && k256U.Item1 > glvRho256 && x44O < x43O && x43O < x42O && x42O < x41O && x41O < x25);
+            Check(fenceOk, string.Format("Check 4 Epistemic fence exact: M1 Exp44({0:F2}b)<Exp43({1:F2}b), M2 ZS({2:F2}b STRICT)>FloorB({3:F2}b)>FloorA({4:F2}b)>GLV-rho({5:F2}b); X={6}b<{7}b<{8}b<{9}b<{10}b",
+                r44O.BitOps, r43PosO.BitOps, s46P14.StrictAll, flB, flA, glvRho256, x44O, x43O, x42O, x41O, x25));
 
             sw.Stop();
             Console.WriteLine("\n====================================================================================");
